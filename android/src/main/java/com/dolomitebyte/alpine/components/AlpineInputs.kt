@@ -70,8 +70,6 @@ private val LightUnderline = Color(0x38132B50)
 private val DarkUnderline = Color(0x38FFFFFF)
 private val LightAccent = Color(0xFF0054FF)
 private val DarkAccent = Color(0xFF33D5EB)
-private val LightError = Color(0xFFB42318)
-private val DarkError = Color(0xFFFF8A80)
 private val Manrope = FontFamily(
     Font(R.font.manrope_regular, FontWeight.Normal),
     Font(R.font.manrope_bold, FontWeight.Bold),
@@ -327,7 +325,7 @@ private fun AlpineInputField(
     val ink = if (darkTheme) DarkText else LightText
     val muted = if (darkTheme) DarkMuted else LightMuted
     val accent = if (darkTheme) DarkAccent else LightAccent
-    val errorColor = if (darkTheme) DarkError else LightError
+    val errorColor = if (darkTheme) AlpineDarkError else AlpineLightError
     val invalidDescription = stringResource(R.string.alpine_input_invalid)
     val labelColor by animateColorAsState(
         targetValue = when {

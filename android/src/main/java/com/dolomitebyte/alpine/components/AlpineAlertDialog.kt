@@ -82,7 +82,7 @@ private val LocalDialogDarkTheme = staticCompositionLocalOf<Boolean?> { null }
  *
  * Pass both [secondaryActionText] and [onSecondaryAction] to show a secondary action.
  * [content] can contain any Compose UI; long content scrolls while actions stay visible.
- * The modal uses a 16 dp window inset so both actions can share a row on wider phones.
+ * The modal uses a 16 dp window inset so both actions share a row on standard phones.
  */
 @Composable
 fun AlpineAlertDialog(
@@ -200,7 +200,7 @@ fun AlpineAlertDialogContainer(
         }
 
         BoxWithConstraints(Modifier.fillMaxWidth()) {
-            if (secondaryActionText != null && maxWidth >= 340.dp) {
+            if (secondaryActionText != null && maxWidth >= 260.dp) {
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalAlignment = Alignment.CenterVertically,

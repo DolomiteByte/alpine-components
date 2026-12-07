@@ -90,8 +90,6 @@ private val ChoiceDarkSelectedEnd = Color(0xFF184477)
 private val ChoiceDarkSelectedMuted = Color(0xFFE4F1FF)
 private val ChoiceLightOutline = Color(0xFF8A94A4)
 private val ChoiceDarkOutline = Color(0xFF868D98)
-private val ChoiceLightError = Color(0xFFB42318)
-private val ChoiceDarkError = Color(0xFFFF8A80)
 private val DropdownShape = RoundedCornerShape(12.dp)
 private val ChoiceCardShape = RoundedCornerShape(24.dp)
 private val ChoiceFont = FontFamily(
@@ -151,7 +149,7 @@ fun AlpineDropdownField(
     val ink = if (darkTheme) ChoiceDarkInk else ChoiceLightInk
     val muted = if (darkTheme) ChoiceDarkMuted else ChoiceLightMuted
     val accent = if (darkTheme) ChoiceDarkAccent else ChoiceBlue
-    val errorColor = if (darkTheme) ChoiceDarkError else ChoiceLightError
+    val errorColor = if (darkTheme) AlpineDarkError else AlpineLightError
     val selectedLabel = options.firstOrNull { it.id == selectedId }?.label
     val displayValue = selectedLabel ?: placeholder ?: stringResource(R.string.alpine_dropdown_placeholder)
     val invalidDescription = stringResource(R.string.alpine_input_invalid)
@@ -560,6 +558,8 @@ private fun AlpineChoicesPreview() {
             ),
             selectedId = unit,
             onSelected = { unit = it },
+            isError = true,
+            errorMessage = "Choose a different unit",
             darkTheme = dark,
             containerColor = if (dark) Color.Black else Color.White,
             primaryActionLabel = "Add unit",

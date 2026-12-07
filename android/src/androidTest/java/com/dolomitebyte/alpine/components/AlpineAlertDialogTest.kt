@@ -11,6 +11,7 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -20,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -108,5 +110,27 @@ class AlpineAlertDialogTest {
             InstrumentationRegistry.getInstrumentation()
                 .targetContext.getString(R.string.alpine_dialog_close)
         ).assertIsDisplayed()
+    }
+
+    @Test
+    fun standardPhoneWidthPlacesActionsSideBySide() {
+        composeRule.setContent {
+            AlpineAlertDialogContainer(
+                title = "Änderungen speichern?",
+                primaryActionText = "Speichern",
+                onPrimaryAction = {},
+                secondaryActionText = "Abbrechen",
+                onSecondaryAction = {},
+                onClose = {},
+                modifier = Modifier.width(328.dp),
+            ) {
+                AlpineAlertDialogText("Die Änderungen werden übernommen.")
+            }
+        }
+
+        val secondary = composeRule.onNodeWithText("Abbrechen").getUnclippedBoundsInRoot()
+        val primary = composeRule.onNodeWithText("Speichern").getUnclippedBoundsInRoot()
+        assertEquals(secondary.top, primary.top)
+        assertTrue(primary.left >= secondary.right)
     }
 }

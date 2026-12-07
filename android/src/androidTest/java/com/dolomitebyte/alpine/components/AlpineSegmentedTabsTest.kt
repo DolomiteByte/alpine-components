@@ -1,8 +1,10 @@
 package com.dolomitebyte.alpine.components
 
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
@@ -91,5 +93,28 @@ class AlpineSegmentedTabsTest {
             .assertIsNotEnabled()
             .performTouchInput { click() }
         assertEquals(0, clicks)
+    }
+
+    @Test
+    fun iconTabKeepsItsLabelAndTabSemantics() {
+        var selectedIndex = 0
+        composeRule.setContent {
+            AlpineSegmentedTabs(
+                items = listOf(
+                    AlpineSegmentedTabItem("Books"),
+                    AlpineSegmentedTabItem(
+                        label = "Journal",
+                        icon = { tint -> BasicText("✚", style = TextStyle(color = tint)) },
+                    ),
+                ),
+                selectedIndex = 0,
+                onTabSelected = { selectedIndex = it },
+            )
+        }
+
+        composeRule.onNodeWithContentDescription("Journal")
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab))
+            .performClick()
+        assertEquals(1, selectedIndex)
     }
 }

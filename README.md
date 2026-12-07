@@ -421,7 +421,7 @@ Place the bar in a `Scaffold`'s `bottomBar`. It applies the Android navigation b
 
 ### Segmented tabs
 
-`AlpineSegmentedTabs` switches between related views or time ranges within a screen. Each text tab keeps the same width and a 48 dp touch height; the selected Alpine blue pill slides behind its label. The shared track has no outlines around individual tabs. It supports light and dark mode, disabled tabs, and a custom track color.
+`AlpineSegmentedTabs` switches between related views or time ranges within a screen. Each tab keeps the same width and a 48 dp touch height; the selected Alpine blue pill slides behind its label. The shared track has no outlines around individual tabs. It supports light and dark mode, disabled tabs, optional decorative icons, and a custom track color.
 
 ```kotlin
 import androidx.compose.runtime.getValue
@@ -442,7 +442,7 @@ AlpineSegmentedTabs(
 )
 ```
 
-Render the content for `selectedRange` in the host app. The bar fills its available width; allow at least 48 dp per tab. `AlpineSegmentedTabItem("6 M", enabled = false)` dims a choice and prevents selection. Selected, disabled, and tab role semantics are available to accessibility services. Use `AlpineBottomTabs` for persistent bottom navigation.
+Render the content for `selectedRange` in the host app. The bar fills its available width; allow at least 48 dp per tab. `AlpineSegmentedTabItem("6 M", enabled = false)` dims a choice and prevents selection. For an icon, pass `icon = { tint -> Icon(Icons.Rounded.Event, contentDescription = null, tint = tint) }`; the label remains the accessible tab name. `containerColor` can match the host card surface. Selected, disabled, and tab role semantics are available to accessibility services. Use `AlpineBottomTabs` for persistent bottom navigation.
 
 ### Toggles
 

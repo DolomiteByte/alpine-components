@@ -12,11 +12,13 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -60,10 +62,11 @@ private val SegmentedShape = RoundedCornerShape(20.dp)
 private val SegmentedItemShape = RoundedCornerShape(16.dp)
 private val SegmentedFont = FontFamily(Font(R.font.manrope_semibold, FontWeight.SemiBold))
 
-/** One text-only destination in [AlpineSegmentedTabs]. */
+/** One destination in [AlpineSegmentedTabs], with an optional decorative icon. */
 data class AlpineSegmentedTabItem(
     val label: String,
     val enabled: Boolean = true,
+    val icon: (@Composable (Color) -> Unit)? = null,
 )
 
 /**
@@ -159,20 +162,30 @@ fun AlpineSegmentedTabs(
                         .padding(horizontal = 6.dp),
                     contentAlignment = Alignment.Center,
                 ) {
-                    BasicText(
-                        text = item.label,
+                    Row(
                         modifier = Modifier.clearAndSetSemantics {},
-                        style = TextStyle(
-                            color = textColor,
-                            fontFamily = SegmentedFont,
-                            fontWeight = FontWeight.SemiBold,
-                            fontSize = 14.sp,
-                            lineHeight = 20.sp,
-                            textAlign = TextAlign.Center,
-                        ),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        item.icon?.let { icon ->
+                            Box(Modifier.size(16.dp), contentAlignment = Alignment.Center) {
+                                icon(textColor)
+                            }
+                        }
+                        BasicText(
+                            text = item.label,
+                            style = TextStyle(
+                                color = textColor,
+                                fontFamily = SegmentedFont,
+                                fontWeight = FontWeight.SemiBold,
+                                fontSize = 14.sp,
+                                lineHeight = 20.sp,
+                                textAlign = TextAlign.Center,
+                            ),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
                 }
             }
         }
@@ -196,6 +209,24 @@ private fun AlpineSegmentedTabsPreview() {
             selectedIndex = 2,
             onTabSelected = {},
             darkTheme = dark,
+        )
+    }
+}
+
+@Preview(name = "Segmented tabs with icons", showBackground = true, widthDp = 360)
+@Composable
+private fun AlpineSegmentedTabsIconsPreview() {
+    Box(Modifier.background(Color.White).padding(12.dp)) {
+        AlpineSegmentedTabs(
+            items = listOf("Books", "Journal", "Visits").map { label ->
+                AlpineSegmentedTabItem(
+                    label = label,
+                    icon = { tint -> BasicText("✚", style = TextStyle(color = tint, fontSize = 16.sp)) },
+                )
+            },
+            selectedIndex = 1,
+            onTabSelected = {},
+            darkTheme = false,
         )
     }
 }
