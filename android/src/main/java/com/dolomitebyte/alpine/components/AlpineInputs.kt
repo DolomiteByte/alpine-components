@@ -1,27 +1,27 @@
 package com.dolomitebyte.alpine.components
 
 import android.content.res.Configuration
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -34,10 +34,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.SolidColor
@@ -45,39 +42,24 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.error
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.Font
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import com.dolomitebyte.alpine.components.theme.AlpineTheme
+import com.dolomitebyte.alpine.components.theme.AlpineTypography
+import com.dolomitebyte.alpine.components.theme.alpineColors
 
-private val LightText = Color(0xFF132B50)
-private val DarkText = Color(0xFFF4F8FF)
-private val LightMuted = Color(0xBD132B50)
-private val DarkMuted = Color(0xC7E4EEFF)
-private val LightUnderline = Color(0x38132B50)
-private val DarkUnderline = Color(0x38FFFFFF)
-private val LightAccent = Color(0xFF0054FF)
-private val DarkAccent = Color(0xFF33D5EB)
-private val LightError = Color(0xFFB42318)
-private val DarkError = Color(0xFFFF8A80)
-private val Manrope = FontFamily(
-    Font(R.font.manrope_regular, FontWeight.Normal),
-    Font(R.font.manrope_bold, FontWeight.Bold),
-)
+private val FieldShape = RoundedCornerShape(12.dp)
 
-/** A single-line input following the underlined fields on dolomitebyte.com. */
+/** A single-line outlined Alpine text field. */
 @Composable
 fun AlpineTextField(
     value: String,
@@ -94,6 +76,7 @@ fun AlpineTextField(
     keyboardActions: KeyboardActions = KeyboardActions.Default,
     leadingIcon: (@Composable (Color) -> Unit)? = null,
     trailingIcon: (@Composable (Color) -> Unit)? = null,
+    supportingText: String? = null,
 ) {
     AlpineInputField(
         value = value,
@@ -112,6 +95,7 @@ fun AlpineTextField(
         trailingIcon = trailingIcon,
         multiline = false,
         minLines = 1,
+        supportingText = supportingText,
     )
 }
 
@@ -153,7 +137,7 @@ fun AlpineEmailField(
     )
 }
 
-/** An integer or decimal input with a numeric keyboard and filtered edits. */
+/** An integer or decimal input with a numeric keyboard and optional plus/minus stepper. */
 @Composable
 fun AlpineNumberField(
     value: String,
@@ -172,11 +156,15 @@ fun AlpineNumberField(
     keyboardActions: KeyboardActions = KeyboardActions.Default,
     leadingIcon: (@Composable (Color) -> Unit)? = null,
     trailingIcon: (@Composable (Color) -> Unit)? = null,
+    supportingText: String? = null,
+    onDecrement: (() -> Unit)? = null,
+    onIncrement: (() -> Unit)? = null,
 ) {
+    val stepper = onDecrement != null || onIncrement != null
     AlpineInputField(
         value = value,
         onValueChange = { candidate ->
-            if (isValidNumberInput(candidate, allowDecimal, allowNegative)) onValueChange(candidate)
+            if (isValidAlpineNumberInput(candidate, allowDecimal, allowNegative)) onValueChange(candidate)
         },
         label = label,
         modifier = modifier,
@@ -191,10 +179,27 @@ fun AlpineNumberField(
             imeAction = imeAction,
         ),
         keyboardActions = keyboardActions,
-        leadingIcon = leadingIcon,
-        trailingIcon = trailingIcon,
+        leadingIcon = if (stepper) {
+            { tint ->
+                AlpineStepperButton(enabled && onDecrement != null, tint, decrement = true) {
+                    onDecrement?.invoke()
+                }
+            }
+        } else {
+            leadingIcon
+        },
+        trailingIcon = if (stepper) {
+            { tint ->
+                AlpineStepperButton(enabled && onIncrement != null, tint, decrement = false) {
+                    onIncrement?.invoke()
+                }
+            }
+        } else {
+            trailingIcon
+        },
         multiline = false,
         minLines = 1,
+        supportingText = supportingText,
     )
 }
 
@@ -246,7 +251,7 @@ fun AlpinePasswordField(
     )
 }
 
-/** A multiline input following the message field on dolomitebyte.com. */
+/** A multiline outlined Alpine text area. */
 @Composable
 fun AlpineTextArea(
     value: String,
@@ -265,7 +270,6 @@ fun AlpineTextArea(
     leadingIcon: (@Composable (Color) -> Unit)? = null,
     trailingIcon: (@Composable (Color) -> Unit)? = null,
 ) {
-    require(minLines > 0) { "minLines must be positive" }
     AlpineInputField(
         value = value,
         onValueChange = onValueChange,
@@ -284,21 +288,6 @@ fun AlpineTextArea(
         multiline = true,
         minLines = minLines,
     )
-}
-
-private fun isValidNumberInput(value: String, allowDecimal: Boolean, allowNegative: Boolean): Boolean {
-    var separatorSeen = false
-    return value.withIndex().all { (index, character) ->
-        when {
-            character.isDigit() -> true
-            character == '-' && allowNegative && index == 0 -> true
-            (character == '.' || character == ',') && allowDecimal && !separatorSeen -> {
-                separatorSeen = true
-                true
-            }
-            else -> false
-        }
-    }
 }
 
 @Composable
@@ -321,165 +310,114 @@ private fun AlpineInputField(
     visualTransformation: VisualTransformation = VisualTransformation.None,
     multiline: Boolean,
     minLines: Int,
+    supportingText: String? = null,
 ) {
+    val colors = alpineColors(darkTheme)
     val interactionSource = remember { MutableInteractionSource() }
     val focused by interactionSource.collectIsFocusedAsState()
-    val ink = if (darkTheme) DarkText else LightText
-    val muted = if (darkTheme) DarkMuted else LightMuted
-    val accent = if (darkTheme) DarkAccent else LightAccent
-    val errorColor = if (darkTheme) DarkError else LightError
     val invalidDescription = stringResource(R.string.alpine_input_invalid)
-    val labelColor by animateColorAsState(
-        targetValue = when {
-            isError -> errorColor
-            focused && enabled -> accent
-            else -> muted
-        },
-        animationSpec = tween(180),
-        label = "Alpine input label color",
-    )
-    val lineColor by animateColorAsState(
-        targetValue = when {
-            isError -> errorColor
-            focused && enabled -> accent
-            darkTheme -> DarkUnderline
-            else -> LightUnderline
-        },
-        animationSpec = tween(180),
-        label = "Alpine input underline color",
-    )
-    val lineWidth by animateDpAsState(
-        targetValue = if ((focused && enabled) || isError) 3.dp else 1.dp,
-        animationSpec = tween(180),
-        label = "Alpine input underline width",
-    )
+    val borderColor = when {
+        !enabled -> colors.hairline
+        isError -> colors.error.fg
+        focused -> colors.accent.focus
+        else -> colors.borderStrong
+    }
+    val borderWidth = if ((focused && enabled) || isError) 2.dp else 1.dp
+    val fill = if (enabled) colors.surface else colors.surfaceSubtle
+    val textColor = if (enabled) colors.textPrimary else colors.textDisabled
+    val labelColor = when {
+        isError -> colors.error.fg
+        focused && enabled -> colors.accent.accentText
+        else -> colors.textSecondary
+    }
 
-    Column(modifier = modifier.alpha(if (enabled) 1f else 0.5f)) {
-        BasicText(
-            text = label,
-            modifier = Modifier.clearAndSetSemantics {},
-            style = TextStyle(
-                color = labelColor,
-                fontFamily = Manrope,
-                fontWeight = FontWeight.Bold,
-                fontSize = 13.sp,
-                lineHeight = 18.sp,
-                letterSpacing = 0.26.sp,
-            ),
-        )
-        Spacer(Modifier.height(7.dp))
+    Column(modifier = modifier) {
+        AlpineText(text = label, style = AlpineTypography.Default.labelMedium, color = labelColor)
+        Spacer(Modifier.height(6.dp))
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .drawWithContent {
-                    drawContent()
-                    val stroke = lineWidth.toPx()
-                    drawLine(
-                        color = lineColor,
-                        start = Offset(0f, size.height - stroke / 2f),
-                        end = Offset(size.width, size.height - stroke / 2f),
-                        strokeWidth = stroke,
-                    )
+                .heightIn(min = if (multiline) 56.dp else 56.dp)
+                .clip(FieldShape)
+                .background(fill)
+                .border(borderWidth, borderColor, FieldShape)
+                .padding(horizontal = 16.dp, vertical = if (multiline) 12.dp else 0.dp)
+                .semantics {
+                    if (isError) error(errorMessage ?: invalidDescription)
                 },
-            verticalAlignment = Alignment.CenterVertically,
+            verticalAlignment = if (multiline) Alignment.Top else Alignment.CenterVertically,
         ) {
-            BasicTextField(
-                value = value,
-                onValueChange = onValueChange,
-                modifier = Modifier
-                    .weight(1f)
-                    .semantics {
-                        contentDescription = label
-                        if (isError) error(errorMessage?.takeIf { it.isNotBlank() } ?: invalidDescription)
-                    },
-                enabled = enabled,
-                readOnly = readOnly,
-                textStyle = TextStyle(
-                    color = ink,
-                    fontFamily = Manrope,
-                    fontWeight = FontWeight.Normal,
-                    fontSize = 16.sp,
-                    lineHeight = 24.sp,
-                ),
-                keyboardOptions = keyboardOptions,
-                keyboardActions = keyboardActions,
-                visualTransformation = visualTransformation,
-                singleLine = !multiline,
-                minLines = minLines,
-                maxLines = if (multiline) Int.MAX_VALUE else 1,
-                cursorBrush = SolidColor(accent),
-                interactionSource = interactionSource,
-                decorationBox = { innerTextField ->
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = if (multiline) 136.dp else 48.dp),
-                        verticalAlignment = if (multiline) Alignment.Top else Alignment.CenterVertically,
-                    ) {
-                        if (leadingIcon != null) {
-                            Box(
-                                modifier = Modifier
-                                    .offset(y = if (multiline) 9.dp else 0.dp)
-                                    .size(20.dp)
-                                    .clearAndSetSemantics {},
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                leadingIcon(labelColor)
-                            }
-                            Spacer(Modifier.width(12.dp))
-                        }
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .padding(top = 9.dp, bottom = 14.dp),
-                            contentAlignment = Alignment.TopStart,
-                        ) {
-                            if (value.isEmpty() && placeholder.isNotEmpty()) {
-                                BasicText(
-                                    text = placeholder,
-                                    modifier = Modifier.clearAndSetSemantics {},
-                                    style = TextStyle(
-                                        color = muted.copy(alpha = muted.alpha * 0.7f),
-                                        fontFamily = Manrope,
-                                        fontWeight = FontWeight.Normal,
-                                        fontSize = 16.sp,
-                                        lineHeight = 24.sp,
-                                    ),
-                                )
-                            }
-                            innerTextField()
-                        }
-                        if (trailingIcon != null) {
-                            Spacer(Modifier.width(12.dp))
-                            Box(
-                                modifier = Modifier
-                                    .offset(y = if (multiline) 9.dp else 0.dp)
-                                    .size(20.dp)
-                                    .clearAndSetSemantics {},
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                trailingIcon(labelColor)
-                            }
-                        }
-                    }
-                },
-            )
-            trailingAction?.invoke(labelColor)
+            if (leadingIcon != null) {
+                Box(Modifier.size(20.dp), contentAlignment = Alignment.Center) { leadingIcon(colors.textSecondary) }
+                Spacer(Modifier.width(8.dp))
+            }
+            Box(Modifier.weight(1f).defaultMinSize(minHeight = if (multiline) (minLines * 22).dp else 56.dp)) {
+                if (value.isEmpty() && placeholder.isNotEmpty()) {
+                    AlpineText(
+                        text = placeholder,
+                        style = AlpineTypography.Default.bodyLarge,
+                        color = colors.textMuted,
+                    )
+                }
+                BasicTextField(
+                    value = value,
+                    onValueChange = onValueChange,
+                    modifier = Modifier.fillMaxWidth(),
+                    enabled = enabled,
+                    readOnly = readOnly,
+                    textStyle = AlpineTypography.Default.bodyLarge.copy(color = textColor),
+                    keyboardOptions = keyboardOptions,
+                    keyboardActions = keyboardActions,
+                    singleLine = !multiline,
+                    minLines = if (multiline) minLines else 1,
+                    visualTransformation = visualTransformation,
+                    cursorBrush = SolidColor(colors.accent.focus),
+                    interactionSource = interactionSource,
+                )
+            }
+            if (trailingIcon != null) {
+                Spacer(Modifier.width(8.dp))
+                Box(Modifier.size(20.dp), contentAlignment = Alignment.Center) { trailingIcon(colors.textSecondary) }
+            }
+            if (trailingAction != null) trailingAction(colors.textSecondary)
         }
-        if (isError && !errorMessage.isNullOrBlank()) {
+        val helper = when {
+            isError && !errorMessage.isNullOrBlank() -> errorMessage
+            !supportingText.isNullOrBlank() -> supportingText
+            else -> null
+        }
+        if (helper != null) {
             Spacer(Modifier.height(4.dp))
-            BasicText(
-                text = errorMessage,
-                modifier = Modifier.clearAndSetSemantics {},
-                style = TextStyle(
-                    color = errorColor,
-                    fontFamily = Manrope,
-                    fontWeight = FontWeight.Normal,
-                    fontSize = 12.sp,
-                    lineHeight = 16.sp,
-                ),
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (isError) {
+                    AlpineWarningIcon(colors.error.fg)
+                    Spacer(Modifier.width(4.dp))
+                }
+                AlpineText(
+                    text = helper,
+                    style = AlpineTypography.Default.caption,
+                    color = if (isError) colors.error.fg else colors.textMuted,
+                )
+            }
         }
+    }
+}
+
+@Composable
+private fun AlpineStepperButton(
+    enabled: Boolean,
+    tint: Color,
+    decrement: Boolean,
+    onClick: () -> Unit,
+) {
+    Box(
+        modifier = Modifier
+            .size(32.dp)
+            .clip(CircleShape)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (decrement) AlpineMinusIcon(tint) else AlpinePlusIcon(tint)
     }
 }
 
@@ -520,12 +458,12 @@ private fun AlpinePasswordVisibilityButton(
             }
             val stroke = Stroke(width = 1.8f * unit, cap = StrokeCap.Round, join = StrokeJoin.Round)
             drawPath(outline, tint, style = stroke)
-            drawCircle(tint, radius = 2.8f * unit, center = Offset(12f * unit, 12f * unit), style = stroke)
+            drawCircle(tint, radius = 2.8f * unit, center = androidx.compose.ui.geometry.Offset(12f * unit, 12f * unit), style = stroke)
             if (visible) {
                 drawLine(
                     color = tint,
-                    start = Offset(3f * unit, 3f * unit),
-                    end = Offset(21f * unit, 21f * unit),
+                    start = androidx.compose.ui.geometry.Offset(3f * unit, 3f * unit),
+                    end = androidx.compose.ui.geometry.Offset(21f * unit, 21f * unit),
                     strokeWidth = 1.8f * unit,
                     cap = StrokeCap.Round,
                 )
@@ -535,24 +473,20 @@ private fun AlpinePasswordVisibilityButton(
 }
 
 @Preview(name = "Inputs light", showBackground = true, backgroundColor = 0xFFFFFFFF)
-@Preview(name = "Inputs dark", uiMode = Configuration.UI_MODE_NIGHT_YES, showBackground = true, backgroundColor = 0xFF090D12)
+@Preview(name = "Inputs dark", uiMode = Configuration.UI_MODE_NIGHT_YES, showBackground = true, backgroundColor = 0xFF0B0C0E)
 @Composable
 private fun AlpineInputsPreview() {
     val dark = isSystemInDarkTheme()
-    Column(
-        modifier = Modifier.padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(18.dp),
-    ) {
-        AlpineTextField("", {}, "Name", placeholder = "Dein Name", darkTheme = dark)
-        AlpineEmailField(
-            "name@beispiel.de", {}, "Email", darkTheme = dark,
-            leadingIcon = { tint -> BasicText("@", style = TextStyle(color = tint, fontSize = 18.sp)) },
-            trailingIcon = { tint -> BasicText("✓", style = TextStyle(color = tint, fontSize = 18.sp)) },
-        )
-        AlpineNumberField("12,5", {}, "Betrag", allowDecimal = true, allowNegative = true, darkTheme = dark)
-        AlpinePasswordField("Alpine2026!", {}, "Passwort", darkTheme = dark)
-        AlpineTextField("", {}, "Betreff", placeholder = "Worum geht es?", isError = true, errorMessage = "Pflichtfeld", darkTheme = dark)
-        AlpineTextArea("", {}, "Nachricht", placeholder = "Erzähl uns von deinem Vorhaben ...", darkTheme = dark)
-        AlpineTextField("", {}, "Deaktiviert", placeholder = "Nicht verfügbar", enabled = false, darkTheme = dark)
+    AlpineTheme(darkTheme = dark) {
+        Column(
+            modifier = Modifier.padding(24.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            AlpineTextField("", {}, "Name", placeholder = "Dein Name", darkTheme = dark)
+            AlpineEmailField("name@beispiel.de", {}, "Email", darkTheme = dark)
+            AlpineNumberField("12,5", {}, "Betrag", allowDecimal = true, allowNegative = true, darkTheme = dark)
+            AlpinePasswordField("Alpine2026!", {}, "Passwort", darkTheme = dark)
+            AlpineTextArea("", {}, "Nachricht", placeholder = "Erzähl uns von deinem Vorhaben", darkTheme = dark)
+        }
     }
 }

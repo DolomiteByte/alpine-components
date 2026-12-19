@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -18,26 +17,21 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import com.dolomitebyte.alpine.components.theme.AlpineTypography
 
 @Composable
 internal fun AlpineButtonContent(
     text: String,
     color: Color,
-    fontFamily: FontFamily,
-    fontWeight: FontWeight,
     leadingIcon: (@Composable (Color) -> Unit)?,
     trailingIcon: (@Composable (Color) -> Unit)?,
     loading: Boolean,
     defaultTrailingIcon: (@Composable () -> Unit)? = null,
 ) {
     Row(
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (!loading && leadingIcon != null) {
@@ -45,17 +39,10 @@ internal fun AlpineButtonContent(
                 leadingIcon(color)
             }
         }
-        BasicText(
+        AlpineText(
             text = text,
-            style = TextStyle(
-                color = color,
-                fontFamily = fontFamily,
-                fontWeight = fontWeight,
-                fontSize = 15.5.sp,
-                lineHeight = 21.7.sp,
-                letterSpacing = (-0.155).sp,
-                textAlign = TextAlign.Center,
-            ),
+            style = AlpineTypography.Default.labelLarge.copy(textAlign = TextAlign.Center),
+            color = color,
         )
         when {
             loading -> AlpineButtonLoadingIndicator(color)

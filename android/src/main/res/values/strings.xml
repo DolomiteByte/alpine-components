@@ -10,4 +10,6 @@
     <string name="alpine_dialog_close">Close dialog</string>
     <string name="alpine_dropdown_placeholder">Select</string>
     <string name="alpine_dropdown_empty">No options available</string>
+    <string name="alpine_search_clear">Clear search</string>
+    <string name="alpine_sheet_close">Close</string>
 </resources>

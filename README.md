@@ -1,10 +1,26 @@
 # alpine-components
 
-Public DolomiteByte components for Web, Android, and iOS. The Android package currently contains primary and secondary buttons, floating action buttons, a premium card, alert dialogs, snackbars, text, email, number, and password inputs, a message area, dropdowns, radio and checkbox cards, bottom tabs, segmented tabs, and toggles for Jetpack Compose. Web components and iOS components will be added as separate installable packages.
+Public DolomiteByte components for Web, Android, and iOS. Version 1.0.0 implements the Alpine v1.0 design system: shared Dark and Light tokens, five app accent presets, Space Grotesk and Manrope type, a 4 dp spacing grid, and the 54 generic Alpine Core components. Web components and iOS components will be added as separate installable packages.
+
+TheraBuddy domain patterns stay in the TheraBuddy app. This library remains generic and reusable.
 
 ## Android
 
-The Android module requires API 23 or later. It follows the device light or dark setting by default and accepts an explicit `darkTheme` value for apps with their own theme switch.
+The Android module requires API 23 or later. Wrap screens in `AlpineTheme` to select Dark or Light mode and an app accent. Existing components still accept an explicit `darkTheme` value for apps that have not yet adopted `AlpineTheme`.
+
+```kotlin
+import com.dolomitebyte.alpine.components.theme.AlpineAccentSlot
+import com.dolomitebyte.alpine.components.theme.AlpineTheme
+
+AlpineTheme(
+    darkTheme = appDarkTheme,
+    accent = AlpineAccentSlot.DolomiteByte,
+) {
+    // Alpine components
+}
+```
+
+Accent presets: `DolomiteByte`, `TheraBuddy`, `Fileco`, `Pubdash`, and `Everscan`.
 
 Add [JitPack](https://docs.jitpack.io/android/) to the dependency repositories in `settings.gradle.kts`:
 
@@ -22,7 +38,7 @@ Add the versioned Android module to your app's `build.gradle.kts`:
 
 ```kotlin
 dependencies {
-    implementation("com.github.DolomiteByte:alpine-components:0.14.0")
+    implementation("com.github.DolomiteByte:alpine-components:1.0.0")
 }
 ```
 
@@ -95,11 +111,11 @@ AlpineSecondaryButton(
 )
 ```
 
-The primary button shows its Alpine Fold arrow on the right by default. `trailingIcon` replaces that arrow; `showDefaultArrow = false` removes it. The secondary button has no default icon. `enabled = false` dims either button to 50% opacity and blocks clicks. `loading = true` keeps the label, hides the leading icon, replaces right-side content with a spinner, and blocks clicks. Loading is announced to accessibility services in English or German according to the device locale. Icons alongside a text label are decorative; pass `contentDescription = null` to Compose `Icon`.
+The primary button uses the current accent fill and shows a trailing chevron by default. `trailingIcon` replaces that chevron; `showDefaultArrow = false` removes it. Ghost, destructive, and icon buttons are also available. The secondary button has no default icon. Disabled buttons use the disabled text and surface tokens and block clicks. `loading = true` keeps the label, hides the leading icon, replaces right-side content with a spinner, and blocks clicks. Loading is announced to accessibility services in English or German according to the device locale. Icons alongside a text label are decorative; pass `contentDescription = null` to Compose `Icon`.
 
 ### Floating action buttons
 
-`AlpineFab` accepts an icon, text, or both. Icon-only actions require a `contentDescription`; when text is present, it names the button by default. The compact icon button is a 56 dp circle; text variants are extended pills. All variants use the Alpine blue gradient and support `enabled`, `loading`, and light/dark styling.
+`AlpineFab` accepts an icon, text, or both. Icon-only actions require a `contentDescription`; when text is present, it names the button by default. The compact icon button is a 56 dp circle; text variants are extended rounded rectangles. All variants use the current accent fill and support `enabled`, `loading`, and light/dark styling.
 
 ```kotlin
 import androidx.compose.foundation.layout.Box
@@ -144,7 +160,7 @@ AlpineFabOverlay(
 
 ### Premium card
 
-`AlpinePremiumCard` follows TheraBuddy's compact premium drawer card with an Alpine blue-to-cyan gradient, white text, solid white circles with transparent star and benefit check cutouts, and a white action area. The background moves from `#0A5BE3` through `#0054FF` to `#33D5EB` and drifts gently over a 40-second round trip. Pass `animateGradient = false` for a static background. The full card is one accessible button with a bounded ripple; the action area is its visual call to action. It accepts custom copy, benefits, and an optional icon slot. A custom icon keeps its Alpine cyan tint on a translucent circle. The card has no border; its shadow adapts to light and dark mode and glows cyan on focus.
+`AlpinePremiumCard` is a highlighted upgrade card with the current accent gradient, white text, a benefit list, and a white action area. The background drifts gently over a 40-second round trip. Pass `animateGradient = false` for a static background. The full card is one accessible button with a bounded ripple; the action area is its visual call to action. It accepts custom copy, benefits, and an optional icon slot. The card uses a 16 dp radius and a uniform hairline.
 
 ```kotlin
 import com.dolomitebyte.alpine.components.AlpinePremiumCard
@@ -164,7 +180,7 @@ Set `enabled = false` to block interaction. The default star can be replaced wit
 
 ### Alert dialog
 
-`AlpineAlertDialog` shows a modal Alpine panel with a title, a 48 dp icon-only close target without a background or border, a scrollable Compose content area, and primary and optional secondary actions. The actions reuse `AlpinePrimaryButton` and `AlpineSecondaryButton`. They sit beside each other when space allows and stack on narrow screens. Long content scrolls while the header and actions remain visible.
+`AlpineAlertDialog` shows a modal Alpine panel with a title, a 48 dp icon-only close target without a background or border, a scrollable Compose content area, and primary and optional secondary actions. The actions reuse `AlpinePrimaryButton` and `AlpineSecondaryButton`. They sit beside each other when space allows and stack vertically at 130% font scale or on narrow screens. Long content scrolls while the header and actions remain visible. Dialogs apply status bar, navigation bar, and IME insets.
 
 ```kotlin
 import com.dolomitebyte.alpine.components.AlpineAlertDialog
@@ -192,7 +208,7 @@ The caller owns dialog visibility. The close button, outside tap, and Back call 
 
 ### Snackbars
 
-`AlpineSnackbar` stays only as wide as its content, up to 560 dp. Default, info, and warning variants support an optional icon, a main action, a secondary action, or no actions. The main action is filled; the secondary action is text-only. Info and warning have a built-in tinted icon without a background or border; use `showIcon = false` to hide it. A custom `icon` slot works with any variant. Long messages wrap, and action buttons move below the text on narrow screens.
+`AlpineSnackbar` stays only as wide as its content, up to 560 dp. Default, info, warning, success, error, and undo variants support an optional icon, a main action, a secondary action, or no actions. The surface uses `surfaceElevated` and a hairline. Long messages wrap, and action buttons move below the text on narrow screens.
 
 ```kotlin
 import com.dolomitebyte.alpine.components.AlpineSnackbar
@@ -294,7 +310,7 @@ Pass `darkTheme` when an app controls its own theme. Option IDs must be unique, 
 
 ### Inputs
 
-The DolomiteByte contact form has single-line text fields for name and subject, an email field, and a five-line message area. `AlpineTextField`, `AlpineEmailField`, and `AlpineTextArea` reproduce their underlined Manrope style in light and dark mode. `AlpineNumberField` and `AlpinePasswordField` extend that design for native forms. Labels and underlines take the Alpine accent color on focus.
+`AlpineTextField`, `AlpineEmailField`, `AlpineTextArea`, `AlpineNumberField`, `AlpinePasswordField`, and `AlpineSearchBar` use outlined 12 dp fields with a label above the control. Focus uses a 2 dp accent border. `AlpineNumberField` can show plus and minus stepper actions. `AlpinePasswordField` includes a visibility toggle.
 
 ```kotlin
 import androidx.compose.foundation.layout.Arrangement
@@ -483,14 +499,20 @@ Build and publish the Android AAR to Maven Local:
 ./gradlew :android:assembleRelease :android:publishReleasePublicationToMavenLocal
 ```
 
+Run unit tests, lint, and the Android assemble tasks:
+
+```sh
+./gradlew test assembleDebug assembleRelease lint check
+```
+
 Run the UI tests on an Android emulator:
 
 ```sh
 ./gradlew :android:connectedDebugAndroidTest
 ```
 
-The cross-platform design details are in [design/primary-button.md](design/primary-button.md), [design/secondary-button.md](design/secondary-button.md), [design/fabs.md](design/fabs.md), [design/alert-dialog.md](design/alert-dialog.md), [design/ripple.md](design/ripple.md), [design/inputs.md](design/inputs.md), [design/choices.md](design/choices.md), [design/bottom-tabs.md](design/bottom-tabs.md), [design/segmented-tabs.md](design/segmented-tabs.md), and [design/toggles.md](design/toggles.md). The bundled Manrope fonts are derived from [Google Fonts Manrope](https://github.com/google/fonts/tree/main/ofl/manrope) and retain their [SIL Open Font License](licenses/OFL-Manrope.txt).
+See [CHANGELOG.md](CHANGELOG.md) for Alpine v1.0 additions and migration notes from 0.14.0. The bundled Manrope fonts are derived from [Google Fonts Manrope](https://github.com/google/fonts/tree/main/ofl/manrope) and retain their [SIL Open Font License](licenses/OFL-Manrope.txt). Space Grotesk is derived from [Google Fonts Space Grotesk](https://github.com/google/fonts/tree/main/ofl/spacegrotesk) and retains its [SIL Open Font License](licenses/OFL-SpaceGrotesk.txt).
 
 ## License
 
-Code is licensed under [Apache-2.0](LICENSE). The Manrope font is licensed under SIL Open Font License 1.1.
+Code is licensed under [Apache-2.0](LICENSE). The Manrope and Space Grotesk fonts are licensed under SIL Open Font License 1.1.
