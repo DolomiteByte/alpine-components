@@ -7,7 +7,7 @@ plugins {
 }
 
 group = "com.github.DolomiteByte"
-version = "0.14.0"
+version = "1.0.0"
 
 android {
     namespace = "com.dolomitebyte.alpine.components"
@@ -42,6 +42,8 @@ dependencies {
     androidTestImplementation("androidx.test:runner:1.7.0")
     androidTestImplementation("androidx.activity:activity-compose:1.12.4")
     debugImplementation("androidx.compose.ui:ui-test-manifest")
+
+    testImplementation("junit:junit:4.13.2")
 }
 
 afterEvaluate {

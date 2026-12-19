@@ -1,0 +1,127 @@
+package com.dolomitebyte.alpine.components
+
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.dolomitebyte.alpine.components.theme.AlpineAccentPalette
+import com.dolomitebyte.alpine.components.theme.AlpineAccentSlot
+import com.dolomitebyte.alpine.components.theme.AlpineColorScheme
+import com.dolomitebyte.alpine.components.theme.AlpineMoodScale
+import com.dolomitebyte.alpine.components.theme.AlpineRadii
+import com.dolomitebyte.alpine.components.theme.AlpineSpacing
+import com.dolomitebyte.alpine.components.theme.AlpineTypography
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class AlpineTokensTest {
+    @Test
+    fun darkAndLightNeutralTokensMatchAlpineV1() {
+        val dark = AlpineColorScheme.dark()
+        val light = AlpineColorScheme.light()
+        assertEquals(Color(0xFF0B0C0E), dark.canvas)
+        assertEquals(Color(0xFF121417), dark.surface)
+        assertEquals(Color(0xFF181A1E), dark.surfaceRaised)
+        assertEquals(Color(0xFF202328), dark.surfaceElevated)
+        assertEquals(Color(0xFF16181C), dark.surfaceSubtle)
+        assertEquals(Color(0xFF24272C), dark.hairline)
+        assertEquals(Color(0xFF33373D), dark.borderStrong)
+        assertEquals(Color(0xFFF3F4F6), dark.textPrimary)
+        assertEquals(Color(0xFFA7ADB6), dark.textSecondary)
+        assertEquals(Color(0xFF868C95), dark.textMuted)
+        assertEquals(Color(0xFF4A4F56), dark.textDisabled)
+        assertEquals(Color(0xFFFFFFFF), light.canvas)
+        assertEquals(Color(0xFFF6F7F8), light.surface)
+        assertEquals(Color(0xFFFFFFFF), light.surfaceRaised)
+        assertEquals(Color(0xFFEEF0F2), light.surfaceElevated)
+        assertEquals(Color(0xFFE4E7EA), light.surfaceSubtle)
+        assertEquals(Color(0xFFE6E8EB), light.hairline)
+        assertEquals(Color(0xFFD2D6DB), light.borderStrong)
+        assertEquals(Color(0xFF0B0C0E), light.textPrimary)
+    }
+
+    @Test
+    fun statusTokensMatchAlpineV1() {
+        val dark = AlpineColorScheme.dark()
+        val light = AlpineColorScheme.light()
+        assertEquals(Color(0xFF5CCB98), dark.success.fg)
+        assertEquals(Color(0xFF123528), dark.success.bg)
+        assertEquals(Color(0xFFE9B85F), dark.warning.fg)
+        assertEquals(Color(0xFFFF6B73), dark.error.fg)
+        assertEquals(Color(0xFF11744A), light.success.fg)
+        assertEquals(Color(0xFF8A5A00), light.warning.fg)
+        assertEquals(Color(0xFFC42F3C), light.error.fg)
+    }
+
+    @Test
+    fun allFiveAccentPresetsMatchDarkAndLightValues() {
+        assertEquals(Color(0xFF0054FF), AlpineAccentPalette.tokens(AlpineAccentSlot.DolomiteByte, false).primary)
+        assertEquals(Color(0xFF146CE0), AlpineAccentPalette.tokens(AlpineAccentSlot.DolomiteByte, true).primary)
+        assertEquals(Color(0xFF33D5EB), AlpineAccentPalette.tokens(AlpineAccentSlot.DolomiteByte, true).accentText)
+        assertEquals(Color(0xFF2F6FAE), AlpineAccentPalette.tokens(AlpineAccentSlot.TheraBuddy, false).primary)
+        assertEquals(Color(0xFF2F6FD0), AlpineAccentPalette.tokens(AlpineAccentSlot.TheraBuddy, true).primary)
+        assertEquals(Color(0xFF8BB8FF), AlpineAccentPalette.tokens(AlpineAccentSlot.TheraBuddy, true).focus)
+        assertEquals(Color(0xFF1068E8), AlpineAccentPalette.tokens(AlpineAccentSlot.Fileco, false).primary)
+        assertEquals(Color(0xFF3D8BFF), AlpineAccentPalette.tokens(AlpineAccentSlot.Fileco, true).primary)
+        assertEquals(Color(0xFF0B0C0E), AlpineAccentPalette.tokens(AlpineAccentSlot.Fileco, true).onPrimary)
+        assertEquals(Color(0xFF005CE0), AlpineAccentPalette.tokens(AlpineAccentSlot.Pubdash, false).primary)
+        assertEquals(Color(0xFF3B82F6), AlpineAccentPalette.tokens(AlpineAccentSlot.Pubdash, true).primary)
+        assertEquals(Color(0xFF0B72C6), AlpineAccentPalette.tokens(AlpineAccentSlot.Everscan, false).primary)
+        assertEquals(Color(0xFF38BDF8), AlpineAccentPalette.tokens(AlpineAccentSlot.Everscan, true).primary)
+        AlpineAccentSlot.entries.forEach { slot ->
+            val dark = AlpineColorScheme.dark(slot)
+            val light = AlpineColorScheme.light(slot)
+            assertEquals(slot, dark.accentSlot)
+            assertEquals(slot, light.accentSlot)
+            assertEquals(AlpineAccentPalette.tokens(slot, true), dark.accent)
+            assertEquals(AlpineAccentPalette.tokens(slot, false), light.accent)
+        }
+    }
+
+    @Test
+    fun spacingRadiiAndTypographyMatchTheScale() {
+        val spacing = AlpineSpacing.Default
+        assertEquals(4.dp, spacing.space1)
+        assertEquals(8.dp, spacing.space2)
+        assertEquals(12.dp, spacing.space3)
+        assertEquals(16.dp, spacing.space4)
+        assertEquals(20.dp, spacing.space5)
+        assertEquals(24.dp, spacing.space6)
+        assertEquals(24.dp, spacing.sectionGap)
+        assertEquals(32.dp, spacing.space8)
+        assertEquals(40.dp, spacing.space10)
+        assertEquals(48.dp, spacing.space12)
+        assertEquals(48.dp, spacing.minTouchTarget)
+        val radii = AlpineRadii.Default
+        assertEquals(6.dp, radii.xs)
+        assertEquals(8.dp, radii.sm)
+        assertEquals(12.dp, radii.md)
+        assertEquals(16.dp, radii.lg)
+        assertEquals(20.dp, radii.xl)
+        assertEquals(24.dp, radii.sheetTop)
+        assertEquals(24.dp, radii.dialog)
+        assertEquals(999.dp, radii.pill)
+        assertEquals(16.dp, radii.concentricOuter(8.dp, 8.dp))
+        val type = AlpineTypography.Default
+        assertEquals(48.sp, type.display.fontSize)
+        assertEquals(32.sp, type.headline.fontSize)
+        assertEquals(20.sp, type.titleLarge.fontSize)
+        assertEquals(15.sp, type.titleMedium.fontSize)
+        assertEquals(15.sp, type.bodyLarge.fontSize)
+        assertEquals(13.sp, type.bodyMedium.fontSize)
+        assertEquals(15.sp, type.labelLarge.fontSize)
+        assertEquals(13.sp, type.labelMedium.fontSize)
+        assertEquals(12.sp, type.caption.fontSize)
+    }
+
+    @Test
+    fun moodScaleIsCalmBlueAndNeverRed() {
+        (AlpineMoodScale.light + AlpineMoodScale.dark).forEach { level ->
+            assertFalse(alpineMoodColorIsRed(level.container))
+            assertTrue(level.level in 1..5)
+        }
+        assertEquals(5, AlpineMoodScale.light.size)
+        assertEquals(5, AlpineMoodScale.dark.size)
+    }
+}

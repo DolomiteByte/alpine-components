@@ -1,0 +1,136 @@
+package com.dolomitebyte.alpine.components.theme
+
+import androidx.compose.runtime.Immutable
+import androidx.compose.ui.graphics.Color
+
+/** Foreground, container, and hairline colors for one semantic status. */
+@Immutable
+data class AlpineStatusColors(
+    val fg: Color,
+    val bg: Color,
+    val border: Color,
+)
+
+/** One step on the calm blue mood scale. Mood ratings never use red. */
+@Immutable
+data class AlpineMoodLevel(
+    val level: Int,
+    val container: Color,
+    val content: Color,
+)
+
+/**
+ * Semantic Alpine v1.0 colors for one theme mode and one [AlpineAccentSlot].
+ *
+ * Neutral surfaces, borders, text, and status colors stay shared across apps.
+ * Only [accent] changes with the selected app preset.
+ */
+@Immutable
+data class AlpineColorScheme(
+    val dark: Boolean,
+    val accentSlot: AlpineAccentSlot,
+    val canvas: Color,
+    val canvasWeb: Color,
+    val surface: Color,
+    val surfaceRaised: Color,
+    val surfaceElevated: Color,
+    val surfaceSubtle: Color,
+    val scrim: Color,
+    val hairline: Color,
+    val borderStrong: Color,
+    val textPrimary: Color,
+    val textSecondary: Color,
+    val textMuted: Color,
+    val textDisabled: Color,
+    val textInverse: Color,
+    val success: AlpineStatusColors,
+    val warning: AlpineStatusColors,
+    val error: AlpineStatusColors,
+    val accent: AlpineAccentTokens,
+    val moodScale: List<AlpineMoodLevel>,
+    val sheetSurface: Color,
+) {
+    companion object {
+        fun of(
+            dark: Boolean,
+            accent: AlpineAccentSlot = AlpineAccentSlot.DolomiteByte,
+        ): AlpineColorScheme = if (dark) dark(accent) else light(accent)
+
+        fun dark(accent: AlpineAccentSlot = AlpineAccentSlot.DolomiteByte): AlpineColorScheme =
+            AlpineColorScheme(
+                dark = true,
+                accentSlot = accent,
+                canvas = Color(0xFF0B0C0E),
+                canvasWeb = Color(0xFF040608),
+                surface = Color(0xFF121417),
+                surfaceRaised = Color(0xFF181A1E),
+                surfaceElevated = Color(0xFF202328),
+                surfaceSubtle = Color(0xFF16181C),
+                scrim = Color(0xA3000000),
+                hairline = Color(0xFF24272C),
+                borderStrong = Color(0xFF33373D),
+                textPrimary = Color(0xFFF3F4F6),
+                textSecondary = Color(0xFFA7ADB6),
+                textMuted = Color(0xFF868C95),
+                textDisabled = Color(0xFF4A4F56),
+                textInverse = Color(0xFF0B0C0E),
+                success = AlpineStatusColors(Color(0xFF5CCB98), Color(0xFF123528), Color(0xFF1F5B44)),
+                warning = AlpineStatusColors(Color(0xFFE9B85F), Color(0xFF33250B), Color(0xFF5C4315)),
+                error = AlpineStatusColors(Color(0xFFFF6B73), Color(0xFF3A171B), Color(0xFF6A2931)),
+                accent = AlpineAccentPalette.tokens(accent, dark = true),
+                moodScale = AlpineMoodScale.dark,
+                sheetSurface = Color(0xFF16181C),
+            )
+
+        fun light(accent: AlpineAccentSlot = AlpineAccentSlot.DolomiteByte): AlpineColorScheme =
+            AlpineColorScheme(
+                dark = false,
+                accentSlot = accent,
+                canvas = Color(0xFFFFFFFF),
+                canvasWeb = Color(0xFFFFFFFF),
+                surface = Color(0xFFF6F7F8),
+                surfaceRaised = Color(0xFFFFFFFF),
+                surfaceElevated = Color(0xFFEEF0F2),
+                surfaceSubtle = Color(0xFFE4E7EA),
+                scrim = Color(0x6B0B0C0E),
+                hairline = Color(0xFFE6E8EB),
+                borderStrong = Color(0xFFD2D6DB),
+                textPrimary = Color(0xFF0B0C0E),
+                textSecondary = Color(0xFF4F555E),
+                textMuted = Color(0xFF5F656E),
+                textDisabled = Color(0xFFB4B9C0),
+                textInverse = Color(0xFFF3F4F6),
+                success = AlpineStatusColors(Color(0xFF11744A), Color(0xFFE5F6EE), Color(0xFFB7E4CE)),
+                warning = AlpineStatusColors(Color(0xFF8A5A00), Color(0xFFFDF3DF), Color(0xFFF0D39A)),
+                error = AlpineStatusColors(Color(0xFFC42F3C), Color(0xFFF8E4E6), Color(0xFFEABCC0)),
+                accent = AlpineAccentPalette.tokens(accent, dark = false),
+                moodScale = AlpineMoodScale.light,
+                sheetSurface = Color(0xFFFFFFFF),
+            )
+    }
+}
+
+/** Calm blue ordinal mood scale. Never use red for mood ratings. */
+object AlpineMoodScale {
+    val light: List<AlpineMoodLevel> = listOf(
+        AlpineMoodLevel(1, Color(0xFFC6D6EA), Color(0xFF0B0C0E)),
+        AlpineMoodLevel(2, Color(0xFF9DB8DA), Color(0xFF0B0C0E)),
+        AlpineMoodLevel(3, Color(0xFF6F95C6), Color(0xFFFFFFFF)),
+        AlpineMoodLevel(4, Color(0xFF2F6FAE), Color(0xFFFFFFFF)),
+        AlpineMoodLevel(5, Color(0xFF1D4D7F), Color(0xFFFFFFFF)),
+    )
+    val dark: List<AlpineMoodLevel> = listOf(
+        AlpineMoodLevel(1, Color(0xFF3B4C6B), Color(0xFFF3F4F6)),
+        AlpineMoodLevel(2, Color(0xFF4F6890), Color(0xFFF3F4F6)),
+        AlpineMoodLevel(3, Color(0xFF6C88B6), Color(0xFF0B0C0E)),
+        AlpineMoodLevel(4, Color(0xFF8BB8FF), Color(0xFF0B0C0E)),
+        AlpineMoodLevel(5, Color(0xFFBCD6FF), Color(0xFF0B0C0E)),
+    )
+
+    fun of(darkTheme: Boolean): List<AlpineMoodLevel> = if (darkTheme) dark else light
+
+    fun level(dark: Boolean, level: Int): AlpineMoodLevel {
+        val scale = of(dark)
+        return scale[(level - 1).coerceIn(0, scale.lastIndex)]
+    }
+}
