@@ -20,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.dolomitebyte.alpine.components.theme.AlpineStatusColors
@@ -57,7 +58,13 @@ fun AlpineStatusBadge(
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         if (icon != null) icon(fg)
-        AlpineText(text, AlpineTypography.Default.caption.withTabularNumbers(), color = fg, maxLines = 1)
+        AlpineText(
+            text,
+            AlpineTypography.Default.caption.withTabularNumbers(),
+            color = fg,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 

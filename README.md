@@ -1,6 +1,6 @@
 # alpine-components
 
-Public DolomiteByte components for Web, Android, and iOS. Version 1.0.0 implements the Alpine v1.0 design system: shared Dark and Light tokens, five app accent presets, Space Grotesk and Manrope type, a 4 dp spacing grid, and the 54 generic Alpine Core components. Web components and iOS components will be added as separate installable packages.
+Public DolomiteByte components for Web, Android, and iOS. Version 1.0.1 implements the Alpine v1.0 design system: shared Dark and Light tokens, five app accent presets, Space Grotesk and Manrope type, a 4 dp spacing grid, and the 54 generic Alpine Core components. Web components and iOS components will be added as separate installable packages.
 
 TheraBuddy domain patterns stay in the TheraBuddy app. This library remains generic and reusable.
 
@@ -38,7 +38,7 @@ Add the versioned Android module to your app's `build.gradle.kts`:
 
 ```kotlin
 dependencies {
-    implementation("com.github.DolomiteByte:alpine-components:1.0.0")
+    implementation("com.github.DolomiteByte:alpine-components:1.0.1")
 }
 ```
 
@@ -310,7 +310,7 @@ Pass `darkTheme` when an app controls its own theme. Option IDs must be unique, 
 
 ### Inputs
 
-`AlpineTextField`, `AlpineEmailField`, `AlpineTextArea`, `AlpineNumberField`, `AlpinePasswordField`, and `AlpineSearchBar` use outlined 12 dp fields with a label above the control. Focus uses a 2 dp accent border. `AlpineNumberField` can show plus and minus stepper actions. `AlpinePasswordField` includes a visibility toggle.
+`AlpineTextField`, `AlpineEmailField`, `AlpineTextArea`, `AlpineNumberField`, and `AlpinePasswordField` use outlined 12 dp fields with a label above the control. Single-line fields keep typed text, placeholders, and leading or trailing icons vertically centered. `AlpineSearchBar` shows the leading search icon and placeholder inside the field; pass `label` only when a distinct header is needed. Focus uses a 2 dp accent border. `AlpineNumberField` can show plus and minus stepper actions. `AlpinePasswordField` includes a visibility toggle.
 
 ```kotlin
 import androidx.compose.foundation.layout.Arrangement

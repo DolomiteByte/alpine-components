@@ -11,6 +11,21 @@ fun alpineDialogActionsStacked(
     narrowWidthDp: Float = 340f,
 ): Boolean = fontScale >= AlpineMotion.DialogFontScaleStack || maxWidthDp < narrowWidthDp
 
+/**
+ * True when a search bar should draw a header label above the field.
+ * A missing, blank, or placeholder-matching label stays hidden so the
+ * leading icon and in-field placeholder are the only search chrome.
+ */
+fun alpineSearchBarShowsLabel(label: String?, placeholder: String): Boolean {
+    val header = label?.trim().orEmpty()
+    if (header.isEmpty()) return false
+    return header != placeholder.trim()
+}
+
+/** Visible field label, or null when the caller omitted a blank value. */
+fun alpineVisibleInputLabel(label: String?): String? =
+    label?.trim()?.takeIf { it.isNotEmpty() }
+
 /** Filters number field edits to digits, an optional separator, and a leading minus. */
 fun isValidAlpineNumberInput(
     value: String,

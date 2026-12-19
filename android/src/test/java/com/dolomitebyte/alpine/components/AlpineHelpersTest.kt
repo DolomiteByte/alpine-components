@@ -15,6 +15,19 @@ class AlpineHelpersTest {
     }
 
     @Test
+    fun searchBarHidesMissingBlankAndDuplicateLabels() {
+        assertFalse(alpineSearchBarShowsLabel(null, "Search services"))
+        assertFalse(alpineSearchBarShowsLabel("", "Search services"))
+        assertFalse(alpineSearchBarShowsLabel("   ", "Search services"))
+        assertFalse(alpineSearchBarShowsLabel("Search services", "Search services"))
+        assertFalse(alpineSearchBarShowsLabel(" Search scans ", "Search scans"))
+        assertTrue(alpineSearchBarShowsLabel("Find a service", "Search services"))
+        assertEquals(null, alpineVisibleInputLabel(null))
+        assertEquals(null, alpineVisibleInputLabel("  "))
+        assertEquals("Name", alpineVisibleInputLabel(" Name "))
+    }
+
+    @Test
     fun numberInputAllowsPartialDecimalsAndLeadingMinus() {
         assertTrue(isValidAlpineNumberInput("12,5", allowDecimal = true, allowNegative = false))
         assertTrue(isValidAlpineNumberInput("-3.2", allowDecimal = true, allowNegative = true))
