@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.dolomitebyte.alpine.components.theme.AlpineTypography
 
@@ -43,6 +44,8 @@ internal fun AlpineButtonContent(
             text = text,
             style = AlpineTypography.Default.labelLarge.copy(textAlign = TextAlign.Center),
             color = color,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
         )
         when {
             loading -> AlpineButtonLoadingIndicator(color)

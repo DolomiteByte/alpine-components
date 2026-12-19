@@ -7,7 +7,7 @@ plugins {
 }
 
 group = "com.github.DolomiteByte"
-version = "1.0.0"
+version = "1.0.1"
 
 android {
     namespace = "com.dolomitebyte.alpine.components"
@@ -19,6 +19,11 @@ android {
     }
 
     buildFeatures { compose = true }
+
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+        unitTests.isReturnDefaultValues = true
+    }
 
     publishing {
         singleVariant("release") {
@@ -44,6 +49,12 @@ dependencies {
     debugImplementation("androidx.compose.ui:ui-test-manifest")
 
     testImplementation("junit:junit:4.13.2")
+    testImplementation(platform("androidx.compose:compose-bom:2026.06.01"))
+    testImplementation("androidx.compose.ui:ui-test-junit4")
+    testImplementation("androidx.compose.ui:ui-test-manifest")
+    testImplementation("org.robolectric:robolectric:4.16")
+    testImplementation("androidx.test.ext:junit:1.3.0")
+    testImplementation("androidx.activity:activity-compose:1.12.4")
 }
 
 afterEvaluate {

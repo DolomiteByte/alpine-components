@@ -3,6 +3,7 @@ package com.dolomitebyte.alpine.components
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -111,7 +112,7 @@ fun AlpineDateSelectionField(
     enabled: Boolean = true,
     darkTheme: Boolean = isSystemInDarkTheme(),
 ) {
-    androidx.compose.foundation.layout.Box(modifier.clickable(enabled = enabled, onClick = onClick)) {
+    Box(modifier) {
         AlpineTextField(
             value = value,
             onValueChange = {},
@@ -120,6 +121,11 @@ fun AlpineDateSelectionField(
             readOnly = true,
             darkTheme = darkTheme,
             trailingIcon = { AlpineChevron(it) },
+        )
+        Box(
+            Modifier
+                .matchParentSize()
+                .clickable(enabled = enabled, onClick = onClick),
         )
     }
 }

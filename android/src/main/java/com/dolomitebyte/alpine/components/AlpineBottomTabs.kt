@@ -111,7 +111,9 @@ fun AlpineBottomTabs(
                     if (selected) {
                         AlpineText(
                             text = item.label,
-                            modifier = Modifier.padding(start = 6.dp),
+                            modifier = Modifier
+                                .padding(start = 6.dp)
+                                .weight(1f, fill = false),
                             style = AlpineTypography.Default.labelMedium,
                             color = tint,
                             maxLines = 1,

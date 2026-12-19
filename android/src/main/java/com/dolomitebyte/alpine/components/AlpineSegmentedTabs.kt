@@ -146,7 +146,13 @@ private fun ColumnTab(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-            AlpineText(label, AlpineTypography.Default.labelMedium, color = text, maxLines = 1)
+            AlpineText(
+                label,
+                AlpineTypography.Default.labelMedium,
+                color = text,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
         Box(
             Modifier

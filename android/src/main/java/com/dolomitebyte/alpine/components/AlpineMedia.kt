@@ -6,6 +6,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -160,6 +162,7 @@ fun MarkdownEditor(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun MarkdownToolbar(
     onBold: () -> Unit,
@@ -169,7 +172,11 @@ fun MarkdownToolbar(
     modifier: Modifier = Modifier,
     darkTheme: Boolean = isSystemInDarkTheme(),
 ) {
-    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    FlowRow(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
         AlpineSecondaryButton("Bold", onBold, darkTheme = darkTheme)
         AlpineSecondaryButton("Italic", onItalic, darkTheme = darkTheme)
         AlpineSecondaryButton("Heading", onHeading, darkTheme = darkTheme)

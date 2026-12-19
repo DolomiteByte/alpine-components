@@ -20,9 +20,9 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -42,6 +42,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -58,6 +59,11 @@ import com.dolomitebyte.alpine.components.theme.AlpineTypography
 import com.dolomitebyte.alpine.components.theme.alpineColors
 
 private val FieldShape = RoundedCornerShape(12.dp)
+internal const val AlpineInputFieldTag = "alpine-input-field"
+internal const val AlpineInputPlaceholderTag = "alpine-input-placeholder"
+internal const val AlpineInputLabelTag = "alpine-input-label"
+internal const val AlpineInputLeadingTag = "alpine-input-leading"
+internal const val AlpineInputTrailingTag = "alpine-input-trailing"
 
 /** A single-line outlined Alpine text field. */
 @Composable
@@ -291,10 +297,10 @@ fun AlpineTextArea(
 }
 
 @Composable
-private fun AlpineInputField(
+internal fun AlpineInputField(
     value: String,
     onValueChange: (String) -> Unit,
-    label: String,
+    label: String?,
     modifier: Modifier,
     placeholder: String,
     enabled: Boolean,
@@ -316,6 +322,8 @@ private fun AlpineInputField(
     val interactionSource = remember { MutableInteractionSource() }
     val focused by interactionSource.collectIsFocusedAsState()
     val invalidDescription = stringResource(R.string.alpine_input_invalid)
+    val visibleLabel = alpineVisibleInputLabel(label)
+    val accessibleName = visibleLabel ?: placeholder.takeIf { it.isNotBlank() }.orEmpty()
     val borderColor = when {
         !enabled -> colors.hairline
         isError -> colors.error.fg
@@ -330,57 +338,109 @@ private fun AlpineInputField(
         focused && enabled -> colors.accent.accentText
         else -> colors.textSecondary
     }
+    val fieldMinHeight = if (multiline) (minLines * 22 + 24).dp.coerceAtLeast(136.dp) else 56.dp
+    val textAlignment = if (multiline) Alignment.TopStart else Alignment.CenterStart
 
     Column(modifier = modifier) {
-        AlpineText(text = label, style = AlpineTypography.Default.labelMedium, color = labelColor)
-        Spacer(Modifier.height(6.dp))
-        Row(
+        if (visibleLabel != null) {
+            AlpineText(
+                text = visibleLabel,
+                modifier = Modifier.testTag(AlpineInputLabelTag),
+                style = AlpineTypography.Default.labelMedium,
+                color = labelColor,
+            )
+            Spacer(Modifier.height(6.dp))
+        }
+        BasicTextField(
+            value = value,
+            onValueChange = onValueChange,
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = if (multiline) 56.dp else 56.dp)
-                .clip(FieldShape)
-                .background(fill)
-                .border(borderWidth, borderColor, FieldShape)
-                .padding(horizontal = 16.dp, vertical = if (multiline) 12.dp else 0.dp)
+                .heightIn(min = fieldMinHeight)
+                .testTag(AlpineInputFieldTag)
                 .semantics {
+                    if (accessibleName.isNotBlank()) contentDescription = accessibleName
                     if (isError) error(errorMessage ?: invalidDescription)
                 },
-            verticalAlignment = if (multiline) Alignment.Top else Alignment.CenterVertically,
-        ) {
-            if (leadingIcon != null) {
-                Box(Modifier.size(20.dp), contentAlignment = Alignment.Center) { leadingIcon(colors.textSecondary) }
-                Spacer(Modifier.width(8.dp))
-            }
-            Box(Modifier.weight(1f).defaultMinSize(minHeight = if (multiline) (minLines * 22).dp else 56.dp)) {
-                if (value.isEmpty() && placeholder.isNotEmpty()) {
-                    AlpineText(
-                        text = placeholder,
-                        style = AlpineTypography.Default.bodyLarge,
-                        color = colors.textMuted,
-                    )
+            enabled = enabled,
+            readOnly = readOnly,
+            textStyle = AlpineTypography.Default.bodyLarge.copy(color = textColor),
+            keyboardOptions = keyboardOptions,
+            keyboardActions = keyboardActions,
+            singleLine = !multiline,
+            minLines = if (multiline) minLines else 1,
+            visualTransformation = visualTransformation,
+            cursorBrush = SolidColor(colors.accent.focus),
+            interactionSource = interactionSource,
+            decorationBox = { innerTextField ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = fieldMinHeight)
+                        .clip(FieldShape)
+                        .background(fill)
+                        .border(borderWidth, borderColor, FieldShape)
+                        .padding(
+                            horizontal = 16.dp,
+                            vertical = if (multiline) 12.dp else 4.dp,
+                        ),
+                    verticalAlignment = if (multiline) Alignment.Top else Alignment.CenterVertically,
+                ) {
+                    if (leadingIcon != null) {
+                        Box(
+                            Modifier
+                                .size(20.dp)
+                                .testTag(AlpineInputLeadingTag),
+                            contentAlignment = Alignment.Center,
+                        ) { leadingIcon(colors.textSecondary) }
+                        Spacer(Modifier.width(8.dp))
+                    }
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .then(
+                                if (multiline) {
+                                    Modifier.defaultMinSize(minHeight = (minLines * 22).dp)
+                                } else {
+                                    Modifier.wrapContentHeight(Alignment.CenterVertically)
+                                },
+                            ),
+                        contentAlignment = textAlignment,
+                    ) {
+                        if (value.isEmpty() && placeholder.isNotEmpty()) {
+                            AlpineText(
+                                text = placeholder,
+                                modifier = Modifier.testTag(AlpineInputPlaceholderTag),
+                                style = AlpineTypography.Default.bodyLarge,
+                                color = colors.textMuted,
+                            )
+                        }
+                        Box(
+                            modifier = if (multiline) {
+                                Modifier.fillMaxWidth()
+                            } else {
+                                Modifier
+                                    .fillMaxWidth()
+                                    .wrapContentHeight(Alignment.CenterVertically)
+                            },
+                            contentAlignment = textAlignment,
+                        ) {
+                            innerTextField()
+                        }
+                    }
+                    if (trailingIcon != null) {
+                        Spacer(Modifier.width(8.dp))
+                        Box(
+                            Modifier
+                                .size(20.dp)
+                                .testTag(AlpineInputTrailingTag),
+                            contentAlignment = Alignment.Center,
+                        ) { trailingIcon(colors.textSecondary) }
+                    }
+                    if (trailingAction != null) trailingAction(colors.textSecondary)
                 }
-                BasicTextField(
-                    value = value,
-                    onValueChange = onValueChange,
-                    modifier = Modifier.fillMaxWidth(),
-                    enabled = enabled,
-                    readOnly = readOnly,
-                    textStyle = AlpineTypography.Default.bodyLarge.copy(color = textColor),
-                    keyboardOptions = keyboardOptions,
-                    keyboardActions = keyboardActions,
-                    singleLine = !multiline,
-                    minLines = if (multiline) minLines else 1,
-                    visualTransformation = visualTransformation,
-                    cursorBrush = SolidColor(colors.accent.focus),
-                    interactionSource = interactionSource,
-                )
-            }
-            if (trailingIcon != null) {
-                Spacer(Modifier.width(8.dp))
-                Box(Modifier.size(20.dp), contentAlignment = Alignment.Center) { trailingIcon(colors.textSecondary) }
-            }
-            if (trailingAction != null) trailingAction(colors.textSecondary)
-        }
+            },
+        )
         val helper = when {
             isError && !errorMessage.isNullOrBlank() -> errorMessage
             !supportingText.isNullOrBlank() -> supportingText
@@ -412,7 +472,7 @@ private fun AlpineStepperButton(
 ) {
     Box(
         modifier = Modifier
-            .size(32.dp)
+            .size(48.dp)
             .clip(CircleShape)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,

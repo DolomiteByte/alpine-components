@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.0.1
+
+Patch release for input alignment and control polish.
+
+### Fixed
+- Single-line inputs keep typed text, placeholders, leading icons, trailing icons, prefixes, suffixes, and clear actions vertically centered
+- `AlpineSearchBar` no longer draws a duplicate header when `label` is omitted or matches the placeholder
+- Search, dropdown, chip, tab, and badge labels ellipsize instead of clipping on compact widths
+- Number field steppers use a 48 dp touch target
+- Date and time trigger fields receive taps across the whole control
+- Markdown toolbar actions wrap on narrow screens
+
 ## 1.0.0 (Alpine v1.0)
 
 Alpine Components 1.0.0 implements the approved DolomiteByte Design System (Alpine v1.0).

@@ -122,7 +122,7 @@ fun AlpineDropdownField(
                     role = Role.Button,
                     onClick = { sheetVisible = true },
                 )
-                .padding(horizontal = 16.dp)
+                .padding(horizontal = 16.dp, vertical = 8.dp)
                 .semantics { if (isError) error(errorMessage ?: invalidDescription) },
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -280,7 +280,7 @@ fun AlpineFilterChip(
     }
     Row(
         modifier = modifier
-            .heightIn(min = 36.dp)
+            .heightIn(min = 48.dp)
             .defaultMinSize(minHeight = 48.dp)
             .clip(RoundedCornerShape(999.dp))
             .background(fill)
@@ -291,7 +291,13 @@ fun AlpineFilterChip(
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         if (showCheck && selected) AlpineCheckIcon(content)
-        AlpineText(text, AlpineTypography.Default.labelMedium, color = content, maxLines = 1)
+        AlpineText(
+            text,
+            AlpineTypography.Default.labelMedium,
+            color = content,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 

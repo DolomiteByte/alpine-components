@@ -40,6 +40,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -103,7 +104,11 @@ fun AlpineBottomSheet(
                         }
                     }
                     if (showClose) {
-                        AlpineIconButton(onClick = onDismissRequest, contentDescription = "Close", darkTheme = darkTheme) {
+                        AlpineIconButton(
+                            onClick = onDismissRequest,
+                            contentDescription = stringResource(R.string.alpine_sheet_close),
+                            darkTheme = darkTheme,
+                        ) {
                             AlpineCloseIcon(it)
                         }
                     }
@@ -311,8 +316,8 @@ fun AlpineEmptyState(
         } else {
             AlpineIconWell(size = AlpineIconWellSize.Large, darkTheme = darkTheme) { AlpineSearchIcon(it) }
         }
-        AlpineText(title, AlpineTypography.Default.titleMedium, color = colors.textPrimary, maxLines = 1)
-        AlpineText(body, AlpineTypography.Default.bodyMedium, color = colors.textSecondary, maxLines = 2)
+        AlpineText(title, AlpineTypography.Default.titleMedium, color = colors.textPrimary, maxLines = 2)
+        AlpineText(body, AlpineTypography.Default.bodyMedium, color = colors.textSecondary, maxLines = 3)
         if (!actionLabel.isNullOrBlank() && onAction != null) {
             AlpinePrimaryButton(actionLabel, onAction, darkTheme = darkTheme, showDefaultArrow = false)
         }
