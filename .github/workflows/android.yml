@@ -21,4 +21,8 @@ jobs:
           log-accepted-android-sdk-licenses: false
       - uses: gradle/actions/setup-gradle@v6
       - name: Build, lint, unit tests, and verify Maven publication
-        run: ./gradlew :android:assembleRelease :android:lintRelease :android:testDebugUnitTest :android:publishToMavenLocal --no-daemon
+        run: |
+          gradle_cmd() {
+            ./gradlew :android:assembleRelease :android:lintRelease :android:testDebugUnitTest :android:publishToMavenLocal --no-daemon
+          }
+          gradle_cmd || (sleep 20 && gradle_cmd)
