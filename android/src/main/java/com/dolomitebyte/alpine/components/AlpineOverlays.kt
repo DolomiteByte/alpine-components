@@ -39,6 +39,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -278,19 +279,34 @@ fun AlpinePopupMenuItem(
 fun AlpineSkeleton(
     modifier: Modifier = Modifier,
     darkTheme: Boolean = isSystemInDarkTheme(),
-    radius: Dp = 12.dp,
+    radius: Dp = 6.dp,
 ) {
     val colors = alpineColors(darkTheme)
-    val pulse by rememberInfiniteTransition(label = "skeleton").animateFloat(
-        initialValue = 0.45f,
+    val sweep by rememberInfiniteTransition(label = "skeleton").animateFloat(
+        initialValue = 0f,
         targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(900, easing = LinearEasing), RepeatMode.Reverse),
-        label = "skeleton pulse",
+        animationSpec = infiniteRepeatable(tween(1600, easing = LinearEasing), RepeatMode.Restart),
+        label = "skeleton sweep",
     )
     Box(
         modifier
             .clip(RoundedCornerShape(radius))
-            .background(colors.surfaceElevated.copy(alpha = pulse)),
+            .background(colors.surface)
+            .drawBehind {
+                val band = size.width * 0.40f
+                val x = (size.width + band) * sweep - band
+                drawRect(
+                    brush = androidx.compose.ui.graphics.Brush.horizontalGradient(
+                        colors = listOf(
+                            Color.Transparent,
+                            colors.surfaceElevated.copy(alpha = 0.40f),
+                            Color.Transparent,
+                        ),
+                        startX = x,
+                        endX = x + band,
+                    ),
+                )
+            },
     )
 }
 

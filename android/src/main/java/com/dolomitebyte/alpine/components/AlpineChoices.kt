@@ -34,6 +34,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -48,7 +49,7 @@ import com.dolomitebyte.alpine.components.theme.AlpineTypography
 import com.dolomitebyte.alpine.components.theme.alpineColors
 
 private val FieldShape = RoundedCornerShape(12.dp)
-private val CardShape = RoundedCornerShape(16.dp)
+private val CardShape = RoundedCornerShape(0.dp)
 
 /** A stable option for [AlpineDropdownField]. IDs must be unique within a dropdown. */
 data class AlpineDropdownOption(
@@ -226,8 +227,19 @@ fun AlpineCheckboxCard(
     supportingText: String? = null,
     enabled: Boolean = true,
     darkTheme: Boolean = isSystemInDarkTheme(),
+    indeterminate: Boolean = false,
 ) {
-    AlpineChoiceCard(checked, { onCheckedChange(!checked) }, title, modifier, supportingText, enabled, darkTheme, radio = false)
+    AlpineChoiceCard(
+        selected = checked,
+        onToggle = { onCheckedChange(!checked) },
+        title = title,
+        modifier = modifier,
+        supportingText = supportingText,
+        enabled = enabled,
+        darkTheme = darkTheme,
+        radio = false,
+        indeterminate = indeterminate,
+    )
 }
 
 /** A heading and evenly spaced choice cards. */
@@ -311,15 +323,15 @@ private fun AlpineChoiceCard(
     enabled: Boolean,
     darkTheme: Boolean,
     radio: Boolean,
+    indeterminate: Boolean = false,
 ) {
     val colors = alpineColors(darkTheme)
-    val fill = if (selected) colors.accent.primaryContainer else colors.surface
-    val border = if (selected) colors.accent.focus else colors.hairline
+    val fill = Color.Transparent
+    val border = if (selected || indeterminate) colors.accent.primary.copy(alpha = 0.75f) else colors.hairline
     Row(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
-            .clip(CardShape)
             .background(fill)
             .border(1.dp, border, CardShape)
             .then(
@@ -335,7 +347,15 @@ private fun AlpineChoiceCard(
         if (radio) {
             AlpineRadioMark(selected, enabled, colors.accent.primary, colors.borderStrong, colors.textDisabled)
         } else {
-            AlpineCheckboxMark(selected, enabled, colors.accent.primary, colors.accent.onPrimary, colors.borderStrong, colors.textDisabled)
+            AlpineCheckboxMark(
+                checked = selected,
+                enabled = enabled,
+                accent = colors.accent.primary,
+                onAccent = colors.accent.onPrimary,
+                outline = colors.borderStrong,
+                disabled = colors.textDisabled,
+                indeterminate = indeterminate,
+            )
         }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
@@ -379,21 +399,36 @@ private fun AlpineCheckboxMark(
     onAccent: Color,
     outline: Color,
     disabled: Color,
+    indeterminate: Boolean = false,
 ) {
+    val filled = (checked || indeterminate) && enabled
     val border = when {
         !enabled -> disabled
-        checked -> accent
+        filled -> accent
         else -> outline
     }
+    val markScale by androidx.compose.animation.core.animateFloatAsState(
+        targetValue = if (filled) 1f else 0.6f,
+        animationSpec = androidx.compose.animation.core.tween(150),
+        label = "checkbox mark",
+    )
     Box(
         Modifier
             .size(20.dp)
             .clip(RoundedCornerShape(6.dp))
-            .background(if (checked && enabled) accent else Color.Transparent)
+            .background(if (filled) accent else Color.Transparent)
             .border(1.5.dp, border, RoundedCornerShape(6.dp)),
         contentAlignment = Alignment.Center,
     ) {
-        if (checked) AlpineCheckIcon(if (enabled) onAccent else disabled)
+        when {
+            indeterminate -> Box(
+                Modifier
+                    .width(10.dp)
+                    .height(2.dp)
+                    .background(if (enabled) onAccent else disabled),
+            )
+            checked -> AlpineCheckIcon(if (enabled) onAccent else disabled, Modifier.scale(markScale))
+        }
     }
 }
 

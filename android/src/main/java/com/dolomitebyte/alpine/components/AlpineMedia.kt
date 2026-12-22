@@ -47,9 +47,7 @@ fun DocumentReaderControls(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .background(colors.surface)
-            .border(1.dp, colors.hairline, RoundedCornerShape(16.dp))
+            .alpineFlatTile(colors)
             .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {

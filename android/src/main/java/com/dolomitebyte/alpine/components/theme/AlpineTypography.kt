@@ -23,7 +23,7 @@ val AlpineManrope: FontFamily = FontFamily(
 
 private val Weight650 = FontWeight(650)
 
-/** The nine Alpine v1.0 text styles. */
+/** The nine Alpine v2-alpha text styles. */
 @Immutable
 data class AlpineTypography(
     val display: TextStyle,

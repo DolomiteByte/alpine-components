@@ -1,5 +1,7 @@
 package com.dolomitebyte.alpine.components.theme
 
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.Easing
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -30,7 +32,7 @@ data class AlpineSpacing(
     val buttonHeight: Dp = 48.dp,
     val fieldHeight: Dp = 56.dp,
     val chipHeight: Dp = 36.dp,
-    val listRowMinHeight: Dp = 56.dp,
+    val listRowMinHeight: Dp = 60.dp,
     val topBarHeight: Dp = 56.dp,
     val bottomNavHeight: Dp = 64.dp,
 ) {
@@ -39,16 +41,24 @@ data class AlpineSpacing(
     }
 }
 
-/** Concentric Alpine corner radii. Nested corners follow outer = inner + inset. */
+/**
+ * Alpine v2-alpha corner radii.
+ * Regular tiles stay at 0 dp. Radii apply only to defined controls and L3 overlays.
+ */
 @Immutable
 data class AlpineRadii(
+    val tile: Dp = 0.dp,
     val xs: Dp = 6.dp,
     val sm: Dp = 8.dp,
     val md: Dp = 12.dp,
     val lg: Dp = 16.dp,
     val xl: Dp = 20.dp,
     val sheetTop: Dp = 24.dp,
-    val dialog: Dp = 24.dp,
+    val dialog: Dp = 16.dp,
+    val toast: Dp = 12.dp,
+    val emptyChart: Dp = 14.dp,
+    val iconWell: Dp = 10.dp,
+    val fab: Dp = 16.dp,
     val pill: Dp = 999.dp,
 ) {
     fun concentricOuter(inner: Dp, inset: Dp): Dp = inner + inset
@@ -58,12 +68,37 @@ data class AlpineRadii(
     }
 }
 
-/** Unified Alpine motion durations. */
+/** Unified Alpine v2-alpha motion durations, easings, and springs. */
 object AlpineMotion {
     const val FastMs: Int = 120
+    const val MicroMs: Int = 100
+    const val QuickMs: Int = 180
     const val StandardMs: Int = 200
     const val EmphasizedMs: Int = 280
     const val NavIndicatorMs: Int = 250
+    const val BottomTabsMs: Int = 220
+    const val ButtonRadiusMs: Int = 220
+    const val ButtonPressMs: Int = 100
+    const val ButtonLoadingMs: Int = 900
+    const val ButtonSuccessMs: Int = 200
+    const val ButtonSuccessHoldMs: Int = 1400
+    const val ListStaggerMs: Int = 40
+    const val ListEnterMs: Int = 280
+    const val ChartDrawMs: Int = 700
+    const val ChartMorphMs: Int = 280
+    const val SkeletonMs: Int = 1600
+    const val SheetOpenMs: Int = 380
+    const val SheetCloseMs: Int = 260
+    const val ToastMs: Int = 280
+    const val ToastHoldMs: Int = 3500
+    const val ToastActionHoldMs: Int = 5000
     const val ReducedMotionMs: Int = 120
     const val DialogFontScaleStack: Float = 1.3f
+    const val PressScale: Float = 0.97f
+
+    val StandardEasing: Easing = CubicBezierEasing(0.2f, 0.0f, 0.0f, 1.0f)
+    val DecelerateEasing: Easing = CubicBezierEasing(0.0f, 0.0f, 0.2f, 1.0f)
+    val AccelerateEasing: Easing = CubicBezierEasing(0.4f, 0.0f, 1.0f, 1.0f)
+    val ListEnterEasing: Easing = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1.0f)
+    val SegmentedEasing: Easing = CubicBezierEasing(0.25f, 0.9f, 0.3f, 1.0f)
 }

@@ -58,6 +58,7 @@ fun AlpineSearchBar(
             },
             multiline = false,
             minLines = 1,
+            pill = true,
         )
         if (query.isNotBlank()) {
             Spacer(Modifier.height(8.dp))

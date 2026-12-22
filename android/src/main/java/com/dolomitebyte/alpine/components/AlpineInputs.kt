@@ -317,6 +317,7 @@ internal fun AlpineInputField(
     multiline: Boolean,
     minLines: Int,
     supportingText: String? = null,
+    pill: Boolean = false,
 ) {
     val colors = alpineColors(darkTheme)
     val interactionSource = remember { MutableInteractionSource() }
@@ -377,9 +378,9 @@ internal fun AlpineInputField(
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = fieldMinHeight)
-                        .clip(FieldShape)
+                        .clip(if (pill) RoundedCornerShape(999.dp) else FieldShape)
                         .background(fill)
-                        .border(borderWidth, borderColor, FieldShape)
+                        .border(borderWidth, borderColor, if (pill) RoundedCornerShape(999.dp) else FieldShape)
                         .padding(
                             horizontal = 16.dp,
                             vertical = if (multiline) 12.dp else 4.dp,

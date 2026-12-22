@@ -65,7 +65,7 @@ fun AlpineFab(
 
     val colors = alpineColors(darkTheme)
     val compact = label == null
-    val shape = if (compact) CircleShape else RoundedCornerShape(16.dp)
+    val shape = RoundedCornerShape(16.dp)
     val interactive = enabled && !loading
     val interactions = remember { MutableInteractionSource() }
     val pressed by interactions.collectIsPressedAsState()
@@ -82,7 +82,7 @@ fun AlpineFab(
         modifier = modifier
             .defaultMinSize(minWidth = if (compact) 56.dp else 0.dp, minHeight = 56.dp)
             .heightIn(min = 56.dp)
-            .alpineFocusRing(focused, colors.accent.focus, if (compact) 28.dp else 16.dp, interactive)
+            .alpineFocusRing(focused, colors.accent.focus, 16.dp, interactive)
             .clip(shape)
             .background(fill)
             .semantics(mergeDescendants = true) {

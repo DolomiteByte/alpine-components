@@ -1,9 +1,10 @@
 package com.dolomitebyte.alpine.components
 
 import android.content.res.Configuration
-import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -13,14 +14,17 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -32,6 +36,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.dolomitebyte.alpine.components.theme.AlpineMotion
 import com.dolomitebyte.alpine.components.theme.AlpineTheme
 import com.dolomitebyte.alpine.components.theme.AlpineTypography
 import com.dolomitebyte.alpine.components.theme.alpineColors
@@ -41,11 +46,12 @@ data class AlpineBottomTabItem(
     val label: String,
     val icon: @Composable (Color) -> Unit,
     val enabled: Boolean = true,
+    val badge: Boolean = false,
 )
 
 /**
- * Alpine bottom navigation. The selected tab uses a primaryContainer pill with
- * accent text. The bar applies the navigation bar inset by default.
+ * Alpine bottom navigation. The selected tab shows a 24 x 2 dp top indicator.
+ * Icon and label stay visible. Selection animates over 220 ms.
  */
 @Composable
 fun AlpineBottomTabs(
@@ -61,7 +67,7 @@ fun AlpineBottomTabs(
     require(selectedIndex in items.indices) { "selectedIndex must refer to an item" }
 
     val colors = alpineColors(darkTheme)
-    val surface = containerColor ?: colors.surface
+    val surface = containerColor ?: colors.canvas
 
     Column(
         modifier = modifier
@@ -74,24 +80,25 @@ fun AlpineBottomTabs(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(64.dp)
-                .selectableGroup()
-                .padding(horizontal = 8.dp),
+                .selectableGroup(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceEvenly,
         ) {
             items.forEachIndexed { index, item ->
                 val selected = index == selectedIndex
-                val tint = when {
-                    !item.enabled -> colors.textDisabled
-                    selected -> colors.accent.accentText
-                    else -> colors.textMuted
-                }
-                Row(
+                val tint by animateColorAsState(
+                    targetValue = when {
+                        !item.enabled -> colors.textDisabled
+                        selected -> colors.accent.primary
+                        else -> colors.textMuted
+                    },
+                    animationSpec = tween(AlpineMotion.QuickMs),
+                    label = "tab tint",
+                )
+                Column(
                     modifier = Modifier
                         .weight(1f)
-                        .height(48.dp)
-                        .clip(RoundedCornerShape(999.dp))
-                        .background(if (selected) colors.accent.primaryContainer else Color.Transparent)
+                        .height(64.dp)
                         .alpha(if (item.enabled) 1f else 0.5f)
                         .semantics { contentDescription = item.label }
                         .selectable(
@@ -101,24 +108,46 @@ fun AlpineBottomTabs(
                             indication = ripple(color = colors.accent.accentText),
                             interactionSource = null,
                             onClick = { onTabSelected(index) },
-                        )
-                        .padding(horizontal = 8.dp)
-                        .animateContentSize(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Center,
+                        ),
+                    horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) { item.icon(tint) }
-                    if (selected) {
-                        AlpineText(
-                            text = item.label,
-                            modifier = Modifier
-                                .padding(start = 6.dp)
-                                .weight(1f, fill = false),
-                            style = AlpineTypography.Default.labelMedium,
-                            color = tint,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
+                    Box(
+                        Modifier
+                            .width(24.dp)
+                            .height(2.dp)
+                            .background(if (selected) colors.accent.primary else Color.Transparent),
+                    )
+                    Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
+                                item.icon(tint)
+                                if (item.badge) {
+                                    Box(
+                                        Modifier
+                                            .align(Alignment.TopEnd)
+                                            .offset(x = 3.dp, y = (-2).dp)
+                                            .size(11.dp)
+                                            .clip(CircleShape)
+                                            .background(colors.canvas),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        Box(
+                                            Modifier
+                                                .size(7.dp)
+                                                .clip(CircleShape)
+                                                .background(Color(0xFFD92D40)),
+                                        )
+                                    }
+                                }
+                            }
+                            AlpineText(
+                                text = item.label,
+                                style = AlpineTypography.Default.caption,
+                                color = tint,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
                     }
                 }
             }
@@ -134,9 +163,9 @@ private fun AlpineBottomTabsPreview() {
     AlpineTheme(darkTheme = dark) {
         AlpineBottomTabs(
             items = listOf(
-                AlpineBottomTabItem("Start", icon = { AlpinePlusIcon(it) }),
-                AlpineBottomTabItem("Suche", icon = { AlpineSearchIcon(it) }),
-                AlpineBottomTabItem("Profil", icon = { AlpineCheckIcon(it) }),
+                AlpineBottomTabItem("Home", icon = { AlpinePlusIcon(it) }),
+                AlpineBottomTabItem("Journal", icon = { AlpineSearchIcon(it) }),
+                AlpineBottomTabItem("Profile", icon = { AlpineCheckIcon(it) }),
             ),
             selectedIndex = 0,
             onTabSelected = {},

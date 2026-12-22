@@ -47,51 +47,26 @@ fun AlpineSecondaryButton(
     loading: Boolean = false,
     leadingIcon: (@Composable (Color) -> Unit)? = null,
     trailingIcon: (@Composable (Color) -> Unit)? = null,
+    success: Boolean = false,
+    radius: AlpineButtonRadius = AlpineButtonRadius.Default,
+    width: AlpineButtonWidth = AlpineButtonWidth.Fit,
+    size: AlpineButtonSize = AlpineButtonSize.Md,
 ) {
-    val colors = alpineColors(darkTheme)
-    val interactive = enabled && !loading
-    val interactions = remember { MutableInteractionSource() }
-    val pressed by interactions.collectIsPressedAsState()
-    val focused by interactions.collectIsFocusedAsState()
-    val loadingDescription = stringResource(R.string.alpine_button_loading)
-    val fill = when {
-        !enabled -> colors.surface
-        pressed -> colors.surfaceElevated
-        else -> colors.surface
-    }
-    val border = if (enabled) colors.borderStrong else colors.hairline
-    val content = if (enabled) colors.textPrimary else colors.textDisabled
-
-    Box(
-        modifier = modifier
-            .defaultMinSize(minHeight = 48.dp)
-            .heightIn(min = 48.dp)
-            .alpineFocusRing(focused, colors.accent.focus, 12.dp, interactive)
-            .clip(ButtonShape)
-            .background(fill)
-            .border(1.dp, border, ButtonShape)
-            .hoverable(interactionSource = interactions, enabled = interactive)
-            .semantics(mergeDescendants = true) {
-                if (loading) stateDescription = loadingDescription
-            }
-            .clickable(
-                interactionSource = interactions,
-                indication = ripple(color = colors.textPrimary),
-                enabled = interactive,
-                role = Role.Button,
-                onClick = onClick,
-            )
-            .padding(horizontal = 20.dp, vertical = 12.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        AlpineButtonContent(
-            text = text,
-            color = content,
-            leadingIcon = leadingIcon,
-            trailingIcon = trailingIcon,
-            loading = loading,
-        )
-    }
+    AlpineButton(
+        text = text,
+        onClick = onClick,
+        modifier = modifier,
+        type = AlpineButtonType.Secondary,
+        size = size,
+        radius = radius,
+        width = width,
+        enabled = enabled,
+        darkTheme = darkTheme,
+        loading = loading,
+        success = success,
+        leadingIcon = leadingIcon,
+        trailingIcon = trailingIcon,
+    )
 }
 
 @Preview(name = "Light", showBackground = true, backgroundColor = 0xFFFFFFFF)

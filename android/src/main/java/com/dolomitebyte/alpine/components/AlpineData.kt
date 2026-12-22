@@ -338,10 +338,10 @@ fun AlpineLineChart(
         }
         drawPath(
             fill,
-            Brush.verticalGradient(listOf(colors.accent.primary.copy(alpha = 0.28f), Color.Transparent)),
+            Brush.verticalGradient(listOf(colors.chartData.copy(alpha = 0.16f), Color.Transparent)),
         )
-        drawPath(line, colors.accent.primary, style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round))
-        points.forEach { drawCircle(colors.accent.primary, 3.dp.toPx(), it) }
+        drawPath(line, colors.chartData, style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round))
+        points.forEach { drawCircle(colors.chartData, 3.dp.toPx(), it) }
     }
 }
 

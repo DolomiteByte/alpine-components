@@ -1,5 +1,11 @@
 package com.dolomitebyte.alpine.components
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -7,7 +13,6 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -16,9 +21,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -28,17 +31,16 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import com.dolomitebyte.alpine.components.theme.AlpineMotion
 import com.dolomitebyte.alpine.components.theme.AlpineTypography
 import com.dolomitebyte.alpine.components.theme.alpineColors
 import com.dolomitebyte.alpine.components.theme.withTabularNumbers
 
-private val CardShape = RoundedCornerShape(16.dp)
-
-/** Standard surface card with a uniform hairline. No left accent bar. */
+/** Standard flat tile card. Transparent on canvas, 0 dp corners, 1 dp hairline. */
 @Composable
 fun AlpineCard(
     modifier: Modifier = Modifier,
@@ -48,13 +50,11 @@ fun AlpineCard(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = alpineColors(darkTheme)
-    val fill = if (raised) colors.surfaceRaised else colors.surface
+    val fill = if (raised) colors.surface else Color.Transparent
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(CardShape)
-            .background(fill)
-            .border(1.dp, colors.hairline, CardShape)
+            .alpineFlatTile(colors, fill = fill)
             .then(
                 if (onClick != null) {
                     Modifier.clickable(role = Role.Button, onClick = onClick)
@@ -79,9 +79,7 @@ fun AlpineGroupedListCard(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(CardShape)
-            .background(colors.surface)
-            .border(1.dp, colors.hairline, CardShape),
+            .alpineFlatTile(colors),
         content = content,
     )
 }
@@ -100,9 +98,7 @@ fun AlpineActionCard(
     AlpineListRow(
         title = title,
         onClick = onClick,
-        modifier = modifier
-            .clip(CardShape)
-            .border(1.dp, alpineColors(darkTheme).hairline, CardShape),
+        modifier = modifier.alpineFlatTile(alpineColors(darkTheme)),
         subtitle = subtitle,
         darkTheme = darkTheme,
         leading = leading,
@@ -133,7 +129,7 @@ fun AlpineListRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = if (compact) 48.dp else 56.dp)
-                .background(if (pressed) colors.surfaceElevated else colors.surface)
+                .background(if (pressed) colors.surfaceElevated.copy(alpha = 0.45f) else Color.Transparent)
                 .then(
                     if (onClick != null) {
                         Modifier.clickable(
@@ -194,6 +190,34 @@ fun AlpineSettingsRow(
     showDivider = true,
 )
 
+/** Compact settings row with a trailing value and chevron. */
+@Composable
+fun AlpineRow(
+    title: String,
+    modifier: Modifier = Modifier,
+    value: String? = null,
+    compact: Boolean = false,
+    onClick: (() -> Unit)? = null,
+    darkTheme: Boolean = isSystemInDarkTheme(),
+) {
+    val colors = alpineColors(darkTheme)
+    AlpineListRow(
+        title = title,
+        modifier = modifier,
+        onClick = onClick,
+        darkTheme = darkTheme,
+        compact = compact,
+        showChevron = onClick != null,
+        trailing = if (!value.isNullOrBlank()) {
+            {
+                AlpineText(value, AlpineTypography.Default.bodyMedium, color = colors.textMuted)
+            }
+        } else {
+            null
+        },
+    )
+}
+
 /** KPI or stat card with a tabular value. */
 @Composable
 fun AlpineKpiCard(
@@ -205,12 +229,13 @@ fun AlpineKpiCard(
     icon: (@Composable () -> Unit)? = null,
     trend: (@Composable () -> Unit)? = null,
     onClick: (() -> Unit)? = null,
+    large: Boolean = false,
 ) {
     val colors = alpineColors(darkTheme)
     AlpineCard(modifier = modifier, darkTheme = darkTheme, onClick = onClick) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (icon != null) icon()
-            AlpineText(label, AlpineTypography.Default.labelMedium, color = colors.textSecondary)
+            AlpineText(label.uppercase(), AlpineTypography.Default.caption, color = colors.textMuted)
             Spacer(Modifier.weight(1f))
             if (trend != null) trend()
         }
@@ -220,7 +245,11 @@ fun AlpineKpiCard(
             color = colors.textPrimary,
         )
         if (!supportingText.isNullOrBlank()) {
-            AlpineText(supportingText, AlpineTypography.Default.caption, color = colors.textMuted)
+            AlpineText(
+                supportingText,
+                AlpineTypography.Default.caption,
+                color = if (large) colors.success.fg else colors.accent.accentText,
+            )
         }
     }
 }
@@ -249,15 +278,35 @@ fun AlpineAccordion(
 ) {
     val colors = alpineColors(darkTheme)
     var expanded by rememberSaveable { mutableStateOf(initiallyExpanded) }
-    AlpineCard(modifier = modifier, darkTheme = darkTheme, onClick = { expanded = !expanded }) {
+    val chevronRotation by androidx.compose.animation.core.animateFloatAsState(
+        targetValue = if (expanded) 90f else 0f,
+        animationSpec = tween(AlpineMotion.StandardMs, easing = AlpineMotion.StandardEasing),
+        label = "accordion chevron",
+    )
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .alpineFlatTile(colors)
+            .clickable(role = Role.Button) { expanded = !expanded }
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             AlpineText(title, AlpineTypography.Default.titleMedium, Modifier.weight(1f), colors.textPrimary)
-            AlpineChevron(colors.textMuted)
+            AlpineChevron(colors.textMuted, Modifier.rotate(chevronRotation))
         }
-        if (expanded) {
-            AlpineText(body, AlpineTypography.Default.bodyMedium, color = colors.textSecondary)
-            if (!actionLabel.isNullOrBlank() && onAction != null) {
-                AlpineSecondaryButton(actionLabel, onAction, darkTheme = darkTheme)
+        AnimatedVisibility(
+            visible = expanded,
+            enter = expandVertically(tween(AlpineMotion.EmphasizedMs, easing = AlpineMotion.DecelerateEasing)) +
+                fadeIn(tween(AlpineMotion.StandardMs)),
+            exit = shrinkVertically(tween(AlpineMotion.StandardMs, easing = AlpineMotion.AccelerateEasing)) +
+                fadeOut(tween(AlpineMotion.QuickMs)),
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                AlpineText(body, AlpineTypography.Default.bodyMedium, color = colors.textSecondary)
+                if (!actionLabel.isNullOrBlank() && onAction != null) {
+                    AlpineSecondaryButton(actionLabel, onAction, darkTheme = darkTheme)
+                }
             }
         }
     }

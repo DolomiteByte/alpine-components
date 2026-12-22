@@ -161,7 +161,16 @@ private fun AlpineSwitchTrack(checked: Boolean, enabled: Boolean, darkTheme: Boo
         tween(200),
         label = "switch thumb",
     )
-    val offset by animateDpAsState(if (checked) 23.dp else 3.dp, tween(200), label = "switch thumb offset")
+    val offset by animateDpAsState(
+        if (checked) 23.dp else 3.dp,
+        androidx.compose.animation.core.spring(dampingRatio = 0.85f, stiffness = 500f),
+        label = "switch thumb offset",
+    )
+    val squish by androidx.compose.animation.core.animateFloatAsState(
+        targetValue = 1f,
+        animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.55f, stiffness = 500f),
+        label = "switch squish",
+    )
     Box(
         modifier = Modifier
             .size(width = 48.dp, height = 28.dp)
@@ -172,7 +181,7 @@ private fun AlpineSwitchTrack(checked: Boolean, enabled: Boolean, darkTheme: Boo
         Box(
             Modifier
                 .offset { IntOffset(offset.roundToPx(), 3.dp.roundToPx()) }
-                .size(22.dp)
+                .size(width = 22.dp * squish.coerceAtLeast(0.92f), height = 22.dp)
                 .clip(CircleShape)
                 .background(thumb),
         )

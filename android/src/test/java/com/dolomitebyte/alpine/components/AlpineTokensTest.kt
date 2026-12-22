@@ -17,7 +17,7 @@ import org.junit.Test
 
 class AlpineTokensTest {
     @Test
-    fun darkAndLightNeutralTokensMatchAlpineV1() {
+    fun darkAndLightNeutralTokensMatchAlpineV2() {
         val dark = AlpineColorScheme.dark()
         val light = AlpineColorScheme.light()
         assertEquals(Color(0xFF0B0C0E), dark.canvas)
@@ -39,10 +39,14 @@ class AlpineTokensTest {
         assertEquals(Color(0xFFE6E8EB), light.hairline)
         assertEquals(Color(0xFFD2D6DB), light.borderStrong)
         assertEquals(Color(0xFF0B0C0E), light.textPrimary)
+        assertEquals(Color(0xFF33D5EB), dark.chartData)
+        assertEquals(Color(0xFF2A5E68), dark.chartDataMuted)
+        assertEquals(Color(0xFF0054FF), light.chartData)
+        assertEquals(Color(0xFFB8CCFF), light.chartDataMuted)
     }
 
     @Test
-    fun statusTokensMatchAlpineV1() {
+    fun statusTokensMatchAlpineV2() {
         val dark = AlpineColorScheme.dark()
         val light = AlpineColorScheme.light()
         assertEquals(Color(0xFF5CCB98), dark.success.fg)
@@ -52,12 +56,14 @@ class AlpineTokensTest {
         assertEquals(Color(0xFF11744A), light.success.fg)
         assertEquals(Color(0xFF8A5A00), light.warning.fg)
         assertEquals(Color(0xFFC42F3C), light.error.fg)
+        assertEquals(Color(0xFF10A360), dark.positive)
+        assertEquals(Color(0xFF10A360), light.positive)
     }
 
     @Test
     fun allFiveAccentPresetsMatchDarkAndLightValues() {
         assertEquals(Color(0xFF0054FF), AlpineAccentPalette.tokens(AlpineAccentSlot.DolomiteByte, false).primary)
-        assertEquals(Color(0xFF146CE0), AlpineAccentPalette.tokens(AlpineAccentSlot.DolomiteByte, true).primary)
+        assertEquals(Color(0xFF0054FF), AlpineAccentPalette.tokens(AlpineAccentSlot.DolomiteByte, true).primary)
         assertEquals(Color(0xFF33D5EB), AlpineAccentPalette.tokens(AlpineAccentSlot.DolomiteByte, true).accentText)
         assertEquals(Color(0xFF2F6FAE), AlpineAccentPalette.tokens(AlpineAccentSlot.TheraBuddy, false).primary)
         assertEquals(Color(0xFF2F6FD0), AlpineAccentPalette.tokens(AlpineAccentSlot.TheraBuddy, true).primary)
@@ -93,14 +99,19 @@ class AlpineTokensTest {
         assertEquals(40.dp, spacing.space10)
         assertEquals(48.dp, spacing.space12)
         assertEquals(48.dp, spacing.minTouchTarget)
+        assertTrue(spacing.minTouchTarget >= 48.dp)
         val radii = AlpineRadii.Default
+        assertEquals(0.dp, radii.tile)
         assertEquals(6.dp, radii.xs)
         assertEquals(8.dp, radii.sm)
         assertEquals(12.dp, radii.md)
         assertEquals(16.dp, radii.lg)
         assertEquals(20.dp, radii.xl)
         assertEquals(24.dp, radii.sheetTop)
-        assertEquals(24.dp, radii.dialog)
+        assertEquals(16.dp, radii.dialog)
+        assertEquals(12.dp, radii.toast)
+        assertEquals(14.dp, radii.emptyChart)
+        assertEquals(10.dp, radii.iconWell)
         assertEquals(999.dp, radii.pill)
         assertEquals(16.dp, radii.concentricOuter(8.dp, 8.dp))
         val type = AlpineTypography.Default
@@ -123,5 +134,9 @@ class AlpineTokensTest {
         }
         assertEquals(5, AlpineMoodScale.light.size)
         assertEquals(5, AlpineMoodScale.dark.size)
+        assertEquals(Color(0xFF93C5FD), AlpineMoodScale.light.first().container)
+        assertEquals(Color(0xFF0054FF), AlpineMoodScale.light.last().container)
+        assertEquals(Color(0xFF93C5FD), AlpineMoodScale.dark.first().container)
+        assertEquals(Color(0xFF0054FF), AlpineMoodScale.dark.last().container)
     }
 }

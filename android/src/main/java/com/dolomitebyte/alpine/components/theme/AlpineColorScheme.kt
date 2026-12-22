@@ -20,7 +20,7 @@ data class AlpineMoodLevel(
 )
 
 /**
- * Semantic Alpine v1.0 colors for one theme mode and one [AlpineAccentSlot].
+ * Semantic Alpine v2-alpha colors for one theme mode and one [AlpineAccentSlot].
  *
  * Neutral surfaces, borders, text, and status colors stay shared across apps.
  * Only [accent] changes with the selected app preset.
@@ -49,6 +49,9 @@ data class AlpineColorScheme(
     val accent: AlpineAccentTokens,
     val moodScale: List<AlpineMoodLevel>,
     val sheetSurface: Color,
+    val chartData: Color,
+    val chartDataMuted: Color,
+    val positive: Color,
 ) {
     companion object {
         fun of(
@@ -80,6 +83,9 @@ data class AlpineColorScheme(
                 accent = AlpineAccentPalette.tokens(accent, dark = true),
                 moodScale = AlpineMoodScale.dark,
                 sheetSurface = Color(0xFF16181C),
+                chartData = Color(0xFF33D5EB),
+                chartDataMuted = Color(0xFF2A5E68),
+                positive = Color(0xFF10A360),
             )
 
         fun light(accent: AlpineAccentSlot = AlpineAccentSlot.DolomiteByte): AlpineColorScheme =
@@ -106,25 +112,28 @@ data class AlpineColorScheme(
                 accent = AlpineAccentPalette.tokens(accent, dark = false),
                 moodScale = AlpineMoodScale.light,
                 sheetSurface = Color(0xFFFFFFFF),
+                chartData = Color(0xFF0054FF),
+                chartDataMuted = Color(0xFFB8CCFF),
+                positive = Color(0xFF10A360),
             )
     }
 }
 
-/** Calm blue ordinal mood scale. Never use red for mood ratings. */
+/** Calm blue ordinal mood scale from #93C5FD to #0054FF. Never use red for mood ratings. */
 object AlpineMoodScale {
     val light: List<AlpineMoodLevel> = listOf(
-        AlpineMoodLevel(1, Color(0xFFC6D6EA), Color(0xFF0B0C0E)),
-        AlpineMoodLevel(2, Color(0xFF9DB8DA), Color(0xFF0B0C0E)),
-        AlpineMoodLevel(3, Color(0xFF6F95C6), Color(0xFFFFFFFF)),
-        AlpineMoodLevel(4, Color(0xFF2F6FAE), Color(0xFFFFFFFF)),
-        AlpineMoodLevel(5, Color(0xFF1D4D7F), Color(0xFFFFFFFF)),
+        AlpineMoodLevel(1, Color(0xFF93C5FD), Color(0xFF0B0C0E)),
+        AlpineMoodLevel(2, Color(0xFF60A5FA), Color(0xFF0B0C0E)),
+        AlpineMoodLevel(3, Color(0xFF3B82F6), Color(0xFFFFFFFF)),
+        AlpineMoodLevel(4, Color(0xFF1D4ED8), Color(0xFFFFFFFF)),
+        AlpineMoodLevel(5, Color(0xFF0054FF), Color(0xFFFFFFFF)),
     )
     val dark: List<AlpineMoodLevel> = listOf(
-        AlpineMoodLevel(1, Color(0xFF3B4C6B), Color(0xFFF3F4F6)),
-        AlpineMoodLevel(2, Color(0xFF4F6890), Color(0xFFF3F4F6)),
-        AlpineMoodLevel(3, Color(0xFF6C88B6), Color(0xFF0B0C0E)),
-        AlpineMoodLevel(4, Color(0xFF8BB8FF), Color(0xFF0B0C0E)),
-        AlpineMoodLevel(5, Color(0xFFBCD6FF), Color(0xFF0B0C0E)),
+        AlpineMoodLevel(1, Color(0xFF93C5FD), Color(0xFF0B0C0E)),
+        AlpineMoodLevel(2, Color(0xFF60A5FA), Color(0xFF0B0C0E)),
+        AlpineMoodLevel(3, Color(0xFF3B82F6), Color(0xFFFFFFFF)),
+        AlpineMoodLevel(4, Color(0xFF1D4ED8), Color(0xFFFFFFFF)),
+        AlpineMoodLevel(5, Color(0xFF0054FF), Color(0xFFFFFFFF)),
     )
 
     fun of(darkTheme: Boolean): List<AlpineMoodLevel> = if (darkTheme) dark else light

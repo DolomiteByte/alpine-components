@@ -54,7 +54,7 @@ import kotlinx.coroutines.delay
 /** The visual tone of an [AlpineSnackbar]. */
 enum class AlpineSnackbarVariant { Default, Info, Warning, Success, Error, Undo }
 
-private val SnackbarShape = RoundedCornerShape(16.dp)
+private val SnackbarShape = RoundedCornerShape(12.dp)
 
 private data class SnackbarColors(
     val surface: Color,
@@ -64,20 +64,24 @@ private data class SnackbarColors(
     val action: Color,
 )
 
-private fun snackbarColors(variant: AlpineSnackbarVariant, colors: AlpineColorScheme): SnackbarColors = when (variant) {
+private fun snackbarColors(variant: AlpineSnackbarVariant, colors: AlpineColorScheme): SnackbarColors {
+    val inverseSurface = if (colors.dark) Color(0xFFF3F4F6) else Color(0xFF0B0C0E)
+    val inverseText = if (colors.dark) Color(0xFF0B0C0E) else Color(0xFFF3F4F6)
+    val inverseAction = colors.accent.primary
+    return when (variant) {
     AlpineSnackbarVariant.Default, AlpineSnackbarVariant.Undo -> SnackbarColors(
-        surface = colors.surfaceElevated,
-        text = colors.textPrimary,
-        icon = colors.accent.accentText,
-        border = colors.hairline,
-        action = colors.accent.accentText,
+        surface = inverseSurface,
+        text = inverseText,
+        icon = inverseAction,
+        border = Color.Transparent,
+        action = inverseAction,
     )
     AlpineSnackbarVariant.Info -> SnackbarColors(
-        surface = colors.surfaceElevated,
-        text = colors.textPrimary,
-        icon = colors.accent.accentText,
-        border = colors.hairline,
-        action = colors.accent.accentText,
+        surface = inverseSurface,
+        text = inverseText,
+        icon = inverseAction,
+        border = Color.Transparent,
+        action = inverseAction,
     )
     AlpineSnackbarVariant.Warning -> SnackbarColors(
         surface = colors.warning.bg,
@@ -100,6 +104,7 @@ private fun snackbarColors(variant: AlpineSnackbarVariant, colors: AlpineColorSc
         border = colors.error.border,
         action = colors.error.fg,
     )
+    }
 }
 
 /**
@@ -135,9 +140,12 @@ fun AlpineSnackbar(
     BoxWithConstraints(
         modifier = modifier
             .widthIn(max = 560.dp)
-            .clip(SnackbarShape)
-            .background(colors.surface)
-            .border(1.dp, colors.border, SnackbarShape)
+            .alpineL3Surface(
+                scheme,
+                SnackbarShape,
+                fill = colors.surface,
+                border = if (colors.border == Color.Transparent) Color.Transparent else colors.border,
+            )
             .semantics { liveRegion = LiveRegionMode.Polite }
             .padding(horizontal = 16.dp, vertical = 12.dp),
     ) {

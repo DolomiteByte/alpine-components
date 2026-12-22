@@ -15,8 +15,8 @@ internal val LocalAlpineRadii = staticCompositionLocalOf { AlpineRadii.Default }
 internal val LocalAlpineDarkTheme = staticCompositionLocalOf<Boolean?> { null }
 
 /**
- * Alpine v1.0 theme. Neutral surfaces stay shared across apps; [accent] selects
- * the app accent preset. Existing components still accept [darkTheme] so v0.14.0
+ * Alpine v2-alpha theme. Neutral surfaces stay shared across apps; [accent] selects
+ * the app accent preset. Existing components still accept [darkTheme] so older
  * call sites keep compiling.
  */
 @Composable

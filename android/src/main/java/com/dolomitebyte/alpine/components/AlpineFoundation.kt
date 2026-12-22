@@ -13,6 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -74,6 +75,30 @@ internal fun Modifier.alpineHairlineSurface(
     fill: Color = colors.surface,
     border: Color = colors.hairline,
 ): Modifier = clip(shape).background(fill).border(1.dp, border, shape)
+
+/** Flat 0 dp tile: transparent fill, 1 dp hairline, no elevation. */
+internal fun Modifier.alpineFlatTile(
+    colors: AlpineColorScheme,
+    border: Color = colors.hairline,
+    fill: Color = Color.Transparent,
+): Modifier = background(fill).border(1.dp, border, RoundedCornerShape(0.dp))
+
+/** L3 overlay surface with modal shadow. Regular tiles must not use this. */
+internal fun Modifier.alpineL3Surface(
+    colors: AlpineColorScheme,
+    shape: RoundedCornerShape,
+    fill: Color = colors.sheetSurface,
+    border: Color = colors.borderStrong,
+): Modifier = this
+    .shadow(
+        elevation = 16.dp,
+        shape = shape,
+        ambientColor = Color.Black.copy(alpha = if (colors.dark) 0.55f else 0.22f),
+        spotColor = Color.Black.copy(alpha = if (colors.dark) 0.55f else 0.22f),
+    )
+    .clip(shape)
+    .background(fill)
+    .border(1.dp, border, shape)
 
 @Composable
 internal fun AlpineChevron(

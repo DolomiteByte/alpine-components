@@ -27,7 +27,7 @@ internal object AlpineAccentPalette {
     fun tokens(slot: AlpineAccentSlot, dark: Boolean): AlpineAccentTokens = when (slot) {
         AlpineAccentSlot.DolomiteByte -> if (dark) {
             AlpineAccentTokens(
-                primary = Color(0xFF146CE0),
+                primary = Color(0xFF0054FF),
                 onPrimary = Color(0xFFFFFFFF),
                 primaryContainer = Color(0xFF0F2544),
                 onPrimaryContainer = Color(0xFF33D5EB),

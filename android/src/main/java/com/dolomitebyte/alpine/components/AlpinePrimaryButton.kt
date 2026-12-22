@@ -48,54 +48,30 @@ fun AlpinePrimaryButton(
     leadingIcon: (@Composable (Color) -> Unit)? = null,
     trailingIcon: (@Composable (Color) -> Unit)? = null,
     showDefaultArrow: Boolean = true,
+    success: Boolean = false,
+    radius: AlpineButtonRadius = AlpineButtonRadius.Default,
+    width: AlpineButtonWidth = AlpineButtonWidth.Fit,
+    size: AlpineButtonSize = AlpineButtonSize.Md,
 ) {
-    val colors = alpineColors(darkTheme)
-    val interactive = enabled && !loading
-    val interactions = remember { MutableInteractionSource() }
-    val pressed by interactions.collectIsPressedAsState()
-    val focused by interactions.collectIsFocusedAsState()
-    val loadingDescription = stringResource(R.string.alpine_button_loading)
-    val fill = when {
-        !enabled -> colors.surfaceElevated
-        pressed -> colors.accent.primary.copy(alpha = 0.88f)
-        else -> colors.accent.primary
-    }
-    val content = if (enabled) colors.accent.onPrimary else colors.textDisabled
-
-    Box(
-        modifier = modifier
-            .defaultMinSize(minHeight = 48.dp)
-            .heightIn(min = 48.dp)
-            .alpineFocusRing(focused, colors.accent.focus, 12.dp, interactive)
-            .clip(ButtonShape)
-            .background(fill)
-            .hoverable(interactionSource = interactions, enabled = interactive)
-            .semantics(mergeDescendants = true) {
-                if (loading) stateDescription = loadingDescription
-            }
-            .clickable(
-                interactionSource = interactions,
-                indication = ripple(color = colors.accent.onPrimary),
-                enabled = interactive,
-                role = Role.Button,
-                onClick = onClick,
-            )
-            .padding(horizontal = 20.dp, vertical = 12.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        AlpineButtonContent(
-            text = text,
-            color = content,
-            leadingIcon = leadingIcon,
-            trailingIcon = trailingIcon,
-            loading = loading,
-            defaultTrailingIcon = if (showDefaultArrow) {
-                { AlpineChevron(content) }
-            } else {
-                null
-            },
-        )
-    }
+    AlpineButton(
+        text = text,
+        onClick = onClick,
+        modifier = modifier,
+        type = AlpineButtonType.Primary,
+        size = size,
+        radius = radius,
+        width = width,
+        enabled = enabled,
+        darkTheme = darkTheme,
+        loading = loading,
+        success = success,
+        leadingIcon = leadingIcon,
+        trailingIcon = trailingIcon ?: if (showDefaultArrow) {
+            { tint -> AlpineChevron(tint) }
+        } else {
+            null
+        },
+    )
 }
 
 @Preview(name = "Light", showBackground = true, backgroundColor = 0xFFFFFFFF)
