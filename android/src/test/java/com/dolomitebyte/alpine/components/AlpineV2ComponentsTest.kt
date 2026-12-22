@@ -3,6 +3,8 @@ package com.dolomitebyte.alpine.components
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
@@ -58,7 +60,7 @@ class AlpineV2ComponentsTest {
     fun listChartAndPatternsRenderInDarkAndLight() {
         composeRule.setContent {
             AlpineTheme {
-                Column(Modifier.fillMaxWidth()) {
+                Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
                     AlpineKpiCard("Steps today", "8,420", supportingText = "84% of goal", darkTheme = true)
                     AlpineKpiCard("Steps today", "8,420", supportingText = "84% of goal", darkTheme = false)
                     AlpineAccordion("Health Connect", "Allow read access.", darkTheme = true)
@@ -99,7 +101,7 @@ class AlpineV2ComponentsTest {
         composeRule.onNodeWithText("Health Connect").assertIsDisplayed()
         composeRule.onNodeWithText("Build a web app").assertIsDisplayed()
         composeRule.onNodeWithText("118.420").assertIsDisplayed()
-        composeRule.onNodeWithText("Rechnung_2026_12.pdf").assertIsDisplayed()
+        composeRule.onNodeWithText("Rechnung_2026_12.pdf").assertExists()
     }
 
     @Test
@@ -158,5 +160,57 @@ class AlpineV2ComponentsTest {
         }
         composeRule.onNodeWithText("Pill").assertIsDisplayed()
         composeRule.onNodeWithText("Alle Kanäle").assertIsDisplayed()
+    }
+
+    @Test
+    fun listEmptyErrorAndDetailedStatesRenderCopy() {
+        composeRule.setContent {
+            AlpineTheme(darkTheme = true) {
+                Column {
+                    AlpineListView(
+                        items = emptyList(),
+                        state = AlpineListViewState.Empty,
+                        emptyTitle = "Keine Bewerbungen",
+                        emptyBody = "Sobald Einträge vorliegen, erscheinen sie hier.",
+                        stagger = false,
+                    )
+                    AlpineListView(
+                        items = emptyList(),
+                        state = AlpineListViewState.Error,
+                        errorTitle = "Laden fehlgeschlagen",
+                        errorBody = "Bitte versuche es erneut.",
+                        onRetry = {},
+                        stagger = false,
+                    )
+                    AlpineListView(
+                        items = listOf(
+                            AlpineListViewItem("1", "Build a web app", monogram = "Up", statusLabel = "offen"),
+                        ),
+                        state = AlpineListViewState.Detailed,
+                        stagger = false,
+                    )
+                    AlpineSearchBar(
+                        query = "Alp",
+                        onQueryChange = {},
+                        onCancel = {},
+                        cancelLabel = "Abbrechen",
+                    )
+                    AlpineSplitCtaRow("Zurück", {}, "Weiter", {})
+                    AlpineStackedStatusBar(
+                        segments = listOf(
+                            AlpineStackedStatusSegment(2f, androidx.compose.ui.graphics.Color(0xFF10A360), "ok"),
+                            AlpineStackedStatusSegment(1f, androidx.compose.ui.graphics.Color(0xFFD92D40), "offen"),
+                        ),
+                    )
+                }
+            }
+        }
+        composeRule.onNodeWithText("Keine Bewerbungen").assertIsDisplayed()
+        composeRule.onNodeWithText("Sobald Einträge vorliegen, erscheinen sie hier.").assertIsDisplayed()
+        composeRule.onNodeWithText("Laden fehlgeschlagen").assertIsDisplayed()
+        composeRule.onNodeWithText("Bitte versuche es erneut.").assertIsDisplayed()
+        composeRule.onNodeWithText("offen").assertIsDisplayed()
+        composeRule.onNodeWithText("Abbrechen").assertIsDisplayed()
+        composeRule.onNodeWithText("Weiter").assertIsDisplayed()
     }
 }

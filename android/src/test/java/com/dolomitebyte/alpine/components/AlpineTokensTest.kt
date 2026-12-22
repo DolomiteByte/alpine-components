@@ -124,6 +124,28 @@ class AlpineTokensTest {
         assertEquals(15.sp, type.labelLarge.fontSize)
         assertEquals(13.sp, type.labelMedium.fontSize)
         assertEquals(12.sp, type.caption.fontSize)
+        assertEquals(16.sp, type.appBarTitle.fontSize)
+        assertEquals(20.sp, type.appBarTitle.lineHeight)
+        assertEquals(11.sp, type.appBarSubtitle.fontSize)
+        assertEquals(14.sp, type.appBarSubtitle.lineHeight)
+        assertEquals(11.sp, type.nav.fontSize)
+        assertEquals(14.sp, type.nav.lineHeight)
+        assertEquals(0.11.sp, type.nav.letterSpacing)
+        assertEquals("tnum", type.caption.fontFeatureSettings)
+        assertEquals("tnum", type.headline.fontFeatureSettings)
+        assertEquals(com.dolomitebyte.alpine.components.theme.AlpineSpaceGrotesk, type.display.fontFamily)
+        assertEquals(com.dolomitebyte.alpine.components.theme.AlpineSpaceGrotesk, type.headline.fontFamily)
+        assertEquals(com.dolomitebyte.alpine.components.theme.AlpineSpaceGrotesk, type.titleLarge.fontFamily)
+        assertEquals(com.dolomitebyte.alpine.components.theme.AlpineSpaceGrotesk, type.monogram.fontFamily)
+        assertEquals(com.dolomitebyte.alpine.components.theme.AlpineManrope, type.bodyLarge.fontFamily)
+        assertEquals(com.dolomitebyte.alpine.components.theme.AlpineManrope, type.appBarTitle.fontFamily)
+        assertEquals(com.dolomitebyte.alpine.components.theme.AlpineManrope, type.nav.fontFamily)
+        assertEquals(Color(0xFF1C7BF5), AlpineAccentPalette.tokens(AlpineAccentSlot.DolomiteByte, true).primaryHover)
+        assertEquals(Color(0xFF1C7BF5), AlpineAccentPalette.tokens(AlpineAccentSlot.DolomiteByte, false).primaryHover)
+        AlpineAccentSlot.entries.forEach { slot ->
+            assertTrue(AlpineAccentPalette.tokens(slot, true).primaryHover != Color.Unspecified)
+            assertTrue(AlpineAccentPalette.tokens(slot, false).primaryHover != Color.Unspecified)
+        }
     }
 
     @Test

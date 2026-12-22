@@ -21,6 +21,7 @@ data class AlpineAccentTokens(
     val onPrimaryContainer: Color,
     val accentText: Color,
     val focus: Color,
+    val primaryHover: Color = primary,
 )
 
 internal object AlpineAccentPalette {
@@ -33,6 +34,7 @@ internal object AlpineAccentPalette {
                 onPrimaryContainer = Color(0xFF33D5EB),
                 accentText = Color(0xFF33D5EB),
                 focus = Color(0xFF33D5EB),
+                primaryHover = Color(0xFF1C7BF5),
             )
         } else {
             AlpineAccentTokens(
@@ -42,6 +44,7 @@ internal object AlpineAccentPalette {
                 onPrimaryContainer = Color(0xFF003CB8),
                 accentText = Color(0xFF0054FF),
                 focus = Color(0xFF0054FF),
+                primaryHover = Color(0xFF1C7BF5),
             )
         }
         AlpineAccentSlot.TheraBuddy -> if (dark) {
@@ -52,6 +55,7 @@ internal object AlpineAccentPalette {
                 onPrimaryContainer = Color(0xFF8BB8FF),
                 accentText = Color(0xFF8BB8FF),
                 focus = Color(0xFF8BB8FF),
+                primaryHover = Color(0xFF3D7FDC),
             )
         } else {
             AlpineAccentTokens(
@@ -61,6 +65,7 @@ internal object AlpineAccentPalette {
                 onPrimaryContainer = Color(0xFF215789),
                 accentText = Color(0xFF215789),
                 focus = Color(0xFF2F6FAE),
+                primaryHover = Color(0xFF3A7FBE),
             )
         }
         AlpineAccentSlot.Fileco -> if (dark) {
@@ -71,6 +76,7 @@ internal object AlpineAccentPalette {
                 onPrimaryContainer = Color(0xFF8CB9FF),
                 accentText = Color(0xFF6BA8FF),
                 focus = Color(0xFF6BA8FF),
+                primaryHover = Color(0xFF5A9CFF),
             )
         } else {
             AlpineAccentTokens(
@@ -80,6 +86,7 @@ internal object AlpineAccentPalette {
                 onPrimaryContainer = Color(0xFF0C4BB0),
                 accentText = Color(0xFF1068E8),
                 focus = Color(0xFF1068E8),
+                primaryHover = Color(0xFF2A7AF0),
             )
         }
         AlpineAccentSlot.Pubdash -> if (dark) {
@@ -90,6 +97,7 @@ internal object AlpineAccentPalette {
                 onPrimaryContainer = Color(0xFF93C5FD),
                 accentText = Color(0xFF60A5FA),
                 focus = Color(0xFF60A5FA),
+                primaryHover = Color(0xFF5B96F8),
             )
         } else {
             AlpineAccentTokens(
@@ -99,6 +107,7 @@ internal object AlpineAccentPalette {
                 onPrimaryContainer = Color(0xFF0042A3),
                 accentText = Color(0xFF005CE0),
                 focus = Color(0xFF005CE0),
+                primaryHover = Color(0xFF1A6FE8),
             )
         }
         AlpineAccentSlot.Everscan -> if (dark) {
@@ -109,6 +118,7 @@ internal object AlpineAccentPalette {
                 onPrimaryContainer = Color(0xFF7DD3FC),
                 accentText = Color(0xFF38BDF8),
                 focus = Color(0xFF38BDF8),
+                primaryHover = Color(0xFF5CCAF9),
             )
         } else {
             AlpineAccentTokens(
@@ -118,6 +128,7 @@ internal object AlpineAccentPalette {
                 onPrimaryContainer = Color(0xFF08528F),
                 accentText = Color(0xFF0B72C6),
                 focus = Color(0xFF0B72C6),
+                primaryHover = Color(0xFF1A84D6),
             )
         }
     }

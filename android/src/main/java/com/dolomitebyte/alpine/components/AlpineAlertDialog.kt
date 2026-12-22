@@ -107,6 +107,7 @@ fun AlpineModalDialog(
     secondaryActionText: String? = null,
     onSecondaryAction: (() -> Unit)? = null,
     darkTheme: Boolean = isSystemInDarkTheme(),
+    destructive: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) = AlpineAlertDialog(
     title = title,
@@ -117,6 +118,7 @@ fun AlpineModalDialog(
     secondaryActionText = secondaryActionText,
     onSecondaryAction = onSecondaryAction,
     darkTheme = darkTheme,
+    destructive = destructive,
     content = content,
 )
 

@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.dolomitebyte.alpine.components.theme.AlpineTypography
 import com.dolomitebyte.alpine.components.theme.alpineColors
+import com.dolomitebyte.alpine.components.theme.rememberAlpineReducedMotion
 
 data class AlpineChoiceOption(
     val id: String,
@@ -314,17 +315,23 @@ fun AlpineSkeleton(
     radius: Dp = 6.dp,
 ) {
     val colors = alpineColors(darkTheme)
-    val sweep by rememberInfiniteTransition(label = "skeleton").animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(1600, easing = LinearEasing), RepeatMode.Restart),
-        label = "skeleton sweep",
-    )
+    val reduced = rememberAlpineReducedMotion()
+    val sweep = if (reduced) {
+        0f
+    } else {
+        rememberInfiniteTransition(label = "skeleton").animateFloat(
+            initialValue = 0f,
+            targetValue = 1f,
+            animationSpec = infiniteRepeatable(tween(1600, easing = LinearEasing), RepeatMode.Restart),
+            label = "skeleton sweep",
+        ).value
+    }
     Box(
         modifier
             .clip(RoundedCornerShape(radius))
             .background(colors.surface)
             .drawBehind {
+                if (reduced) return@drawBehind
                 val band = size.width * 0.40f
                 val x = (size.width + band) * sweep - band
                 drawRect(

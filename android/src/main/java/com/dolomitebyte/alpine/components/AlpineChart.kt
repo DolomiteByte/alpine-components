@@ -1,9 +1,13 @@
 package com.dolomitebyte.alpine.components
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
@@ -11,10 +15,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -31,11 +37,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.dolomitebyte.alpine.components.theme.AlpineMotion
 import com.dolomitebyte.alpine.components.theme.AlpineTypography
 import com.dolomitebyte.alpine.components.theme.alpineColors
+import com.dolomitebyte.alpine.components.theme.rememberAlpineHaptics
+import com.dolomitebyte.alpine.components.theme.rememberAlpineReducedMotion
 import com.dolomitebyte.alpine.components.theme.withTabularNumbers
 import kotlin.math.roundToInt
 
@@ -46,6 +56,8 @@ enum class AlpineChartState { Ready, Loading, Empty }
 data class AlpineChartPoint(val label: String, val value: Float)
 
 data class AlpineWeeklyBar(val label: String, val value: Float, val current: Boolean = false)
+
+data class AlpineStackedStatusSegment(val value: Float, val color: Color, val label: String = "")
 
 @Composable
 fun AlpineChart(
@@ -61,16 +73,19 @@ fun AlpineChart(
     bars: List<AlpineWeeklyBar> = emptyList(),
 ) {
     val colors = alpineColors(darkTheme)
+    val reduced = rememberAlpineReducedMotion()
+    val haptics = rememberAlpineHaptics()
     var scrubIndex by remember { mutableIntStateOf(-1) }
-    var draw by remember { mutableFloatStateOf(0f) }
-    LaunchedEffect(points, range, state) {
-        draw = 0f
-        draw = 1f
+    var draw by remember { mutableFloatStateOf(if (reduced) 1f else 0f) }
+    var selectedBar by remember { mutableIntStateOf(bars.indexOfFirst { it.current }.coerceAtLeast(-1)) }
+    LaunchedEffect(points, range, state, reduced) {
+        draw = if (reduced) 1f else 0f
+        if (!reduced) draw = 1f
         scrubIndex = -1
     }
     val drawProgress by animateFloatAsState(
         targetValue = if (state == AlpineChartState.Ready) draw else 0f,
-        animationSpec = tween(AlpineMotion.ChartDrawMs, easing = AlpineMotion.StandardEasing),
+        animationSpec = tween(if (reduced) 0 else AlpineMotion.ChartDrawMs, easing = AlpineMotion.StandardEasing),
         label = "chart draw",
     )
     Column(
@@ -85,19 +100,25 @@ fun AlpineChart(
         }
         when (state) {
             AlpineChartState.Loading -> {
-                AlpineSkeleton(Modifier.fillMaxWidth().height(120.dp), darkTheme = darkTheme, radius = 6.dp)
+                AlpineSkeleton(Modifier.fillMaxWidth().height(168.dp), darkTheme = darkTheme, radius = 6.dp)
             }
             AlpineChartState.Empty -> AlpineEmptyChart("Noch keine Daten für diesen Zeitraum", darkTheme = darkTheme)
             AlpineChartState.Ready -> {
                 if (bars.isNotEmpty()) {
-                    AlpineWeeklyBars(bars, darkTheme)
+                    AlpineWeeklyBars(bars, darkTheme, selectedBar) { index ->
+                        selectedBar = index
+                        haptics.tick()
+                    }
                 } else {
                     AlpineChartCanvas(
                         points = points,
                         progress = drawProgress,
                         scrubIndex = scrubIndex,
                         darkTheme = darkTheme,
-                        onScrub = { scrubIndex = it },
+                        onScrub = {
+                            if (it != scrubIndex) haptics.longPress()
+                            scrubIndex = it
+                        },
                     )
                 }
             }
@@ -110,20 +131,35 @@ fun AlpineChart(
                     AlpineChartRange.Days90 to "90T",
                 ).forEach { (item, label) ->
                     val selected = item == range
+                    val fill by animateColorAsState(
+                        if (selected) colors.accent.primary else colors.surfaceElevated,
+                        spring(dampingRatio = 0.9f, stiffness = 700f),
+                        label = "period pill",
+                    )
                     Box(
                         Modifier
-                            .background(
-                                if (selected) colors.accent.primary else colors.surfaceElevated,
-                                RoundedCornerShape(999.dp),
-                            )
-                            .padding(horizontal = 12.dp, vertical = 8.dp)
-                            .pointerInput(item) { detectTapGestures { onRangeChange(item) } },
+                            .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+                            .selectable(
+                                selected = selected,
+                                role = Role.Tab,
+                                onClick = {
+                                    haptics.tick()
+                                    onRangeChange(item)
+                                },
+                            ),
+                        contentAlignment = Alignment.Center,
                     ) {
-                        AlpineText(
-                            label,
-                            AlpineTypography.Default.caption,
-                            color = if (selected) colors.accent.onPrimary else colors.textSecondary,
-                        )
+                        Box(
+                            Modifier
+                                .background(fill, RoundedCornerShape(999.dp))
+                                .padding(horizontal = 12.dp, vertical = 8.dp),
+                        ) {
+                            AlpineText(
+                                label,
+                                AlpineTypography.Default.caption,
+                                color = if (selected) colors.accent.onPrimary else colors.textSecondary,
+                            )
+                        }
                     }
                 }
             }
@@ -145,6 +181,31 @@ fun AlpineChart(
 }
 
 @Composable
+fun AlpineStackedStatusBar(
+    segments: List<AlpineStackedStatusSegment>,
+    modifier: Modifier = Modifier,
+    darkTheme: Boolean = isSystemInDarkTheme(),
+) {
+    val colors = alpineColors(darkTheme)
+    val total = segments.sumOf { it.value.toDouble() }.toFloat().coerceAtLeast(0.01f)
+    Row(
+        modifier
+            .fillMaxWidth()
+            .height(6.dp)
+            .background(colors.surfaceElevated, RoundedCornerShape(999.dp)),
+    ) {
+        segments.forEach { segment ->
+            Box(
+                Modifier
+                    .weight((segment.value / total).coerceAtLeast(0.01f))
+                    .height(6.dp)
+                    .background(segment.color, RoundedCornerShape(999.dp)),
+            )
+        }
+    }
+}
+
+@Composable
 private fun AlpineChartCanvas(
     points: List<AlpineChartPoint>,
     progress: Float,
@@ -153,25 +214,38 @@ private fun AlpineChartCanvas(
     onScrub: (Int) -> Unit,
 ) {
     val colors = alpineColors(darkTheme)
+    fun indexFor(x: Float, width: Float): Int {
+        if (points.size < 2) return 0
+        val step = width / (points.size - 1).coerceAtLeast(1)
+        return (x / step).roundToInt().coerceIn(0, points.lastIndex)
+    }
     Canvas(
         Modifier
             .fillMaxWidth()
-            .height(140.dp)
+            .height(168.dp)
             .pointerInput(points) {
                 detectTapGestures { offset ->
-                    if (points.size < 2) return@detectTapGestures
-                    val step = size.width / (points.size - 1).coerceAtLeast(1)
-                    onScrub((offset.x / step).roundToInt().coerceIn(0, points.lastIndex))
+                    onScrub(indexFor(offset.x, size.width.toFloat()))
                 }
+            }
+            .pointerInput(points) {
+                detectDragGesturesAfterLongPress(
+                    onDragStart = { offset -> onScrub(indexFor(offset.x, size.width.toFloat())) },
+                    onDrag = { change, _ ->
+                        change.consume()
+                        onScrub(indexFor(change.position.x, size.width.toFloat()))
+                    },
+                )
             },
     ) {
+        drawLine(colors.hairline, Offset(0f, size.height), Offset(size.width, size.height), 1.dp.toPx())
         if (points.size < 2) return@Canvas
         val max = (points.maxOf { it.value }).coerceAtLeast(0.01f)
         val min = points.minOf { it.value }
         val span = (max - min).coerceAtLeast(0.01f)
         val stepX = size.width / (points.size - 1)
         val mapped = points.mapIndexed { index, point ->
-            Offset(index * stepX, size.height - ((point.value - min) / span) * size.height)
+            Offset(index * stepX, size.height - ((point.value - min) / span) * (size.height - 1.dp.toPx()))
         }
         val path = catmullRom(mapped)
         val measure = androidx.compose.ui.graphics.PathMeasure()
@@ -192,7 +266,17 @@ private fun AlpineChartCanvas(
                 listOf(colors.chartData.copy(alpha = 0.16f * ((progress - 0.7f) / 0.3f).coerceIn(0f, 1f)), Color.Transparent),
             ),
         )
-        drawPath(drawn, colors.chartData, style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round))
+        if (scrubIndex in mapped.indices) {
+            val split = mapped[scrubIndex].x
+            clipRect(right = split) {
+                drawPath(drawn, colors.chartData, style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round))
+            }
+            clipRect(left = split) {
+                drawPath(drawn, colors.chartData.copy(alpha = 0.35f), style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round))
+            }
+        } else {
+            drawPath(drawn, colors.chartData, style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round))
+        }
         if (progress >= 1f) {
             val end = mapped.last()
             drawCircle(colors.chartData.copy(alpha = 0.18f), 7.dp.toPx(), end)
@@ -208,34 +292,53 @@ private fun AlpineChartCanvas(
 }
 
 @Composable
-private fun AlpineWeeklyBars(bars: List<AlpineWeeklyBar>, darkTheme: Boolean) {
+private fun AlpineWeeklyBars(
+    bars: List<AlpineWeeklyBar>,
+    darkTheme: Boolean,
+    selectedIndex: Int,
+    onSelect: (Int) -> Unit,
+) {
     val colors = alpineColors(darkTheme)
+    val reduced = rememberAlpineReducedMotion()
     val max = (bars.maxOfOrNull { it.value } ?: 1f).coerceAtLeast(1f)
-    var grown by remember { mutableFloatStateOf(0f) }
-    LaunchedEffect(bars) { grown = 1f }
-    val progress by animateFloatAsState(grown, tween(AlpineMotion.ChartDrawMs, easing = AlpineMotion.StandardEasing), label = "bars")
-    Row(
-        Modifier.fillMaxWidth().height(120.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.Bottom,
-    ) {
-        bars.forEach { bar ->
-            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                AlpineText(bar.value.roundToInt().toString(), AlpineTypography.Default.caption.withTabularNumbers(), color = colors.textPrimary)
-                Spacer(Modifier.height(6.dp))
-                Box(
+    var grown by remember { mutableFloatStateOf(if (reduced) 1f else 0f) }
+    LaunchedEffect(bars, reduced) { grown = 1f }
+    val progress by animateFloatAsState(
+        grown,
+        tween(if (reduced) 0 else AlpineMotion.ChartDrawMs, easing = AlpineMotion.StandardEasing),
+        label = "bars",
+    )
+    Column(Modifier.fillMaxWidth()) {
+        Row(
+            Modifier.fillMaxWidth().height(120.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.Bottom,
+        ) {
+            bars.forEachIndexed { index, bar ->
+                val selected = index == selectedIndex || (selectedIndex < 0 && bar.current)
+                Column(
                     Modifier
-                        .fillMaxWidth()
-                        .height((84.dp * (bar.value / max) * progress).coerceAtLeast(2.dp))
-                        .background(
-                            if (bar.current) colors.chartData else colors.chartDataMuted,
-                            RoundedCornerShape(topStart = 3.dp, topEnd = 3.dp),
-                        ),
-                )
-                Spacer(Modifier.height(6.dp))
-                AlpineText(bar.label, AlpineTypography.Default.caption, color = colors.textMuted)
+                        .weight(1f)
+                        .clickable { onSelect(index) },
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    AlpineText(bar.value.roundToInt().toString(), AlpineTypography.Default.caption.withTabularNumbers(), color = colors.textPrimary)
+                    Spacer(Modifier.height(6.dp))
+                    Box(
+                        Modifier
+                            .fillMaxWidth()
+                            .height((84.dp * (bar.value / max) * progress).coerceAtLeast(2.dp))
+                            .background(
+                                if (selected) colors.chartData else colors.chartDataMuted,
+                                RoundedCornerShape(topStart = 3.dp, topEnd = 3.dp),
+                            ),
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    AlpineText(bar.label, AlpineTypography.Default.caption, color = colors.textMuted)
+                }
             }
         }
+        Box(Modifier.fillMaxWidth().height(1.dp).background(colors.borderStrong))
     }
 }
 

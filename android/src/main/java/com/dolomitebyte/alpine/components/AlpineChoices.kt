@@ -1,6 +1,13 @@
 package com.dolomitebyte.alpine.components
 
 import android.content.res.Configuration
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -33,6 +40,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
@@ -46,7 +54,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.dolomitebyte.alpine.components.theme.AlpineTheme
 import com.dolomitebyte.alpine.components.theme.AlpineTypography
+import com.dolomitebyte.alpine.components.theme.AlpineMotion
 import com.dolomitebyte.alpine.components.theme.alpineColors
+import com.dolomitebyte.alpine.components.theme.rememberAlpineHaptics
+import com.dolomitebyte.alpine.components.theme.rememberAlpineReducedMotion
 
 private val FieldShape = RoundedCornerShape(12.dp)
 private val CardShape = RoundedCornerShape(0.dp)
@@ -173,10 +184,24 @@ fun AlpineRadio(
     darkTheme: Boolean = isSystemInDarkTheme(),
 ) {
     val colors = alpineColors(darkTheme)
+    val interactions = remember { MutableInteractionSource() }
+    val focused by interactions.collectIsFocusedAsState()
+    val haptics = rememberAlpineHaptics()
     Box(
         modifier = modifier
             .size(48.dp)
-            .selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onClick),
+            .alpineFocusRing(focused, colors.accent.focus, 24.dp, enabled)
+            .selectable(
+                selected = selected,
+                enabled = enabled,
+                role = Role.RadioButton,
+                interactionSource = interactions,
+                indication = ripple(),
+                onClick = {
+                    haptics.tick()
+                    onClick()
+                },
+            ),
         contentAlignment = Alignment.Center,
     ) {
         AlpineRadioMark(selected, enabled, colors.accent.primary, colors.borderStrong, colors.textDisabled)
@@ -191,15 +216,49 @@ fun AlpineCheckbox(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     darkTheme: Boolean = isSystemInDarkTheme(),
+    indeterminate: Boolean = false,
+    isError: Boolean = false,
+    errorMessage: String? = null,
 ) {
     val colors = alpineColors(darkTheme)
-    Box(
-        modifier = modifier
-            .size(48.dp)
-            .toggleable(value = checked, enabled = enabled, role = Role.Checkbox, onValueChange = onCheckedChange),
-        contentAlignment = Alignment.Center,
-    ) {
-        AlpineCheckboxMark(checked, enabled, colors.accent.primary, colors.accent.onPrimary, colors.borderStrong, colors.textDisabled)
+    val interactions = remember { MutableInteractionSource() }
+    val focused by interactions.collectIsFocusedAsState()
+    val haptics = rememberAlpineHaptics()
+    Column {
+        Box(
+            modifier = modifier
+                .size(48.dp)
+                .alpineFocusRing(focused, colors.accent.focus, 8.dp, enabled)
+                .then(if (isError) Modifier.border(2.dp, Color(0xFFD92D40), RoundedCornerShape(8.dp)) else Modifier)
+                .toggleable(
+                    value = checked,
+                    enabled = enabled,
+                    role = Role.Checkbox,
+                    interactionSource = interactions,
+                    indication = ripple(),
+                    onValueChange = {
+                        if (isError) haptics.reject() else haptics.tick()
+                        onCheckedChange(it)
+                    },
+                )
+                .semantics {
+                    if (isError) error(errorMessage ?: "Invalid")
+                },
+            contentAlignment = Alignment.Center,
+        ) {
+            AlpineCheckboxMark(
+                checked,
+                enabled,
+                colors.accent.primary,
+                colors.accent.onPrimary,
+                if (isError) Color(0xFFD92D40) else colors.borderStrong,
+                colors.textDisabled,
+                indeterminate,
+            )
+        }
+        if (isError && !errorMessage.isNullOrBlank()) {
+            AlpineText(errorMessage, AlpineTypography.Default.caption, color = colors.error.fg)
+        }
     }
 }
 
@@ -273,43 +332,96 @@ fun AlpineFilterChip(
     enabled: Boolean = true,
     darkTheme: Boolean = isSystemInDarkTheme(),
     showCheck: Boolean = false,
+    onDismiss: (() -> Unit)? = null,
 ) {
     val colors = alpineColors(darkTheme)
-    val fill = when {
-        !enabled -> colors.surface
-        selected -> colors.accent.primaryContainer
-        else -> colors.surface
-    }
-    val border = when {
-        !enabled -> colors.hairline
-        selected -> colors.accent.focus
-        else -> colors.hairline
-    }
+    val reduced = rememberAlpineReducedMotion()
+    val haptics = rememberAlpineHaptics()
+    val interactions = remember { MutableInteractionSource() }
+    val focused by interactions.collectIsFocusedAsState()
+    val fill by animateColorAsState(
+        when {
+            !enabled -> colors.surface
+            selected -> colors.accent.primaryContainer
+            else -> colors.surface
+        },
+        tween(if (reduced) AlpineMotion.ReducedMotionMs else 180, easing = AlpineMotion.DecelerateEasing),
+        label = "chip fill",
+    )
+    val border by animateColorAsState(
+        when {
+            !enabled -> colors.hairline
+            selected -> colors.accent.focus
+            else -> colors.hairline
+        },
+        tween(if (reduced) AlpineMotion.ReducedMotionMs else 180, easing = AlpineMotion.DecelerateEasing),
+        label = "chip border",
+    )
     val content = when {
         !enabled -> colors.textDisabled
         selected -> colors.accent.onPrimaryContainer
         else -> colors.textSecondary
     }
-    Row(
+    Box(
         modifier = modifier
             .heightIn(min = 48.dp)
             .defaultMinSize(minHeight = 48.dp)
-            .clip(RoundedCornerShape(999.dp))
-            .background(fill)
-            .border(1.dp, border, RoundedCornerShape(999.dp))
-            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+            .alpineFocusRing(focused, colors.accent.focus, 999.dp, enabled)
+            .semantics(mergeDescendants = true) {}
+            .clickable(
+                enabled = enabled,
+                role = Role.Button,
+                interactionSource = interactions,
+                indication = ripple(),
+                onClick = {
+                    haptics.tick()
+                    onClick()
+                },
+            ),
+        contentAlignment = Alignment.Center,
     ) {
-        if (showCheck && selected) AlpineCheckIcon(content)
-        AlpineText(
-            text,
-            AlpineTypography.Default.labelMedium,
-            color = content,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        Row(
+            modifier = Modifier
+                .height(36.dp)
+                .clip(RoundedCornerShape(999.dp))
+                .background(fill)
+                .border(1.dp, border, RoundedCornerShape(999.dp))
+                .padding(horizontal = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            AnimatedVisibility(
+                visible = showCheck && selected,
+                enter = expandHorizontally(tween(if (reduced) AlpineMotion.ReducedMotionMs else 160)) + fadeIn(),
+                exit = shrinkHorizontally(tween(if (reduced) AlpineMotion.ReducedMotionMs else 160)) + fadeOut(),
+            ) {
+                AlpineCheckIcon(content)
+            }
+            AlpineText(
+                text,
+                AlpineTypography.Default.labelMedium,
+                color = content,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            AnimatedVisibility(
+                visible = onDismiss != null,
+                enter = expandHorizontally(tween(if (reduced) AlpineMotion.ReducedMotionMs else 180)) + fadeIn(),
+                exit = shrinkHorizontally(tween(if (reduced) AlpineMotion.ReducedMotionMs else 180)) + fadeOut(),
+            ) {
+                Box(
+                    Modifier
+                        .size(24.dp)
+                        .clickable(enabled = enabled) {
+                            haptics.tick()
+                            onDismiss?.invoke()
+                        },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    AlpineCloseIcon(content)
+                }
+            }
+        }
     }
 }
 
@@ -402,15 +514,21 @@ private fun AlpineCheckboxMark(
     indeterminate: Boolean = false,
 ) {
     val filled = (checked || indeterminate) && enabled
+    val reduced = rememberAlpineReducedMotion()
     val border = when {
         !enabled -> disabled
         filled -> accent
         else -> outline
     }
-    val markScale by androidx.compose.animation.core.animateFloatAsState(
-        targetValue = if (filled) 1f else 0.6f,
-        animationSpec = androidx.compose.animation.core.tween(150),
-        label = "checkbox mark",
+    val markProgress by androidx.compose.animation.core.animateFloatAsState(
+        targetValue = if (checked && !indeterminate) 1f else 0f,
+        animationSpec = androidx.compose.animation.core.tween(if (reduced) 0 else 160, easing = com.dolomitebyte.alpine.components.theme.AlpineMotion.DecelerateEasing),
+        label = "checkbox path",
+    )
+    val indeterminateAlpha by androidx.compose.animation.core.animateFloatAsState(
+        targetValue = if (indeterminate) 1f else 0f,
+        animationSpec = androidx.compose.animation.core.tween(if (reduced) 0 else 140),
+        label = "checkbox indeterminate",
     )
     Box(
         Modifier
@@ -420,14 +538,20 @@ private fun AlpineCheckboxMark(
             .border(1.5.dp, border, RoundedCornerShape(6.dp)),
         contentAlignment = Alignment.Center,
     ) {
-        when {
-            indeterminate -> Box(
+        if (indeterminateAlpha > 0.01f) {
+            Box(
                 Modifier
                     .width(10.dp)
                     .height(2.dp)
+                    .alpha(indeterminateAlpha)
                     .background(if (enabled) onAccent else disabled),
             )
-            checked -> AlpineCheckIcon(if (enabled) onAccent else disabled, Modifier.scale(markScale))
+        }
+        if (markProgress > 0.01f) {
+            AlpineCheckIcon(
+                if (enabled) onAccent else disabled,
+                Modifier.scale(0.6f + 0.4f * markProgress).alpha(markProgress),
+            )
         }
     }
 }

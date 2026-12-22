@@ -16,7 +16,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
@@ -168,7 +171,7 @@ fun AlpineDateStrip(
                 )
                 AlpineText(
                     day.day,
-                    AlpineTypography.Default.labelMedium.withTabularNumbers(),
+                    AlpineTypography.Default.monogram,
                     color = if (selected) colors.accent.onPrimary else colors.textPrimary,
                 )
             }
@@ -296,7 +299,12 @@ fun AlpineStickyActionBar(
     darkTheme: Boolean = isSystemInDarkTheme(),
 ) {
     val colors = alpineColors(darkTheme)
-    Column(modifier.fillMaxWidth().background(colors.canvas)) {
+    Column(
+        modifier
+            .fillMaxWidth()
+            .background(colors.canvas)
+            .windowInsetsPadding(WindowInsets.navigationBars),
+    ) {
         Box(Modifier.fillMaxWidth().height(1.dp).background(colors.hairline))
         Row(
             Modifier.fillMaxWidth().padding(16.dp),

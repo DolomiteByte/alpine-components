@@ -1,5 +1,10 @@
 package com.dolomitebyte.alpine.components
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -16,14 +21,20 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.dolomitebyte.alpine.components.theme.AlpineMotion
 import com.dolomitebyte.alpine.components.theme.AlpineTypography
 import com.dolomitebyte.alpine.components.theme.alpineColors
+import com.dolomitebyte.alpine.components.theme.rememberAlpineReducedMotion
 
 /** Root top bar. Height is 56 dp plus status bar insets. */
 @Composable
@@ -37,6 +48,13 @@ fun AlpineTopBar(
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     val colors = alpineColors(darkTheme)
+    val reduced = rememberAlpineReducedMotion()
+    val duration = if (reduced) AlpineMotion.ReducedMotionMs else 250
+    val collapse by animateFloatAsState(
+        targetValue = if (scrolled) 1f else 0f,
+        animationSpec = tween(duration, easing = AlpineMotion.DecelerateEasing),
+        label = "top bar collapse",
+    )
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -54,19 +72,30 @@ fun AlpineTopBar(
             Column(Modifier.weight(1f).padding(horizontal = 8.dp)) {
                 AlpineText(
                     title,
-                    AlpineTypography.Default.titleLarge,
-                    Modifier.semantics { heading() },
+                    if (scrolled) AlpineTypography.Default.appBarTitle else AlpineTypography.Default.titleLarge,
+                    Modifier.semantics { heading() }.alpha(0.72f + 0.28f * collapse.coerceAtLeast(if (scrolled) 1f else 0.72f)),
                     colors.textPrimary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                if (!subtitle.isNullOrBlank()) {
-                    AlpineText(subtitle, AlpineTypography.Default.caption, color = colors.textMuted, maxLines = 1)
+                if (!subtitle.isNullOrBlank() && !scrolled) {
+                    AlpineText(
+                        subtitle,
+                        AlpineTypography.Default.appBarSubtitle,
+                        color = colors.textMuted,
+                        maxLines = 1,
+                    )
                 }
             }
             Row(verticalAlignment = Alignment.CenterVertically, content = actions)
         }
-        if (scrolled) Box(Modifier.fillMaxWidth().height(1.dp).background(colors.hairline))
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(1.dp)
+                .alpha(collapse)
+                .background(colors.hairline),
+        )
     }
 }
 
@@ -79,9 +108,14 @@ fun AlpineSubTopBar(
     closeInsteadOfBack: Boolean = false,
     showDivider: Boolean = true,
     darkTheme: Boolean = isSystemInDarkTheme(),
+    subtitle: String? = null,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     val colors = alpineColors(darkTheme)
+    val reduced = rememberAlpineReducedMotion()
+    val backDescription = stringResource(
+        if (closeInsteadOfBack) R.string.alpine_nav_close else R.string.alpine_nav_back,
+    )
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -97,19 +131,36 @@ fun AlpineSubTopBar(
         ) {
             AlpineIconButton(
                 onClick = onNavigateBack,
-                contentDescription = if (closeInsteadOfBack) "Close" else "Back",
+                contentDescription = backDescription,
                 darkTheme = darkTheme,
             ) { tint ->
                 if (closeInsteadOfBack) AlpineCloseIcon(tint) else AlpineBackIcon(tint)
             }
-            AlpineText(
-                text = title,
-                style = AlpineTypography.Default.titleLarge,
+            Column(
                 modifier = Modifier.weight(1f).semantics { heading() },
-                color = colors.textPrimary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                AlpineText(
+                    text = title,
+                    style = AlpineTypography.Default.appBarTitle.copy(textAlign = TextAlign.Center),
+                    color = colors.textPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                AnimatedVisibility(
+                    visible = !subtitle.isNullOrBlank(),
+                    enter = fadeIn(tween(if (reduced) AlpineMotion.ReducedMotionMs else 200, easing = AlpineMotion.DecelerateEasing)),
+                    exit = fadeOut(tween(if (reduced) AlpineMotion.ReducedMotionMs else 200, easing = AlpineMotion.DecelerateEasing)),
+                ) {
+                    AlpineText(
+                        text = subtitle.orEmpty(),
+                        style = AlpineTypography.Default.appBarSubtitle.copy(textAlign = TextAlign.Center),
+                        color = colors.textSecondary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
             Row(verticalAlignment = Alignment.CenterVertically, content = actions)
         }
         if (showDivider) Box(Modifier.fillMaxWidth().height(1.dp).background(colors.hairline))

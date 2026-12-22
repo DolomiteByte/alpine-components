@@ -210,7 +210,7 @@ fun AlpineRow(
         showChevron = onClick != null,
         trailing = if (!value.isNullOrBlank()) {
             {
-                AlpineText(value, AlpineTypography.Default.bodyMedium, color = colors.textMuted)
+                AlpineText(value, AlpineTypography.Default.bodyMedium.withTabularNumbers(), color = colors.textMuted)
             }
         } else {
             null

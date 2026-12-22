@@ -12,4 +12,7 @@
     <string name="alpine_dropdown_empty">No options available</string>
     <string name="alpine_search_clear">Clear search</string>
     <string name="alpine_sheet_close">Close</string>
+    <string name="alpine_nav_close">Close</string>
+    <string name="alpine_nav_back">Back</string>
+    <string name="alpine_search_cancel">Cancel</string>
 </resources>

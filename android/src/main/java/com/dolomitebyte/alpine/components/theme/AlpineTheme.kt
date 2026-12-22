@@ -86,4 +86,6 @@ fun alpineColors(darkTheme: Boolean): AlpineColorScheme {
 fun alpineDarkTheme(darkTheme: Boolean? = null): Boolean =
     darkTheme ?: LocalAlpineDarkTheme.current ?: isSystemInDarkTheme()
 
-internal fun Color.disabledTone(): Color = copy(alpha = 0.40f)
+internal fun Color.disabledTone(): Color = copy(alpha = 0.42f)
+
+internal const val AlpineDisabledAlpha: Float = 0.42f

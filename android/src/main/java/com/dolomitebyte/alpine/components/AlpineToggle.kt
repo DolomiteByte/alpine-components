@@ -3,12 +3,14 @@ package com.dolomitebyte.alpine.components
 import android.content.res.Configuration
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -44,11 +46,17 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import com.dolomitebyte.alpine.components.theme.AlpineDisabledAlpha
+import com.dolomitebyte.alpine.components.theme.AlpineMotion
 import com.dolomitebyte.alpine.components.theme.AlpineTheme
 import com.dolomitebyte.alpine.components.theme.AlpineTypography
 import com.dolomitebyte.alpine.components.theme.alpineColors
+import com.dolomitebyte.alpine.components.theme.rememberAlpineHaptics
+import com.dolomitebyte.alpine.components.theme.rememberAlpineReducedMotion
 import kotlin.math.cos
 import kotlin.math.sin
+
+enum class AlpineToggleSize { Compact, Standard }
 
 /**
  * A controlled settings switch with a label and optional supporting text.
@@ -63,30 +71,38 @@ fun AlpineToggle(
     enabled: Boolean = true,
     darkTheme: Boolean = isSystemInDarkTheme(),
     supportingText: String? = null,
+    size: AlpineToggleSize = AlpineToggleSize.Standard,
+    loading: Boolean = false,
 ) {
     val colors = alpineColors(darkTheme)
     val interactionSource = remember { MutableInteractionSource() }
     val focused by interactionSource.collectIsFocusedAsState()
+    val pressed by interactionSource.collectIsPressedAsState()
+    val haptics = rememberAlpineHaptics()
     val stateText = stringResource(if (checked) R.string.alpine_toggle_on else R.string.alpine_toggle_off)
     val accessibleLabel = if (supportingText.isNullOrBlank()) label else "$label. $supportingText"
+    val interactive = enabled && !loading
 
     Row(
         modifier = modifier
             .fillMaxWidth()
             .defaultMinSize(minHeight = 48.dp)
-            .alpha(if (enabled) 1f else 0.40f)
-            .alpineFocusRing(focused, colors.accent.focus, 12.dp, enabled)
+            .alpha(if (enabled) 1f else AlpineDisabledAlpha)
+            .alpineFocusRing(focused, colors.accent.focus, 12.dp, interactive)
             .semantics(mergeDescendants = true) {
                 contentDescription = accessibleLabel
                 stateDescription = stateText
             }
             .toggleable(
                 value = checked,
-                enabled = enabled,
+                enabled = interactive,
                 role = Role.Switch,
                 interactionSource = interactionSource,
                 indication = null,
-                onValueChange = onCheckedChange,
+                onValueChange = {
+                    haptics.tick()
+                    onCheckedChange(it)
+                },
             )
             .padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -99,7 +115,7 @@ fun AlpineToggle(
             }
         }
         Spacer(Modifier.width(12.dp))
-        AlpineSwitchTrack(checked, enabled, darkTheme)
+        AlpineSwitchTrack(checked, enabled, darkTheme, size, pressed && interactive, loading)
     }
 }
 
@@ -124,7 +140,7 @@ fun AlpineThemeToggle(
     Row(
         modifier = modifier
             .defaultMinSize(minHeight = 48.dp)
-            .alpha(if (enabled) 1f else 0.40f)
+            .alpha(if (enabled) 1f else AlpineDisabledAlpha)
             .alpineFocusRing(focused, colors.accent.focus, 16.dp, enabled)
             .semantics(mergeDescendants = true) {
                 contentDescription = description
@@ -149,49 +165,69 @@ fun AlpineThemeToggle(
 }
 
 @Composable
-private fun AlpineSwitchTrack(checked: Boolean, enabled: Boolean, darkTheme: Boolean) {
+private fun AlpineSwitchTrack(
+    checked: Boolean,
+    enabled: Boolean,
+    darkTheme: Boolean,
+    size: AlpineToggleSize,
+    pressed: Boolean,
+    loading: Boolean,
+) {
     val colors = alpineColors(darkTheme)
+    val reduced = rememberAlpineReducedMotion()
+    val trackWidth = if (size == AlpineToggleSize.Compact) 44.dp else 52.dp
+    val trackHeight = if (size == AlpineToggleSize.Compact) 26.dp else 32.dp
+    val restThumb = if (size == AlpineToggleSize.Compact) 20.dp else 24.dp
+    val pressedThumb = if (size == AlpineToggleSize.Compact) 24.dp else 28.dp
+    val inset = 3.dp
+    val checkedOffset = trackWidth - restThumb - inset
     val track by animateColorAsState(
         if (checked) colors.accent.primary else colors.surfaceElevated,
-        tween(200),
+        tween(if (reduced) 0 else 200),
         label = "switch track",
     )
     val thumb by animateColorAsState(
         if (checked) colors.accent.onPrimary else colors.textSecondary,
-        tween(200),
+        tween(if (reduced) 0 else 200),
         label = "switch thumb",
     )
     val offset by animateDpAsState(
-        if (checked) 23.dp else 3.dp,
-        androidx.compose.animation.core.spring(dampingRatio = 0.85f, stiffness = 500f),
+        if (checked) checkedOffset else inset,
+        if (reduced) tween(0) else spring(dampingRatio = 0.85f, stiffness = 500f),
         label = "switch thumb offset",
     )
-    val squish by androidx.compose.animation.core.animateFloatAsState(
-        targetValue = 1f,
-        animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.55f, stiffness = 500f),
+    val thumbWidth by animateDpAsState(
+        targetValue = if (pressed) pressedThumb else restThumb,
+        animationSpec = if (reduced) tween(0) else spring(dampingRatio = 0.55f, stiffness = 500f),
         label = "switch squish",
     )
     Box(
         modifier = Modifier
-            .size(width = 48.dp, height = 28.dp)
+            .size(width = trackWidth, height = trackHeight)
             .clip(RoundedCornerShape(999.dp))
             .background(track)
             .border(1.dp, if (checked) colors.accent.primary else colors.borderStrong, RoundedCornerShape(999.dp)),
+        contentAlignment = Alignment.CenterStart,
     ) {
-        Box(
-            Modifier
-                .offset { IntOffset(offset.roundToPx(), 3.dp.roundToPx()) }
-                .size(width = 22.dp * squish.coerceAtLeast(0.92f), height = 22.dp)
-                .clip(CircleShape)
-                .background(thumb),
-        )
+        if (loading) {
+            AlpineButtonLoadingIndicator(thumb, size = 14.dp)
+        } else {
+            Box(
+                Modifier
+                    .offset { IntOffset(offset.roundToPx(), ((trackHeight - restThumb) / 2).roundToPx()) }
+                    .size(width = thumbWidth, height = restThumb)
+                    .clip(CircleShape)
+                    .background(thumb),
+            )
+        }
     }
 }
 
 @Composable
 private fun AlpineThemeTrack(darkMode: Boolean, enabled: Boolean) {
     val colors = alpineColors(darkMode)
-    val offset by animateDpAsState(if (darkMode) 3.dp else 23.dp, tween(200), label = "theme thumb")
+    val reduced = rememberAlpineReducedMotion()
+    val offset by animateDpAsState(if (darkMode) 3.dp else 23.dp, tween(if (reduced) 0 else 200), label = "theme thumb")
     Box(
         modifier = Modifier
             .size(width = 48.dp, height = 28.dp)

@@ -1,6 +1,12 @@
 package com.dolomitebyte.alpine.components
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -28,7 +34,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -42,9 +53,14 @@ import com.dolomitebyte.alpine.components.theme.AlpineMotion
 import com.dolomitebyte.alpine.components.theme.AlpineStatusColors
 import com.dolomitebyte.alpine.components.theme.AlpineTypography
 import com.dolomitebyte.alpine.components.theme.alpineColors
+import com.dolomitebyte.alpine.components.theme.rememberAlpineReducedMotion
 import com.dolomitebyte.alpine.components.theme.withTabularNumbers
 
 enum class AlpineBadgeTone { Neutral, Success, Warning, Error, Accent }
+
+enum class AlpineBadgeStyle { Soft, Solid, Outline }
+
+enum class AlpineBadgeSize { Sm, Md, Lg }
 
 enum class AlpineStatusDotTone { Taken, Skipped, Pending, Missed }
 
@@ -62,17 +78,56 @@ fun AlpineStatusBadge(
     darkTheme: Boolean = isSystemInDarkTheme(),
     icon: (@Composable (Color) -> Unit)? = null,
     live: Boolean = false,
+    style: AlpineBadgeStyle = AlpineBadgeStyle.Soft,
+    size: AlpineBadgeSize = AlpineBadgeSize.Md,
 ) {
     val colors = alpineColors(darkTheme)
-    val (fg, bg, border) = badgeColors(tone, colors)
+    val reduced = rememberAlpineReducedMotion()
+    val (toneFg, toneBg, toneBorder) = badgeColors(tone, colors)
+    val fg by animateColorAsState(
+        targetValue = when (style) {
+            AlpineBadgeStyle.Solid -> Color.White
+            else -> toneFg
+        },
+        animationSpec = tween(if (reduced) AlpineMotion.ReducedMotionMs else 150, easing = AlpineMotion.DecelerateEasing),
+        label = "badge fg",
+    )
+    val bg by animateColorAsState(
+        targetValue = when (style) {
+            AlpineBadgeStyle.Solid -> toneFg
+            AlpineBadgeStyle.Outline -> Color.Transparent
+            AlpineBadgeStyle.Soft -> toneBg
+        },
+        animationSpec = tween(if (reduced) AlpineMotion.ReducedMotionMs else 150, easing = AlpineMotion.DecelerateEasing),
+        label = "badge bg",
+    )
+    val border by animateColorAsState(
+        targetValue = when (style) {
+            AlpineBadgeStyle.Outline -> toneFg
+            AlpineBadgeStyle.Solid -> Color.Transparent
+            AlpineBadgeStyle.Soft -> toneBorder
+        },
+        animationSpec = tween(if (reduced) AlpineMotion.ReducedMotionMs else 150, easing = AlpineMotion.DecelerateEasing),
+        label = "badge border",
+    )
+    val height = when (size) {
+        AlpineBadgeSize.Sm -> 18.dp
+        AlpineBadgeSize.Md -> 22.dp
+        AlpineBadgeSize.Lg -> 26.dp
+    }
+    val padH = when (size) {
+        AlpineBadgeSize.Sm -> 6.dp
+        AlpineBadgeSize.Md -> 8.dp
+        AlpineBadgeSize.Lg -> 10.dp
+    }
     val pill = RoundedCornerShape(999.dp)
     Row(
         modifier = modifier
             .clip(pill)
             .background(bg)
             .border(1.dp, border, pill)
-            .padding(horizontal = 12.dp, vertical = 6.dp)
-            .height(32.dp),
+            .padding(horizontal = padH)
+            .height(height),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
@@ -81,15 +136,24 @@ fun AlpineStatusBadge(
         } else if (icon != null) {
             icon(fg)
         } else if (tone != AlpineBadgeTone.Neutral) {
-            Box(Modifier.size(8.dp).clip(CircleShape).background(fg))
+            Box(Modifier.size(6.dp).clip(CircleShape).background(fg))
         }
-        AlpineText(
-            text,
-            AlpineTypography.Default.caption.withTabularNumbers(),
-            color = fg,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        AnimatedContent(
+            targetState = text,
+            transitionSpec = {
+                fadeIn(tween(if (reduced) AlpineMotion.ReducedMotionMs else 150, easing = AlpineMotion.DecelerateEasing)) togetherWith
+                    fadeOut(tween(if (reduced) AlpineMotion.ReducedMotionMs else 150, easing = AlpineMotion.DecelerateEasing))
+            },
+            label = "badge label",
+        ) { label ->
+            AlpineText(
+                label,
+                AlpineTypography.Default.caption.withTabularNumbers(),
+                color = fg,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
     }
 }
 
@@ -100,11 +164,20 @@ fun AlpineBadge(
     tone: AlpineBadgeTone = AlpineBadgeTone.Neutral,
     darkTheme: Boolean = isSystemInDarkTheme(),
     count: Int? = null,
+    style: AlpineBadgeStyle = AlpineBadgeStyle.Soft,
+    size: AlpineBadgeSize = AlpineBadgeSize.Md,
 ) {
     if (count != null) {
         AlpineCountBadge(count = count, modifier = modifier, darkTheme = darkTheme)
     } else {
-        AlpineStatusBadge(text = text, modifier = modifier, tone = tone, darkTheme = darkTheme)
+        AlpineStatusBadge(
+            text = text,
+            modifier = modifier,
+            tone = tone,
+            darkTheme = darkTheme,
+            style = style,
+            size = size,
+        )
     }
 }
 
@@ -120,8 +193,18 @@ fun AlpineCountBadge(
         count >= 100 -> "99+"
         else -> count.coerceAtLeast(0).toString()
     }
+    val reduced = rememberAlpineReducedMotion()
+    var previous by remember { mutableIntStateOf(count) }
+    var popTarget by remember { mutableFloatStateOf(1f) }
+    LaunchedEffect(count) {
+        if (count != previous) {
+            popTarget = 1.08f
+            previous = count
+            popTarget = 1f
+        }
+    }
     val pop by animateFloatAsState(
-        targetValue = if (visible) 1f else 0f,
+        targetValue = if (visible) popTarget else 0.7f,
         animationSpec = spring(stiffness = 550f, dampingRatio = 0.72f),
         label = "badge pop",
     )
@@ -131,13 +214,51 @@ fun AlpineCountBadge(
     ) {
         Box(
             modifier = modifier
-                .scale(0.7f + 0.3f * pop)
+                .scale(pop.coerceIn(0.7f, 1.08f))
                 .clip(RoundedCornerShape(999.dp))
                 .background(colors.error.fg)
-                .padding(horizontal = 6.dp, vertical = 2.dp),
+                .padding(horizontal = 6.dp, vertical = 2.dp)
+                .height(18.dp),
             contentAlignment = Alignment.Center,
         ) {
-            AlpineText(label, AlpineTypography.Default.caption.withTabularNumbers(), color = Color.White)
+            AnimatedContent(
+                targetState = label,
+                transitionSpec = {
+                    (slideInVertically(tween(if (reduced) AlpineMotion.ReducedMotionMs else 160, easing = AlpineMotion.DecelerateEasing)) { it } + fadeIn()) togetherWith
+                        (slideOutVertically(tween(if (reduced) AlpineMotion.ReducedMotionMs else 160, easing = AlpineMotion.DecelerateEasing)) { -it } + fadeOut())
+                },
+                label = "badge digits",
+            ) { digits ->
+                AlpineText(digits, AlpineTypography.Default.caption.withTabularNumbers(), color = Color.White)
+            }
+        }
+    }
+}
+
+@Composable
+fun AlpineNotificationDot(
+    modifier: Modifier = Modifier,
+    darkTheme: Boolean = isSystemInDarkTheme(),
+    visible: Boolean = true,
+) {
+    val colors = alpineColors(darkTheme)
+    AnimatedVisibility(
+        visible = visible,
+        exit = scaleOut(tween(180)) + fadeOut(tween(180)),
+    ) {
+        Box(
+            modifier = modifier
+                .size(11.dp)
+                .clip(CircleShape)
+                .background(colors.canvas),
+            contentAlignment = Alignment.Center,
+        ) {
+            Box(
+                Modifier
+                    .size(7.dp)
+                    .clip(CircleShape)
+                    .background(Color(0xFFD92D40)),
+            )
         }
     }
 }
@@ -176,6 +297,11 @@ fun AlpineStatusDot(
 
 @Composable
 private fun AlpineLivePulse(color: Color) {
+    val reduced = rememberAlpineReducedMotion()
+    if (reduced) {
+        Box(Modifier.size(6.dp).clip(CircleShape).background(color))
+        return
+    }
     val pulse by rememberInfiniteTransition(label = "live pulse").animateFloat(
         initialValue = 1f,
         targetValue = 2.1f,

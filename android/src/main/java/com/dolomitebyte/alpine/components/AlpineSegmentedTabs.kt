@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
@@ -42,6 +43,7 @@ import com.dolomitebyte.alpine.components.theme.AlpineMotion
 import com.dolomitebyte.alpine.components.theme.AlpineTheme
 import com.dolomitebyte.alpine.components.theme.AlpineTypography
 import com.dolomitebyte.alpine.components.theme.alpineColors
+import com.dolomitebyte.alpine.components.theme.rememberAlpineReducedMotion
 
 /** One text-only destination in [AlpineSegmentedTabs]. */
 data class AlpineSegmentedTabItem(
@@ -157,8 +159,24 @@ fun AlpineTabRail(
     require(items.isNotEmpty()) { "AlpineTabRail needs at least one item" }
     require(selectedIndex in items.indices) { "selectedIndex must refer to an item" }
     val colors = alpineColors(darkTheme)
+    val reduced = rememberAlpineReducedMotion()
+    val indicatorY by animateDpAsState(
+        targetValue = 72.dp * selectedIndex + 24.dp,
+        animationSpec = tween(
+            if (reduced) AlpineMotion.ReducedMotionMs else AlpineMotion.BottomTabsMs,
+            easing = AlpineMotion.DecelerateEasing,
+        ),
+        label = "rail indicator",
+    )
+    Box(modifier = modifier.selectableGroup()) {
+        Box(
+            Modifier
+                .offset(y = indicatorY)
+                .width(2.dp)
+                .height(24.dp)
+                .background(colors.accent.primary),
+        )
     Column(
-        modifier = modifier.selectableGroup(),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         items.forEachIndexed { index, item ->
@@ -176,12 +194,7 @@ fun AlpineTabRail(
                     },
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Box(
-                    Modifier
-                        .width(2.dp)
-                        .height(24.dp)
-                        .background(if (selected) colors.accent.primary else Color.Transparent),
-                )
+                Spacer(Modifier.width(2.dp))
                 Column(
                     modifier = Modifier.padding(horizontal = 10.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -201,6 +214,7 @@ fun AlpineTabRail(
                 }
             }
         }
+    }
     }
 }
 

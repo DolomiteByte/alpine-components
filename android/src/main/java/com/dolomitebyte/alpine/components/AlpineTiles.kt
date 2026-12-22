@@ -147,7 +147,7 @@ fun AlpineMonogram(
         ) {
             AlpineText(
                 text.take(2),
-                AlpineTypography.Default.caption.withTabularNumbers(),
+                AlpineTypography.Default.monogram,
                 color = colors.textPrimary,
             )
         }

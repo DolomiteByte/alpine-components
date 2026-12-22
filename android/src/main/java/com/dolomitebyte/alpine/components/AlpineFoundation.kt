@@ -28,6 +28,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.dolomitebyte.alpine.components.theme.AlpineColorScheme
+import com.dolomitebyte.alpine.components.theme.AlpineManrope
 import com.dolomitebyte.alpine.components.theme.alpineColors
 
 @Composable
@@ -39,10 +40,13 @@ internal fun AlpineText(
     maxLines: Int = Int.MAX_VALUE,
     overflow: TextOverflow = TextOverflow.Clip,
 ) {
+    val resolved = (if (color == Color.Unspecified) style else style.copy(color = color)).let { current ->
+        if (current.fontFamily == null) current.copy(fontFamily = AlpineManrope) else current
+    }
     BasicText(
         text = text,
         modifier = modifier,
-        style = if (color == Color.Unspecified) style else style.copy(color = color),
+        style = resolved,
         maxLines = maxLines,
         overflow = overflow,
     )
@@ -181,6 +185,17 @@ internal fun AlpineSearchIcon(tint: Color, modifier: Modifier = Modifier) {
             1.75.dp.toPx(),
             StrokeCap.Round,
         )
+    }
+}
+
+@Composable
+internal fun AlpineClockIcon(tint: Color, modifier: Modifier = Modifier) {
+    Canvas(Modifier.size(26.dp).then(modifier).clearAndSetSemantics {}) {
+        val stroke = Stroke(width = 1.75.dp.toPx(), cap = StrokeCap.Round)
+        val center = Offset(size.width / 2f, size.height / 2f)
+        drawCircle(tint, radius = size.minDimension * 0.38f, center = center, style = stroke)
+        drawLine(tint, center, Offset(center.x, center.y - size.height * 0.18f), 1.75.dp.toPx(), StrokeCap.Round)
+        drawLine(tint, center, Offset(center.x + size.width * 0.14f, center.y), 1.75.dp.toPx(), StrokeCap.Round)
     }
 }
 
