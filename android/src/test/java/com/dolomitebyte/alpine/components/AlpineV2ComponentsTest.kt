@@ -89,7 +89,7 @@ class AlpineV2ComponentsTest {
                     AlpineProgress(0.5f, label = "Fortschritt 50 %")
                     AlpineDocumentTile("Rechnung_2026_12.pdf", "Everscan  2 Seiten")
                     AlpineAdSlot()
-                    AlpineToast("Eintrag geloescht", actionText = "Rueckgaengig", onAction = {})
+                    AlpineToast("Eintrag gelöscht", actionText = "Rückgängig", onAction = {})
                 }
             }
         }
@@ -112,13 +112,13 @@ class AlpineV2ComponentsTest {
                         AlpineButton("Einstellungen speichern", onClick = {}, width = AlpineButtonWidth.Full)
                         AlpineTextField("Lukas", {}, label = "Name", darkTheme = false)
                         AlpineBanner(
-                            "Lokale Verschluesselung aktiv",
-                            "Daten bleiben privat auf deinem Geraet.",
+                            "Lokale Verschlüsselung aktiv",
+                            "Daten bleiben privat auf deinem Gerät.",
                             darkTheme = false,
                         )
                         AlpineModalDialog(
-                            title = "Eintrag loeschen?",
-                            primaryActionText = "Loeschen",
+                            title = "Eintrag löschen?",
+                            primaryActionText = "Löschen",
                             onPrimaryAction = {},
                             onDismissRequest = {},
                             secondaryActionText = "Abbrechen",
@@ -133,9 +133,9 @@ class AlpineV2ComponentsTest {
         }
         composeRule.onNodeWithText("Einstellungen speichern").assertIsDisplayed()
         composeRule.onNodeWithText("Name").assertIsDisplayed()
-        composeRule.onNodeWithText("Lokale Verschluesselung aktiv").assertIsDisplayed()
-        composeRule.onNodeWithText("Eintrag loeschen?").assertIsDisplayed()
-        composeRule.onNodeWithText("Loeschen").assertIsDisplayed()
+        composeRule.onNodeWithText("Lokale Verschlüsselung aktiv").assertIsDisplayed()
+        composeRule.onNodeWithText("Eintrag löschen?").assertIsDisplayed()
+        composeRule.onNodeWithText("Löschen").assertIsDisplayed()
         composeRule.onNodeWithText("Abbrechen").assertIsDisplayed()
     }
 
@@ -150,13 +150,13 @@ class AlpineV2ComponentsTest {
                     AlpineCheckboxCard(
                         checked = false,
                         onCheckedChange = {},
-                        title = "Alle Kanaele",
+                        title = "Alle Kanäle",
                         indeterminate = true,
                     )
                 }
             }
         }
         composeRule.onNodeWithText("Pill").assertIsDisplayed()
-        composeRule.onNodeWithText("Alle Kanaele").assertIsDisplayed()
+        composeRule.onNodeWithText("Alle Kanäle").assertIsDisplayed()
     }
 }

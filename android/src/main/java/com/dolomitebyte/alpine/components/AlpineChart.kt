@@ -87,7 +87,7 @@ fun AlpineChart(
             AlpineChartState.Loading -> {
                 AlpineSkeleton(Modifier.fillMaxWidth().height(120.dp), darkTheme = darkTheme, radius = 6.dp)
             }
-            AlpineChartState.Empty -> AlpineEmptyChart("Noch keine Daten fuer diesen Zeitraum", darkTheme = darkTheme)
+            AlpineChartState.Empty -> AlpineEmptyChart("Noch keine Daten für diesen Zeitraum", darkTheme = darkTheme)
             AlpineChartState.Ready -> {
                 if (bars.isNotEmpty()) {
                     AlpineWeeklyBars(bars, darkTheme)

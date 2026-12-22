@@ -44,14 +44,13 @@ fun AlpineTile(
         AlpineTileVariant.DashedEmpty -> colors.borderStrong
         else -> colors.hairline
     }
-    val shapeRadius = if (variant == AlpineTileVariant.DashedEmpty) 14.dp else 0.dp
     Column(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 72.dp)
             .then(
                 if (variant == AlpineTileVariant.DashedEmpty) {
-                    Modifier.dashedBorder(border, 14.dp)
+                    Modifier.dashedBorder(border, 0.dp)
                 } else {
                     Modifier.alpineFlatTile(colors, border = border)
                 },
@@ -67,8 +66,6 @@ fun AlpineTile(
         verticalArrangement = Arrangement.spacedBy(6.dp),
         content = content,
     )
-    @Suppress("UNUSED_VARIABLE")
-    val unused = shapeRadius
 }
 
 @Composable
@@ -82,7 +79,7 @@ fun AlpineEmptyChart(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 120.dp)
-            .dashedBorder(colors.borderStrong, 14.dp)
+            .dashedBorder(colors.borderStrong, 0.dp)
             .padding(16.dp),
         contentAlignment = Alignment.Center,
     ) {
@@ -101,11 +98,15 @@ private fun Modifier.drawDashed(color: Color, radius: androidx.compose.ui.unit.D
             width = 1.dp.toPx(),
             pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx()), 0f),
         )
-        drawRoundRect(
-            color = color,
-            cornerRadius = CornerRadius(radius.toPx(), radius.toPx()),
-            style = stroke,
-        )
+        if (radius <= 0.dp) {
+            drawRect(color = color, style = stroke)
+        } else {
+            drawRoundRect(
+                color = color,
+                cornerRadius = CornerRadius(radius.toPx(), radius.toPx()),
+                style = stroke,
+            )
+        }
     }
 
 @Composable

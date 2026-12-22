@@ -64,7 +64,7 @@ fun AlpineListView(
     layout: AlpineListViewLayout = AlpineListViewLayout.Default,
     darkTheme: Boolean = isSystemInDarkTheme(),
     emptyTitle: String = "Keine Bewerbungen",
-    emptyBody: String = "Sobald Eintraege vorliegen, erscheinen sie hier.",
+    emptyBody: String = "Sobald Einträge vorliegen, erscheinen sie hier.",
     errorTitle: String = "Laden fehlgeschlagen",
     errorBody: String = "Bitte versuche es erneut.",
     onRetry: (() -> Unit)? = null,
@@ -115,7 +115,7 @@ fun AlpineListView(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         AlpineText(
-                            "${selectedIds.size} ausgewaehlt",
+                            "${selectedIds.size} ausgewählt",
                             AlpineTypography.Default.labelMedium,
                             color = colors.textPrimary,
                         )

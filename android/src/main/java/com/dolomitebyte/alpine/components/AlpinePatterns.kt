@@ -93,7 +93,7 @@ fun AlpineMoodScale(
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
     darkTheme: Boolean = isSystemInDarkTheme(),
-    labels: List<String> = listOf("Sehr tief", "Tief", "Neutral", "Gut", "Stark"),
+    labels: List<String> = listOf("Ruhig", "Leicht", "Stabil", "Stark", "Klar"),
 ) {
     val colors = alpineColors(darkTheme)
     val scale = AlpineMoodScale.of(darkTheme)
@@ -184,7 +184,7 @@ fun AlpineStepper(
     onBack: (() -> Unit)? = null,
     onNext: (() -> Unit)? = null,
     nextLabel: String = "Weiter",
-    backLabel: String = "Zurueck",
+    backLabel: String = "Zurück",
     darkTheme: Boolean = isSystemInDarkTheme(),
 ) {
     val colors = alpineColors(darkTheme)

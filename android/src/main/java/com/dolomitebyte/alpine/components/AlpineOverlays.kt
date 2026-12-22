@@ -122,6 +122,38 @@ fun AlpineBottomSheet(
     }
 }
 
+/** Inline L3 sheet chrome for previews and screenshot sheets. */
+@Composable
+fun AlpineBottomSheetContainer(
+    modifier: Modifier = Modifier,
+    title: String? = null,
+    darkTheme: Boolean = isSystemInDarkTheme(),
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val colors = alpineColors(darkTheme)
+    val shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .alpineL3Surface(colors, shape, fill = colors.sheetSurface, border = colors.borderStrong)
+            .padding(horizontal = 20.dp, vertical = 12.dp),
+    ) {
+        Box(
+            Modifier
+                .align(Alignment.CenterHorizontally)
+                .padding(bottom = 12.dp)
+                .size(width = 36.dp, height = 4.dp)
+                .clip(RoundedCornerShape(999.dp))
+                .background(colors.borderStrong),
+        )
+        if (!title.isNullOrBlank()) {
+            AlpineText(title, AlpineTypography.Default.titleLarge, color = colors.textPrimary)
+            Spacer(Modifier.height(12.dp))
+        }
+        content()
+    }
+}
+
 /** Single select choice sheet used by dropdowns and settings. */
 @Composable
 fun AlpineChoiceSheet(

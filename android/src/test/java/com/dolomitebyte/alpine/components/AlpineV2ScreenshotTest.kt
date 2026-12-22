@@ -28,7 +28,7 @@ import java.io.File
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [34], qualifiers = "w840dp-h1600dp-xhdpi")
+@Config(sdk = [34], qualifiers = "w840dp-h2200dp-xhdpi")
 class AlpineV2ScreenshotTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
@@ -96,7 +96,7 @@ class AlpineV2ScreenshotTest {
             Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).also { output ->
                 view.draw(Canvas(output))
             }
-        }
+        }.cropToContent()
         val targets = listOf(
             File("/opt/cursor/artifacts/$name"),
             File("/opt/cursor/artifacts/alpine-components/$name"),
@@ -109,6 +109,24 @@ class AlpineV2ScreenshotTest {
             check(output.exists() && output.length() > 0L) { "$name was not written" }
         }
     }
+}
+
+private fun Bitmap.cropToContent(paddingPx: Int = 24): Bitmap {
+    val background = getPixel(0, height - 1)
+    var bottom = height - 1
+    while (bottom > 0) {
+        var empty = true
+        for (x in 0 until width) {
+            if (getPixel(x, bottom) != background) {
+                empty = false
+                break
+            }
+        }
+        if (!empty) break
+        bottom--
+    }
+    val croppedHeight = (bottom + 1 + paddingPx).coerceAtMost(height).coerceAtLeast(1)
+    return if (croppedHeight >= height) this else Bitmap.createBitmap(this, 0, 0, width, croppedHeight)
 }
 
 @Composable
@@ -206,9 +224,13 @@ private fun OverlaySheet(darkTheme: Boolean, modifier: Modifier = Modifier) {
         modifier = modifier.background(colors.canvas).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-            AlpineAlertDialogContainer(
-            title = "Eintrag loeschen?",
-            primaryActionText = "Loeschen",
+        AlpineBottomSheetContainer(title = "Dokument-Aktionen", darkTheme = darkTheme) {
+            AlpineListRow("Als PDF teilen", onClick = {}, darkTheme = darkTheme, showChevron = false)
+            AlpineListRow("In Ordner verschieben", onClick = {}, darkTheme = darkTheme, showChevron = false)
+        }
+        AlpineAlertDialogContainer(
+            title = "Eintrag löschen?",
+            primaryActionText = "Löschen",
             onPrimaryAction = {},
             onClose = {},
             secondaryActionText = "Abbrechen",
@@ -218,10 +240,10 @@ private fun OverlaySheet(darkTheme: Boolean, modifier: Modifier = Modifier) {
         ) {
             AlpineAlertDialogText("Datei wird dauerhaft entfernt.")
         }
-        AlpineToast("Eintrag geloescht", actionText = "Rueckgaengig", onAction = {}, darkTheme = darkTheme)
+        AlpineToast("Eintrag gelöscht", actionText = "Rückgängig", onAction = {}, darkTheme = darkTheme)
         AlpineDocumentTile("Rechnung_2026_12.pdf", "Everscan  2 Seiten  Lokal", darkTheme = darkTheme)
         AlpineAdSlot(darkTheme = darkTheme)
-        AlpineProStrip("Wechsel zu PRO", "Unbegrenzte Verlaeufe und Cloud Sync", "Upgrade", onClick = {}, darkTheme = darkTheme)
+        AlpineProStrip("Wechsel zu PRO", "Unbegrenzte Verläufe und Cloud Sync", "Upgrade", onClick = {}, darkTheme = darkTheme)
         AlpineDateStrip(
             days = listOf(
                 AlpineDateStripDay("Fr", "20"),
@@ -234,7 +256,7 @@ private fun OverlaySheet(darkTheme: Boolean, modifier: Modifier = Modifier) {
             darkTheme = darkTheme,
         )
         AlpineMoodScale(selected = 5, onSelect = {}, darkTheme = darkTheme)
-        AlpineStepper(step = 2, total = 4, onBack = {}, onNext = {}, darkTheme = darkTheme)
-        AlpineProgress(0.5f, label = "Fortschritt 50 %", darkTheme = darkTheme)
+        AlpineStepper(step = 3, total = 4, onBack = {}, onNext = {}, darkTheme = darkTheme)
+        AlpineProgress(0.75f, label = "Schritt 3 von 4", darkTheme = darkTheme)
     }
 }
