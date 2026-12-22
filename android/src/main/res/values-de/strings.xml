@@ -24,4 +24,5 @@
     <string name="alpine_list_empty_title">Keine Einträge</string>
     <string name="alpine_list_empty_body">Einträge erscheinen hier, sobald sie vorliegen.</string>
     <string name="alpine_dialog_cancel">Abbrechen</string>
+    <string name="alpine_paywall_restore">Käufe wiederherstellen</string>
 </resources>

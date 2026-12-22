@@ -155,6 +155,53 @@ fun AlpineBottomSheetContainer(
     }
 }
 
+/** Filter sheet that uses the same borderless surface2 period pills. */
+@Composable
+fun AlpineFilterSheet(
+    title: String,
+    options: List<String>,
+    selectedIndex: Int,
+    onSelected: (Int) -> Unit,
+    onDismissRequest: () -> Unit,
+    modifier: Modifier = Modifier,
+    darkTheme: Boolean = alpineDarkTheme(),
+) {
+    AlpineBottomSheet(
+        onDismissRequest = onDismissRequest,
+        modifier = modifier,
+        title = title,
+        darkTheme = darkTheme,
+        showClose = true,
+    ) {
+        AlpinePeriodPicker(
+            items = options,
+            selectedIndex = selectedIndex,
+            onSelected = onSelected,
+            darkTheme = darkTheme,
+        )
+    }
+}
+
+/** Inline filter sheet chrome for previews and screenshot sheets. */
+@Composable
+fun AlpineFilterSheetContainer(
+    title: String,
+    options: List<String>,
+    selectedIndex: Int,
+    onSelected: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+    darkTheme: Boolean = alpineDarkTheme(),
+) {
+    AlpineBottomSheetContainer(modifier = modifier, title = title, darkTheme = darkTheme) {
+        AlpinePeriodPicker(
+            items = options,
+            selectedIndex = selectedIndex,
+            onSelected = onSelected,
+            darkTheme = darkTheme,
+        )
+    }
+}
+
 /** Single select choice sheet used by dropdowns and settings. */
 @Composable
 fun AlpineChoiceSheet(

@@ -24,4 +24,5 @@
     <string name="alpine_list_empty_title">No items</string>
     <string name="alpine_list_empty_body">Items will appear here when they are available.</string>
     <string name="alpine_dialog_cancel">Cancel</string>
+    <string name="alpine_paywall_restore">Restore purchases</string>
 </resources>

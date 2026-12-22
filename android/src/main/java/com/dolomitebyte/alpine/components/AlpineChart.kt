@@ -52,7 +52,7 @@ import com.dolomitebyte.alpine.components.theme.rememberAlpineReducedMotion
 import com.dolomitebyte.alpine.components.theme.withTabularNumbers
 import kotlin.math.roundToInt
 
-enum class AlpineChartRange { Days7, Days30, Days90 }
+enum class AlpineChartRange { Days7, Days30, Days90, Year }
 
 enum class AlpineChartState { Ready, Loading, Empty }
 
@@ -127,45 +127,18 @@ fun AlpineChart(
             }
         }
         if (onRangeChange != null) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(
-                    AlpineChartRange.Days7 to "7T",
-                    AlpineChartRange.Days30 to "30T",
-                    AlpineChartRange.Days90 to "90T",
-                ).forEach { (item, label) ->
-                    val selected = item == range
-                    val fill by animateColorAsState(
-                        if (selected) colors.accent.primary else colors.surfaceElevated,
-                        spring(dampingRatio = 0.9f, stiffness = 700f),
-                        label = "period pill",
-                    )
-                    Box(
-                        Modifier
-                            .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
-                            .selectable(
-                                selected = selected,
-                                role = Role.Tab,
-                                onClick = {
-                                    haptics.tick()
-                                    onRangeChange(item)
-                                },
-                            ),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Box(
-                            Modifier
-                                .background(fill, RoundedCornerShape(999.dp))
-                                .padding(horizontal = 12.dp, vertical = 8.dp),
-                        ) {
-                            AlpineText(
-                                label,
-                                AlpineTypography.Default.caption,
-                                color = if (selected) colors.accent.onPrimary else colors.textSecondary,
-                            )
-                        }
-                    }
-                }
-            }
+            val ranges = listOf(
+                AlpineChartRange.Days7 to "7T",
+                AlpineChartRange.Days30 to "30T",
+                AlpineChartRange.Days90 to "90T",
+                AlpineChartRange.Year to "Jahr",
+            )
+            AlpinePeriodPicker(
+                items = ranges.map { it.second },
+                selectedIndex = ranges.indexOfFirst { it.first == range }.coerceAtLeast(0),
+                onSelected = { index -> onRangeChange(ranges[index].first) },
+                darkTheme = darkTheme,
+            )
         }
         if (scrubIndex in points.indices) {
             Box(

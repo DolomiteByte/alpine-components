@@ -2,6 +2,7 @@ package com.dolomitebyte.alpine.components
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -246,5 +247,56 @@ class AlpineV2ComponentsTest {
             }
         }
         composeRule.onNodeWithText("theme-light").assertIsDisplayed()
+    }
+
+    @Test
+    fun periodPickerHeaderDrawerAndPaywallHonorTheme() {
+        composeRule.setContent {
+            AlpineTheme(darkTheme = true) {
+                Column(Modifier.padding(16.dp).fillMaxWidth().verticalScroll(rememberScrollState())) {
+                    AlpinePeriodPicker(
+                        items = listOf("7T", "30T", "90T", "Jahr"),
+                        selectedIndex = 1,
+                        onSelected = {},
+                    )
+                    AlpineCollapsingHeader(title = "Metriken", collapseProgress = 0f)
+                    AlpineCollapsingHeader(title = "Metriken", collapseProgress = 1f)
+                    AlpineNavigationDrawer(
+                        items = listOf(
+                            AlpineDrawerItem("home", "Start", icon = { AlpinePlusIcon(it) }),
+                            AlpineDrawerItem("stats", "Statistik", icon = { AlpineSearchIcon(it) }, badge = "3"),
+                        ),
+                        selectedId = "home",
+                        onItemSelected = {},
+                        modifier = Modifier.height(240.dp),
+                        header = { AlpineDrawerHeader("DolomiteByte", subtitle = "Alpine") },
+                        footer = { AlpineDrawerFooter() },
+                    )
+                    AlpinePlanOption(
+                        plan = AlpinePlan("year", "Jährlich", "49,99 €", "pro Jahr", savings = "Spare 30 %"),
+                        selected = true,
+                        onClick = {},
+                    )
+                    AlpinePaywall(
+                        title = "Alpine Pro",
+                        subtitle = "Mehr Verlauf",
+                        benefits = listOf("Keine Werbung"),
+                        plans = listOf(AlpinePlan("year", "Jährlich", "49,99 €", "pro Jahr")),
+                        selectedPlanId = "year",
+                        onPlanSelected = {},
+                        ctaText = "Weiter",
+                        onCta = {},
+                        onRestore = {},
+                    )
+                }
+            }
+        }
+        composeRule.onNodeWithText("30T").assertIsDisplayed()
+        composeRule.onAllNodesWithText("Metriken").fetchSemanticsNodes().also { assertTrue(it.isNotEmpty()) }
+        composeRule.onNodeWithText("Start").assertIsDisplayed()
+        composeRule.onNodeWithText("Alpine Pro").assertIsDisplayed()
+        composeRule.onNodeWithText("Restore purchases").assertExists()
+        val period = composeRule.onNodeWithText("30T").getUnclippedBoundsInRoot()
+        assertTrue(period.height >= 32.dp)
     }
 }

@@ -224,6 +224,29 @@ private fun OverlaySheet(darkTheme: Boolean, modifier: Modifier = Modifier) {
             AlpineListRow("Als PDF teilen", onClick = {}, darkTheme = darkTheme, showChevron = false)
             AlpineListRow("In Ordner verschieben", onClick = {}, darkTheme = darkTheme, showChevron = false)
         }
+        AlpineFilterSheetContainer(
+            title = "Zeitraum",
+            options = listOf("7T", "30T", "90T", "Jahr"),
+            selectedIndex = 1,
+            onSelected = {},
+            darkTheme = darkTheme,
+        )
+        AlpineCollapsingHeader(title = "Metriken", collapseProgress = 0f, darkTheme = darkTheme)
+        AlpinePaywall(
+            title = "Alpine Pro",
+            subtitle = "Unbegrenzte Verläufe und Cloud Sync",
+            benefits = listOf("Keine Werbung", "PDF Export"),
+            plans = listOf(
+                AlpinePlan("year", "Jährlich", "49,99 €", "pro Jahr", badge = "Beliebt", savings = "Spare 30 %"),
+                AlpinePlan("month", "Monatlich", "5,99 €", "pro Monat"),
+            ),
+            selectedPlanId = "year",
+            onPlanSelected = {},
+            ctaText = "Weiter",
+            onCta = {},
+            onRestore = {},
+            darkTheme = darkTheme,
+        )
         AlpineAlertDialogContainer(
             title = "Eintrag löschen?",
             primaryActionText = "Löschen",
