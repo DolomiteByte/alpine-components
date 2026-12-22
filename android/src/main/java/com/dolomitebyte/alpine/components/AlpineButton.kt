@@ -1,5 +1,6 @@
 package com.dolomitebyte.alpine.components
 
+import com.dolomitebyte.alpine.components.theme.alpineDarkTheme
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -15,7 +16,6 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -79,7 +79,7 @@ fun AlpineButton(
     radius: AlpineButtonRadius = AlpineButtonRadius.Default,
     width: AlpineButtonWidth = AlpineButtonWidth.Fit,
     enabled: Boolean = true,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
     loading: Boolean = false,
     success: Boolean = false,
     leadingIcon: (@Composable (Color) -> Unit)? = null,
@@ -88,6 +88,7 @@ fun AlpineButton(
     contentDescription: String? = null,
     loadingOnly: Boolean = false,
     successText: String? = null,
+    secondary: Boolean = false,
 ) {
     val colors = alpineColors(darkTheme)
     val reduced = rememberAlpineReducedMotion()
@@ -131,9 +132,9 @@ fun AlpineButton(
         },
         label = "button press scale",
     )
-    val fill = buttonFill(type, enabled, pressed, hovered, success, colors)
-    val content = buttonContent(type, enabled, success, colors)
-    val border = buttonBorder(type, enabled, colors)
+    val fill = buttonFill(type, enabled, pressed, hovered, success, colors, secondary)
+    val content = buttonContent(type, enabled, success, colors, secondary)
+    val border = buttonBorder(type, enabled, colors, secondary)
     var lockedWidth by remember { mutableIntStateOf(0) }
     val density = LocalDensity.current
     val iconOnly = type == AlpineButtonType.Icon ||
@@ -167,11 +168,7 @@ fun AlpineButton(
             }
             .alpha(if (enabled) 1f else AlpineDisabledAlpha)
             .alpineFocusRing(focused, colors.accent.focus, animatedRadius, interactive)
-            .clip(shape)
-            .background(fill)
-            .then(if (border != Color.Transparent) Modifier.border(1.dp, border, shape) else Modifier)
             .hoverable(interactionSource = interactions, enabled = interactive)
-            .onSizeChanged { if (!loading && !success) lockedWidth = it.width }
             .semantics(mergeDescendants = true) {
                 if (loading) stateDescription = loadingDescription
                 if (!contentDescription.isNullOrBlank()) {
@@ -187,12 +184,26 @@ fun AlpineButton(
                     if (type == AlpineButtonType.Destructive) haptics.reject() else haptics.tick()
                     onClick()
                 },
-            )
-            .padding(horizontal = if (iconOnly) 0.dp else padH)
-            .height(visualHeight)
-            .then(if (radius == AlpineButtonRadius.Circle) Modifier.size(48.dp) else Modifier),
+            ),
         contentAlignment = Alignment.Center,
     ) {
+        Box(
+            modifier = Modifier
+                .then(
+                    if (radius == AlpineButtonRadius.Circle) {
+                        Modifier.size(48.dp)
+                    } else {
+                        Modifier.heightIn(min = visualHeight)
+                    },
+                )
+                .then(if (width == AlpineButtonWidth.Full) Modifier.fillMaxWidth() else Modifier)
+                .clip(shape)
+                .background(fill)
+                .then(if (border != Color.Transparent) Modifier.border(1.dp, border, shape) else Modifier)
+                .onSizeChanged { if (!loading && !success) lockedWidth = it.width }
+                .padding(horizontal = if (iconOnly) 0.dp else padH),
+            contentAlignment = Alignment.Center,
+        ) {
         AnimatedContent(
             targetState = when {
                 success -> "success"
@@ -242,6 +253,7 @@ fun AlpineButton(
                 }
             }
         }
+        }
     }
 }
 
@@ -252,7 +264,7 @@ fun AlpineSplitCtaRow(
     primaryText: String,
     onPrimary: () -> Unit,
     modifier: Modifier = Modifier,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
 ) {
     Row(
         modifier = modifier.fillMaxWidth(),
@@ -268,10 +280,11 @@ fun AlpineButtonSuccessHost(
     success: Boolean,
     onReset: () -> Unit,
 ) {
+    val reset by androidx.compose.runtime.rememberUpdatedState(onReset)
     LaunchedEffect(success) {
         if (success) {
             delay(AlpineMotion.ButtonSuccessHoldMs.toLong())
-            onReset()
+            reset()
         }
     }
 }
@@ -283,6 +296,7 @@ private fun buttonFill(
     hovered: Boolean,
     success: Boolean,
     colors: com.dolomitebyte.alpine.components.theme.AlpineColorScheme,
+    secondary: Boolean = false,
 ): Color = when {
     success -> colors.positive
     !enabled -> colors.surfaceSubtle
@@ -293,6 +307,8 @@ private fun buttonFill(
     type == AlpineButtonType.Tonal -> colors.accent.primaryContainer
     type == AlpineButtonType.Secondary && (pressed || hovered) -> colors.surfaceElevated
     type == AlpineButtonType.Secondary || type == AlpineButtonType.Icon -> colors.surfaceRaised
+    type == AlpineButtonType.Destructive && secondary && (pressed || hovered) -> Color(0xFFD92D40).copy(alpha = 0.12f)
+    type == AlpineButtonType.Destructive && secondary -> Color.Transparent
     type == AlpineButtonType.Destructive && pressed -> Color(0xFFB91C2E)
     type == AlpineButtonType.Destructive -> Color(0xFFD92D40)
     type == AlpineButtonType.Ghost && (pressed || hovered) -> colors.surfaceElevated
@@ -305,12 +321,14 @@ private fun buttonContent(
     enabled: Boolean,
     success: Boolean,
     colors: com.dolomitebyte.alpine.components.theme.AlpineColorScheme,
+    secondary: Boolean = false,
 ): Color = when {
     success -> Color.White
     !enabled -> colors.textDisabled
     type == AlpineButtonType.Primary -> colors.accent.onPrimary
     type == AlpineButtonType.Tonal -> colors.accent.onPrimaryContainer
     type == AlpineButtonType.Ghost || type == AlpineButtonType.IconGhost -> colors.accent.accentText
+    type == AlpineButtonType.Destructive && secondary -> Color(0xFFD92D40)
     type == AlpineButtonType.Destructive -> Color.White
     else -> colors.textPrimary
 }
@@ -319,9 +337,11 @@ private fun buttonBorder(
     type: AlpineButtonType,
     enabled: Boolean,
     colors: com.dolomitebyte.alpine.components.theme.AlpineColorScheme,
+    secondary: Boolean = false,
 ): Color = when {
     !enabled && type != AlpineButtonType.Ghost && type != AlpineButtonType.IconGhost -> colors.hairline
     type == AlpineButtonType.Secondary || type == AlpineButtonType.Icon -> colors.borderStrong
+    type == AlpineButtonType.Destructive && secondary -> Color(0xFFD92D40)
     else -> Color.Transparent
 }
 

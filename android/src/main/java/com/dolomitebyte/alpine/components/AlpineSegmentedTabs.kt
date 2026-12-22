@@ -1,5 +1,6 @@
 package com.dolomitebyte.alpine.components
 
+import com.dolomitebyte.alpine.components.theme.alpineDarkTheme
 import android.content.res.Configuration
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
@@ -7,6 +8,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -61,7 +63,7 @@ fun AlpineSegmentedTabs(
     selectedIndex: Int,
     onTabSelected: (Int) -> Unit,
     modifier: Modifier = Modifier,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
     containerColor: Color? = null,
 ) {
     require(items.isNotEmpty()) { "AlpineSegmentedTabs needs at least one item" }
@@ -70,39 +72,34 @@ fun AlpineSegmentedTabs(
 
     val colors = alpineColors(darkTheme)
     val track = containerColor ?: colors.surfaceElevated
-    var trackWidth by remember { mutableIntStateOf(0) }
-    val density = LocalDensity.current
-    val segmentWidth = if (items.isNotEmpty() && trackWidth > 0) {
-        with(density) { ((trackWidth / items.size).toDp()) }
-    } else {
-        0.dp
-    }
-    val thumbOffset by animateDpAsState(
-        targetValue = segmentWidth * selectedIndex,
-        animationSpec = tween(AlpineMotion.StandardMs, easing = AlpineMotion.SegmentedEasing),
-        label = "segment thumb",
-    )
+    val reduced = rememberAlpineReducedMotion()
 
-    Box(
+    BoxWithConstraints(
         modifier = modifier
             .fillMaxWidth()
             .height(48.dp)
             .clip(RoundedCornerShape(999.dp))
             .background(track)
             .padding(4.dp)
-            .onSizeChanged { trackWidth = it.width }
             .selectableGroup(),
     ) {
-        if (segmentWidth > 0.dp) {
-            Box(
-                Modifier
-                    .offset(x = thumbOffset)
-                    .width(segmentWidth)
-                    .fillMaxHeight()
-                    .clip(RoundedCornerShape(999.dp))
-                    .background(if (colors.dark) colors.surfaceRaised else Color.White),
-            )
-        }
+        val segmentWidth = maxWidth / items.size
+        val thumbOffset by animateDpAsState(
+            targetValue = segmentWidth * selectedIndex,
+            animationSpec = tween(
+                if (reduced) 0 else AlpineMotion.StandardMs,
+                easing = AlpineMotion.SegmentedEasing,
+            ),
+            label = "segment thumb",
+        )
+        Box(
+            Modifier
+                .offset(x = thumbOffset)
+                .width(segmentWidth)
+                .fillMaxHeight()
+                .clip(RoundedCornerShape(999.dp))
+                .background(if (colors.dark) colors.surfaceRaised else Color.White),
+        )
         Row(Modifier.fillMaxWidth().fillMaxHeight(), verticalAlignment = Alignment.CenterVertically) {
             items.forEachIndexed { index, item ->
                 val selected = index == selectedIndex
@@ -154,7 +151,7 @@ fun AlpineTabRail(
     selectedIndex: Int,
     onTabSelected: (Int) -> Unit,
     modifier: Modifier = Modifier,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
 ) {
     require(items.isNotEmpty()) { "AlpineTabRail needs at least one item" }
     require(selectedIndex in items.indices) { "selectedIndex must refer to an item" }

@@ -1,5 +1,6 @@
 package com.dolomitebyte.alpine.components
 
+import com.dolomitebyte.alpine.components.theme.alpineDarkTheme
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
@@ -20,7 +21,6 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -44,6 +44,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
@@ -75,7 +78,7 @@ fun AlpineStatusBadge(
     text: String,
     modifier: Modifier = Modifier,
     tone: AlpineBadgeTone = AlpineBadgeTone.Neutral,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
     icon: (@Composable (Color) -> Unit)? = null,
     live: Boolean = false,
     style: AlpineBadgeStyle = AlpineBadgeStyle.Soft,
@@ -84,9 +87,15 @@ fun AlpineStatusBadge(
     val colors = alpineColors(darkTheme)
     val reduced = rememberAlpineReducedMotion()
     val (toneFg, toneBg, toneBorder) = badgeColors(tone, colors)
+    val solidFg = when {
+        tone == AlpineBadgeTone.Accent -> colors.accent.onPrimary
+        colors.dark -> colors.textInverse
+        else -> Color.White
+    }
+    val solidBg = if (tone == AlpineBadgeTone.Accent) colors.accent.primary else toneFg
     val fg by animateColorAsState(
         targetValue = when (style) {
-            AlpineBadgeStyle.Solid -> Color.White
+            AlpineBadgeStyle.Solid -> solidFg
             else -> toneFg
         },
         animationSpec = tween(if (reduced) AlpineMotion.ReducedMotionMs else 150, easing = AlpineMotion.DecelerateEasing),
@@ -94,7 +103,7 @@ fun AlpineStatusBadge(
     )
     val bg by animateColorAsState(
         targetValue = when (style) {
-            AlpineBadgeStyle.Solid -> toneFg
+            AlpineBadgeStyle.Solid -> solidBg
             AlpineBadgeStyle.Outline -> Color.Transparent
             AlpineBadgeStyle.Soft -> toneBg
         },
@@ -127,7 +136,7 @@ fun AlpineStatusBadge(
             .background(bg)
             .border(1.dp, border, pill)
             .padding(horizontal = padH)
-            .height(height),
+            .heightIn(min = height),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
@@ -162,7 +171,7 @@ fun AlpineBadge(
     text: String,
     modifier: Modifier = Modifier,
     tone: AlpineBadgeTone = AlpineBadgeTone.Neutral,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
     count: Int? = null,
     style: AlpineBadgeStyle = AlpineBadgeStyle.Soft,
     size: AlpineBadgeSize = AlpineBadgeSize.Md,
@@ -185,7 +194,7 @@ fun AlpineBadge(
 fun AlpineCountBadge(
     count: Int,
     modifier: Modifier = Modifier,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
     visible: Boolean = count > 0,
 ) {
     val colors = alpineColors(darkTheme)
@@ -194,27 +203,25 @@ fun AlpineCountBadge(
         else -> count.coerceAtLeast(0).toString()
     }
     val reduced = rememberAlpineReducedMotion()
-    var previous by remember { mutableIntStateOf(count) }
-    var popTarget by remember { mutableFloatStateOf(1f) }
-    LaunchedEffect(count) {
-        if (count != previous) {
-            popTarget = 1.08f
-            previous = count
-            popTarget = 1f
+    val pop = remember { androidx.compose.animation.core.Animatable(1f) }
+    LaunchedEffect(count, visible, reduced) {
+        if (!visible) {
+            pop.snapTo(0.7f)
+        } else if (reduced) {
+            pop.snapTo(1f)
+        } else {
+            pop.snapTo(0.7f)
+            pop.animateTo(1.08f, spring(stiffness = 550f, dampingRatio = 0.72f))
+            pop.animateTo(1f, spring(stiffness = 550f, dampingRatio = 0.72f))
         }
     }
-    val pop by animateFloatAsState(
-        targetValue = if (visible) popTarget else 0.7f,
-        animationSpec = spring(stiffness = 550f, dampingRatio = 0.72f),
-        label = "badge pop",
-    )
     AnimatedVisibility(
         visible = visible,
         exit = scaleOut(tween(AlpineMotion.QuickMs)) + fadeOut(tween(AlpineMotion.QuickMs)),
     ) {
         Box(
             modifier = modifier
-                .scale(pop.coerceIn(0.7f, 1.08f))
+                .scale(pop.value.coerceIn(0.7f, 1.08f))
                 .clip(RoundedCornerShape(999.dp))
                 .background(colors.error.fg)
                 .padding(horizontal = 6.dp, vertical = 2.dp)
@@ -238,7 +245,7 @@ fun AlpineCountBadge(
 @Composable
 fun AlpineNotificationDot(
     modifier: Modifier = Modifier,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
     visible: Boolean = true,
 ) {
     val colors = alpineColors(darkTheme)
@@ -268,7 +275,7 @@ fun AlpineTrendBadge(
     text: String,
     modifier: Modifier = Modifier,
     positive: Boolean = true,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
 ) = AlpineStatusBadge(
     text = text,
     modifier = modifier,
@@ -280,7 +287,7 @@ fun AlpineTrendBadge(
 fun AlpineStatusDot(
     modifier: Modifier = Modifier,
     tone: AlpineStatusDotTone = AlpineStatusDotTone.Pending,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
     live: Boolean = false,
 ) {
     val colors = alpineColors(darkTheme)
@@ -298,25 +305,35 @@ fun AlpineStatusDot(
 @Composable
 private fun AlpineLivePulse(color: Color) {
     val reduced = rememberAlpineReducedMotion()
-    if (reduced) {
-        Box(Modifier.size(6.dp).clip(CircleShape).background(color))
-        return
-    }
-    val pulse by rememberInfiniteTransition(label = "live pulse").animateFloat(
-        initialValue = 1f,
-        targetValue = 2.1f,
-        animationSpec = infiniteRepeatable(tween(1800, easing = AlpineMotion.DecelerateEasing), RepeatMode.Restart),
-        label = "live pulse scale",
-    )
-    val alpha by rememberInfiniteTransition(label = "live pulse alpha").animateFloat(
-        initialValue = 0.45f,
-        targetValue = 0f,
-        animationSpec = infiniteRepeatable(tween(1800, easing = LinearEasing), RepeatMode.Restart),
-        label = "live pulse fade",
-    )
-    Box(contentAlignment = Alignment.Center) {
-        Box(Modifier.size(6.dp * pulse).clip(CircleShape).background(color.copy(alpha = alpha)))
-        Box(Modifier.size(6.dp).clip(CircleShape).background(color))
+    Box(Modifier.size(11.dp), contentAlignment = Alignment.Center) {
+        if (reduced) {
+            Box(Modifier.size(6.dp).clip(CircleShape).background(color))
+        } else {
+            val transition = rememberInfiniteTransition(label = "live pulse")
+            val pulse by transition.animateFloat(
+                initialValue = 1f,
+                targetValue = 2.1f,
+                animationSpec = infiniteRepeatable(tween(1800, easing = AlpineMotion.DecelerateEasing), RepeatMode.Restart),
+                label = "live pulse scale",
+            )
+            val alpha by transition.animateFloat(
+                initialValue = 0.45f,
+                targetValue = 0f,
+                animationSpec = infiniteRepeatable(tween(1800, easing = LinearEasing), RepeatMode.Restart),
+                label = "live pulse fade",
+            )
+            Box(
+                Modifier
+                    .size(6.dp)
+                    .graphicsLayer {
+                        scaleX = pulse
+                        scaleY = pulse
+                    }
+                    .clip(CircleShape)
+                    .background(color.copy(alpha = alpha)),
+            )
+            Box(Modifier.size(6.dp).clip(CircleShape).background(color))
+        }
     }
 }
 
@@ -325,7 +342,7 @@ fun AlpineIconWell(
     modifier: Modifier = Modifier,
     size: AlpineIconWellSize = AlpineIconWellSize.Medium,
     tone: AlpineIconWellTone = AlpineIconWellTone.Neutral,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
     icon: @Composable (Color) -> Unit,
 ) {
     val colors = alpineColors(darkTheme)
@@ -364,7 +381,7 @@ fun AlpineBanner(
     message: String,
     modifier: Modifier = Modifier,
     tone: AlpineBannerTone = AlpineBannerTone.Info,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
     actionLabel: String? = null,
     onAction: (() -> Unit)? = null,
     onDismiss: (() -> Unit)? = null,
@@ -399,7 +416,7 @@ fun AlpineBanner(
                 )
             }
             if (onDismiss != null) {
-                AlpineIconButton(onClick = onDismiss, contentDescription = "Dismiss", darkTheme = darkTheme) {
+                AlpineIconButton(onClick = onDismiss, contentDescription = stringResource(R.string.alpine_banner_dismiss), darkTheme = darkTheme) {
                     AlpineCloseIcon(it)
                 }
             }
@@ -408,27 +425,27 @@ fun AlpineBanner(
 }
 
 @Composable
-fun AlpineInfoBanner(title: String, message: String, modifier: Modifier = Modifier, darkTheme: Boolean = isSystemInDarkTheme(), actionLabel: String? = null, onAction: (() -> Unit)? = null) =
+fun AlpineInfoBanner(title: String, message: String, modifier: Modifier = Modifier, darkTheme: Boolean = alpineDarkTheme(), actionLabel: String? = null, onAction: (() -> Unit)? = null) =
     AlpineBanner(title, message, modifier, AlpineBannerTone.Info, darkTheme, actionLabel, onAction)
 
 @Composable
-fun AlpineWarningBanner(title: String, message: String, modifier: Modifier = Modifier, darkTheme: Boolean = isSystemInDarkTheme(), actionLabel: String? = null, onAction: (() -> Unit)? = null) =
+fun AlpineWarningBanner(title: String, message: String, modifier: Modifier = Modifier, darkTheme: Boolean = alpineDarkTheme(), actionLabel: String? = null, onAction: (() -> Unit)? = null) =
     AlpineBanner(title, message, modifier, AlpineBannerTone.Warning, darkTheme, actionLabel, onAction)
 
 @Composable
-fun AlpineErrorBanner(title: String, message: String, modifier: Modifier = Modifier, darkTheme: Boolean = isSystemInDarkTheme(), actionLabel: String? = null, onAction: (() -> Unit)? = null, onDismiss: (() -> Unit)? = null) =
+fun AlpineErrorBanner(title: String, message: String, modifier: Modifier = Modifier, darkTheme: Boolean = alpineDarkTheme(), actionLabel: String? = null, onAction: (() -> Unit)? = null, onDismiss: (() -> Unit)? = null) =
     AlpineBanner(title, message, modifier, AlpineBannerTone.Error, darkTheme, actionLabel, onAction, onDismiss)
 
 @Composable
-fun AlpineSuccessBanner(title: String, message: String, modifier: Modifier = Modifier, darkTheme: Boolean = isSystemInDarkTheme()) =
+fun AlpineSuccessBanner(title: String, message: String, modifier: Modifier = Modifier, darkTheme: Boolean = alpineDarkTheme()) =
     AlpineBanner(title, message, modifier, AlpineBannerTone.Success, darkTheme)
 
 @Composable
-fun AlpinePermissionBanner(title: String, message: String, actionLabel: String, onAction: () -> Unit, modifier: Modifier = Modifier, darkTheme: Boolean = isSystemInDarkTheme()) =
+fun AlpinePermissionBanner(title: String, message: String, actionLabel: String, onAction: () -> Unit, modifier: Modifier = Modifier, darkTheme: Boolean = alpineDarkTheme()) =
     AlpineBanner(title, message, modifier, AlpineBannerTone.Permission, darkTheme, actionLabel, onAction)
 
 @Composable
-fun AlpinePrivacyBanner(title: String, message: String, modifier: Modifier = Modifier, darkTheme: Boolean = isSystemInDarkTheme()) =
+fun AlpinePrivacyBanner(title: String, message: String, modifier: Modifier = Modifier, darkTheme: Boolean = alpineDarkTheme()) =
     AlpineBanner(title, message, modifier, AlpineBannerTone.Privacy, darkTheme)
 
 private fun badgeColors(tone: AlpineBadgeTone, colors: com.dolomitebyte.alpine.components.theme.AlpineColorScheme): Triple<Color, Color, Color> =

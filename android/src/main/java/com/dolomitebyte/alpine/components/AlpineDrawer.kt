@@ -1,7 +1,7 @@
 package com.dolomitebyte.alpine.components
 
+import com.dolomitebyte.alpine.components.theme.alpineDarkTheme
 import androidx.compose.foundation.background
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -20,7 +20,7 @@ fun AlpineDrawerHeader(
     title: String,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
 ) {
     val colors = alpineColors(darkTheme)
     Column(
@@ -51,7 +51,7 @@ data class AlpineDrawerUtilityItem(
 fun AlpineDrawerUtilitySection(
     items: List<AlpineDrawerUtilityItem>,
     modifier: Modifier = Modifier,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
 ) {
     AlpineGroupedListCard(modifier = modifier.padding(horizontal = 16.dp), darkTheme = darkTheme) {
         items.forEachIndexed { index, item ->
@@ -71,7 +71,7 @@ fun AlpineDrawerFooter(
     modifier: Modifier = Modifier,
     brand: String = "DolomiteByte",
     caption: String = "Alpine components",
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
 ) {
     val colors = alpineColors(darkTheme)
     Column(

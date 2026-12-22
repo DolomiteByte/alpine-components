@@ -1,5 +1,6 @@
 package com.dolomitebyte.alpine.components
 
+import com.dolomitebyte.alpine.components.theme.alpineDarkTheme
 import android.content.res.Configuration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -56,7 +57,7 @@ fun AlpineFab(
     contentDescription: String? = null,
     enabled: Boolean = true,
     loading: Boolean = false,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
 ) {
     val label = text?.takeIf { it.isNotBlank() }
     require(label != null || icon != null) { "AlpineFab needs text or an icon" }

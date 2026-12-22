@@ -1,5 +1,6 @@
 package com.dolomitebyte.alpine.components
 
+import com.dolomitebyte.alpine.components.theme.alpineDarkTheme
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -7,7 +8,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -44,7 +44,7 @@ fun AlpineToast(
     modifier: Modifier = Modifier,
     actionText: String? = null,
     onAction: (() -> Unit)? = null,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
     tone: AlpineSnackbarVariant = AlpineSnackbarVariant.Default,
 ) = AlpineSnackbar(
     message = message,
@@ -61,7 +61,7 @@ fun AlpineProgress(
     progress: Float,
     modifier: Modifier = Modifier,
     label: String? = null,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
 ) {
     val colors = alpineColors(darkTheme)
     val fraction by animateFloatAsState(
@@ -95,7 +95,7 @@ fun AlpineMoodScale(
     selected: Int,
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
     labels: List<String> = listOf("Ruhig", "Leicht", "Stabil", "Stark", "Klar"),
 ) {
     val colors = alpineColors(darkTheme)
@@ -144,7 +144,7 @@ fun AlpineDateStrip(
     selectedId: String,
     onSelect: (String) -> Unit,
     modifier: Modifier = Modifier,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
 ) {
     val colors = alpineColors(darkTheme)
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -188,7 +188,7 @@ fun AlpineStepper(
     onNext: (() -> Unit)? = null,
     nextLabel: String = "Weiter",
     backLabel: String = "Zurück",
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
 ) {
     val colors = alpineColors(darkTheme)
     val done = step >= total
@@ -204,6 +204,7 @@ fun AlpineStepper(
             primaryLabel = if (done) "Neu starten" else nextLabel,
             onPrimary = onNext,
             darkTheme = darkTheme,
+            applyNavigationBarsInsets = false,
         )
         @Suppress("UNUSED_VARIABLE")
         val unused = colors
@@ -216,7 +217,7 @@ fun AlpineDocumentTile(
     subtitle: String,
     modifier: Modifier = Modifier,
     tag: String = "PDF",
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
     onClick: (() -> Unit)? = null,
 ) {
     val colors = alpineColors(darkTheme)
@@ -249,7 +250,7 @@ fun AlpineDocumentTile(
 @Composable
 fun AlpineAdSlot(
     modifier: Modifier = Modifier,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
     label: String = "Anzeige  320 x 50 dp",
 ) {
     val colors = alpineColors(darkTheme)
@@ -271,7 +272,7 @@ fun AlpineProStrip(
     actionText: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
 ) {
     val colors = alpineColors(darkTheme)
     Row(
@@ -285,6 +286,7 @@ fun AlpineProStrip(
             AlpineText(title, AlpineTypography.Default.titleMedium, color = colors.textPrimary)
             AlpineText(subtitle, AlpineTypography.Default.bodyMedium, color = colors.textSecondary)
         }
+        Spacer(Modifier.width(12.dp))
         AlpinePrimaryButton(actionText, onClick, darkTheme = darkTheme, showDefaultArrow = false)
     }
 }
@@ -296,14 +298,21 @@ fun AlpineStickyActionBar(
     modifier: Modifier = Modifier,
     secondaryLabel: String? = null,
     onSecondary: (() -> Unit)? = null,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
+    applyNavigationBarsInsets: Boolean = true,
 ) {
     val colors = alpineColors(darkTheme)
     Column(
         modifier
             .fillMaxWidth()
             .background(colors.canvas)
-            .windowInsetsPadding(WindowInsets.navigationBars),
+            .then(
+                if (applyNavigationBarsInsets) {
+                    Modifier.windowInsetsPadding(WindowInsets.navigationBars)
+                } else {
+                    Modifier
+                },
+            ),
     ) {
         Box(Modifier.fillMaxWidth().height(1.dp).background(colors.hairline))
         Row(
@@ -334,7 +343,7 @@ fun AlpineToggleRow(
     modifier: Modifier = Modifier,
     supportingText: String? = null,
     enabled: Boolean = true,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
 ) {
     val colors = alpineColors(darkTheme)
     Row(

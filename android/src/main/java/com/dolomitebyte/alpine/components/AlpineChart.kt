@@ -1,6 +1,8 @@
 package com.dolomitebyte.alpine.components
 
+import com.dolomitebyte.alpine.components.theme.alpineDarkTheme
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -9,7 +11,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,6 +19,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
@@ -28,6 +30,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -69,25 +72,25 @@ fun AlpineChart(
     range: AlpineChartRange = AlpineChartRange.Days30,
     onRangeChange: ((AlpineChartRange) -> Unit)? = null,
     state: AlpineChartState = AlpineChartState.Ready,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
     bars: List<AlpineWeeklyBar> = emptyList(),
 ) {
     val colors = alpineColors(darkTheme)
     val reduced = rememberAlpineReducedMotion()
     val haptics = rememberAlpineHaptics()
     var scrubIndex by remember { mutableIntStateOf(-1) }
-    var draw by remember { mutableFloatStateOf(if (reduced) 1f else 0f) }
+    val draw = remember { Animatable(if (reduced) 1f else 0f) }
     var selectedBar by remember { mutableIntStateOf(bars.indexOfFirst { it.current }.coerceAtLeast(-1)) }
     LaunchedEffect(points, range, state, reduced) {
-        draw = if (reduced) 1f else 0f
-        if (!reduced) draw = 1f
         scrubIndex = -1
+        if (state != AlpineChartState.Ready || reduced) {
+            draw.snapTo(if (state == AlpineChartState.Ready) 1f else 0f)
+        } else {
+            draw.snapTo(0f)
+            draw.animateTo(1f, tween(AlpineMotion.ChartDrawMs, easing = AlpineMotion.StandardEasing))
+        }
     }
-    val drawProgress by animateFloatAsState(
-        targetValue = if (state == AlpineChartState.Ready) draw else 0f,
-        animationSpec = tween(if (reduced) 0 else AlpineMotion.ChartDrawMs, easing = AlpineMotion.StandardEasing),
-        label = "chart draw",
-    )
+    val drawProgress = draw.value
     Column(
         modifier = modifier.fillMaxWidth().alpineFlatTile(colors).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -184,7 +187,7 @@ fun AlpineChart(
 fun AlpineStackedStatusBar(
     segments: List<AlpineStackedStatusSegment>,
     modifier: Modifier = Modifier,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
 ) {
     val colors = alpineColors(darkTheme)
     val total = segments.sumOf { it.value.toDouble() }.toFloat().coerceAtLeast(0.01f)
@@ -214,6 +217,7 @@ private fun AlpineChartCanvas(
     onScrub: (Int) -> Unit,
 ) {
     val colors = alpineColors(darkTheme)
+    val latestScrub by rememberUpdatedState(onScrub)
     fun indexFor(x: Float, width: Float): Int {
         if (points.size < 2) return 0
         val step = width / (points.size - 1).coerceAtLeast(1)
@@ -225,15 +229,15 @@ private fun AlpineChartCanvas(
             .height(168.dp)
             .pointerInput(points) {
                 detectTapGestures { offset ->
-                    onScrub(indexFor(offset.x, size.width.toFloat()))
+                    latestScrub(indexFor(offset.x, size.width.toFloat()))
                 }
             }
             .pointerInput(points) {
                 detectDragGesturesAfterLongPress(
-                    onDragStart = { offset -> onScrub(indexFor(offset.x, size.width.toFloat())) },
+                    onDragStart = { offset -> latestScrub(indexFor(offset.x, size.width.toFloat())) },
                     onDrag = { change, _ ->
                         change.consume()
-                        onScrub(indexFor(change.position.x, size.width.toFloat()))
+                        latestScrub(indexFor(change.position.x, size.width.toFloat()))
                     },
                 )
             },
@@ -310,7 +314,7 @@ private fun AlpineWeeklyBars(
     )
     Column(Modifier.fillMaxWidth()) {
         Row(
-            Modifier.fillMaxWidth().height(120.dp),
+            Modifier.fillMaxWidth().heightIn(min = 136.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.Bottom,
         ) {

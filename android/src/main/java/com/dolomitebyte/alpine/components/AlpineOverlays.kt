@@ -1,5 +1,6 @@
 package com.dolomitebyte.alpine.components
 
+import com.dolomitebyte.alpine.components.theme.alpineDarkTheme
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -9,7 +10,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -64,7 +64,7 @@ fun AlpineBottomSheet(
     modifier: Modifier = Modifier,
     title: String? = null,
     subtitle: String? = null,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
     showClose: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -128,7 +128,7 @@ fun AlpineBottomSheet(
 fun AlpineBottomSheetContainer(
     modifier: Modifier = Modifier,
     title: String? = null,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = alpineColors(darkTheme)
@@ -165,7 +165,7 @@ fun AlpineChoiceSheet(
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
     primaryActionText: String? = null,
     onPrimaryAction: (() -> Unit)? = null,
     showClose: Boolean = true,
@@ -189,7 +189,7 @@ fun AlpineChoiceSheet(
             Spacer(Modifier.height(12.dp))
         }
         if (options.isEmpty()) {
-            AlpineText("No options available", AlpineTypography.Default.bodyMedium, color = alpineColors(darkTheme).textMuted)
+            AlpineText(stringResource(R.string.alpine_dropdown_empty), AlpineTypography.Default.bodyMedium, color = alpineColors(darkTheme).textMuted)
         } else {
             Column(
                 Modifier
@@ -228,7 +228,7 @@ fun AlpineInputDialog(
     errorText: String? = null,
     supportingText: String? = null,
     confirmEnabled: Boolean = value.isNotBlank() && errorText.isNullOrBlank(),
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
     extraContent: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
     AlpineAlertDialog(
@@ -261,7 +261,7 @@ fun AlpinePopupMenu(
     expanded: Boolean,
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = alpineColors(darkTheme)
@@ -283,7 +283,7 @@ fun AlpinePopupMenuItem(
     icon: (@Composable (Color) -> Unit)? = null,
     destructive: Boolean = false,
     enabled: Boolean = true,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
 ) {
     val colors = alpineColors(darkTheme)
     val tint = when {
@@ -311,7 +311,7 @@ fun AlpinePopupMenuItem(
 @Composable
 fun AlpineSkeleton(
     modifier: Modifier = Modifier,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
     radius: Dp = 6.dp,
 ) {
     val colors = alpineColors(darkTheme)
@@ -357,7 +357,7 @@ fun AlpineEmptyState(
     modifier: Modifier = Modifier,
     actionLabel: String? = null,
     onAction: (() -> Unit)? = null,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
     illustration: (@Composable () -> Unit)? = null,
 ) {
     val colors = alpineColors(darkTheme)
@@ -392,7 +392,7 @@ fun AlpineOnboardingShell(
     onSkip: () -> Unit,
     onNext: () -> Unit,
     modifier: Modifier = Modifier,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
     nextLabel: String = if (currentPage >= slides.lastIndex) "Start" else "Next",
     skipLabel: String = "Skip",
 ) {
@@ -452,5 +452,5 @@ fun AlpineOnboardingSlider(
     onSkip: () -> Unit,
     onNext: () -> Unit,
     modifier: Modifier = Modifier,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
 ) = AlpineOnboardingShell(slides, currentPage, onSkip, onNext, modifier, darkTheme)

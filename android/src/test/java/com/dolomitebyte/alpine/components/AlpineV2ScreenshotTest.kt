@@ -97,17 +97,13 @@ class AlpineV2ScreenshotTest {
                 view.draw(Canvas(output))
             }
         }.cropToContent()
-        val targets = listOf(
-            File("/opt/cursor/artifacts/$name"),
-            File("/opt/cursor/artifacts/alpine-components/$name"),
-        )
-        targets.forEach { output ->
-            output.parentFile?.mkdirs()
-            output.outputStream().use { stream ->
-                check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream)) { "Failed to write $name" }
-            }
-            check(output.exists() && output.length() > 0L) { "$name was not written" }
+        val outputDir = File(System.getProperty("alpine.screenshotDir") ?: "build/outputs/alpine-screenshots")
+        val output = File(outputDir, name)
+        output.parentFile?.mkdirs()
+        output.outputStream().use { stream ->
+            check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream)) { "Failed to write $name" }
         }
+        check(output.exists() && output.length() > 0L) { "$name was not written" }
     }
 }
 

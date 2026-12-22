@@ -15,4 +15,13 @@
     <string name="alpine_nav_close">Schließen</string>
     <string name="alpine_nav_back">Zurück</string>
     <string name="alpine_search_cancel">Abbrechen</string>
+    <string name="alpine_search_empty_body">Versuche eine andere Suche.</string>
+    <string name="alpine_banner_dismiss">Schließen</string>
+    <string name="alpine_chip_dismiss">Filter entfernen</string>
+    <string name="alpine_checkbox_invalid">Ungültig</string>
+    <string name="alpine_stepper_decrement">Verringern</string>
+    <string name="alpine_stepper_increment">Erhöhen</string>
+    <string name="alpine_list_empty_title">Keine Einträge</string>
+    <string name="alpine_list_empty_body">Einträge erscheinen hier, sobald sie vorliegen.</string>
+    <string name="alpine_dialog_cancel">Abbrechen</string>
 </resources>

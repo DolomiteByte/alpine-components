@@ -1,5 +1,6 @@
 package com.dolomitebyte.alpine.components
 
+import com.dolomitebyte.alpine.components.theme.alpineDarkTheme
 import android.content.res.Configuration
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
@@ -18,6 +19,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -69,7 +71,7 @@ fun AlpineToggle(
     label: String,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
     supportingText: String? = null,
     size: AlpineToggleSize = AlpineToggleSize.Standard,
     loading: Boolean = false,
@@ -180,7 +182,8 @@ private fun AlpineSwitchTrack(
     val restThumb = if (size == AlpineToggleSize.Compact) 20.dp else 24.dp
     val pressedThumb = if (size == AlpineToggleSize.Compact) 24.dp else 28.dp
     val inset = 3.dp
-    val checkedOffset = trackWidth - restThumb - inset
+    val currentThumb = if (pressed) pressedThumb else restThumb
+    val checkedOffset = trackWidth - currentThumb - inset
     val track by animateColorAsState(
         if (checked) colors.accent.primary else colors.surfaceElevated,
         tween(if (reduced) 0 else 200),
@@ -210,11 +213,13 @@ private fun AlpineSwitchTrack(
         contentAlignment = Alignment.CenterStart,
     ) {
         if (loading) {
-            AlpineButtonLoadingIndicator(thumb, size = 14.dp)
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                AlpineButtonLoadingIndicator(thumb, size = 14.dp)
+            }
         } else {
             Box(
                 Modifier
-                    .offset { IntOffset(offset.roundToPx(), ((trackHeight - restThumb) / 2).roundToPx()) }
+                    .offset { IntOffset(offset.roundToPx(), 0) }
                     .size(width = thumbWidth, height = restThumb)
                     .clip(CircleShape)
                     .background(thumb),

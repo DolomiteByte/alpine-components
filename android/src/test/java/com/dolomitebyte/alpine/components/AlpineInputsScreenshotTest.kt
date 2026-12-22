@@ -51,7 +51,8 @@ class AlpineInputsScreenshotTest {
             }
         }
 
-        val output = File("/opt/cursor/artifacts/alpine-components/inputs-and-controls-verify.png")
+        val outputDir = File(System.getProperty("alpine.screenshotDir") ?: "build/outputs/alpine-screenshots")
+        val output = File(outputDir, "inputs-and-controls-verify.png")
         output.parentFile?.mkdirs()
         output.outputStream().use { stream ->
             check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream)) { "Failed to write verification PNG" }

@@ -19,6 +19,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
 import androidx.compose.ui.unit.width
 import com.dolomitebyte.alpine.components.theme.AlpineTheme
+import com.dolomitebyte.alpine.components.theme.alpineColors
+import com.dolomitebyte.alpine.components.theme.alpineDarkTheme
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -212,5 +214,37 @@ class AlpineV2ComponentsTest {
         composeRule.onNodeWithText("offen").assertIsDisplayed()
         composeRule.onNodeWithText("Abbrechen").assertIsDisplayed()
         composeRule.onNodeWithText("Weiter").assertIsDisplayed()
+    }
+
+    @Test
+    fun alpineThemeDarkOverrideWinsOverSystemLight() {
+        composeRule.setContent {
+            AlpineTheme(darkTheme = true) {
+                val dark = alpineDarkTheme()
+                val colors = alpineColors(dark)
+                AlpineText(
+                    if (dark && colors.dark) "theme-dark" else "theme-light",
+                    com.dolomitebyte.alpine.components.theme.AlpineTypography.Default.bodyLarge,
+                    color = colors.textPrimary,
+                )
+            }
+        }
+        composeRule.onNodeWithText("theme-dark").assertIsDisplayed()
+    }
+
+    @Test
+    fun alpineThemeLightOverrideWinsOverForcedDark() {
+        composeRule.setContent {
+            AlpineTheme(darkTheme = false) {
+                val dark = alpineDarkTheme()
+                val colors = alpineColors(dark)
+                AlpineText(
+                    if (!dark && !colors.dark) "theme-light" else "theme-dark",
+                    com.dolomitebyte.alpine.components.theme.AlpineTypography.Default.bodyLarge,
+                    color = colors.textPrimary,
+                )
+            }
+        }
+        composeRule.onNodeWithText("theme-light").assertIsDisplayed()
     }
 }

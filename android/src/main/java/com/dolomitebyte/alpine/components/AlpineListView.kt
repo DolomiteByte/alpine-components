@@ -1,5 +1,6 @@
 package com.dolomitebyte.alpine.components
 
+import com.dolomitebyte.alpine.components.theme.alpineDarkTheme
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -8,7 +9,6 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -37,6 +37,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.dolomitebyte.alpine.components.theme.AlpineMotion
 import com.dolomitebyte.alpine.components.theme.AlpineTypography
@@ -79,9 +80,9 @@ fun AlpineListView(
     modifier: Modifier = Modifier,
     state: AlpineListViewState = AlpineListViewState.Default,
     layout: AlpineListViewLayout = AlpineListViewLayout.Default,
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    emptyTitle: String = "Keine Bewerbungen",
-    emptyBody: String = "Sobald Einträge vorliegen, erscheinen sie hier.",
+    darkTheme: Boolean = alpineDarkTheme(),
+    emptyTitle: String? = null,
+    emptyBody: String? = null,
     errorTitle: String = "Laden fehlgeschlagen",
     errorBody: String = "Bitte versuche es erneut.",
     onRetry: (() -> Unit)? = null,
@@ -93,6 +94,8 @@ fun AlpineListView(
 ) {
     val colors = alpineColors(darkTheme)
     val reduced = rememberAlpineReducedMotion()
+    val resolvedEmptyTitle = emptyTitle ?: stringResource(R.string.alpine_list_empty_title)
+    val resolvedEmptyBody = emptyBody ?: stringResource(R.string.alpine_list_empty_body)
     AnimatedContent(
         targetState = state,
         modifier = modifier.fillMaxWidth(),
@@ -103,7 +106,7 @@ fun AlpineListView(
         label = "list state",
     ) { current ->
         when (current) {
-            AlpineListViewState.Empty -> AlpineListEmptyState(emptyTitle, emptyBody, darkTheme)
+            AlpineListViewState.Empty -> AlpineListEmptyState(resolvedEmptyTitle, resolvedEmptyBody, darkTheme)
             AlpineListViewState.Loading -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 repeat(3) {
                     Row(
@@ -324,7 +327,7 @@ private fun AlpineListViewRow(
                 settingsToggle -> AlpineToggle(
                     checked = item.checked,
                     onCheckedChange = { onToggleChange?.invoke(item, it) },
-                    label = "",
+                    label = item.title,
                     darkTheme = darkTheme,
                     modifier = Modifier.width(72.dp),
                 )

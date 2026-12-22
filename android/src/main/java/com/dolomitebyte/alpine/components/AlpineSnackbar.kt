@@ -1,5 +1,6 @@
 package com.dolomitebyte.alpine.components
 
+import com.dolomitebyte.alpine.components.theme.alpineDarkTheme
 import android.content.res.Configuration
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
@@ -60,7 +61,6 @@ import kotlinx.coroutines.delay
 enum class AlpineSnackbarVariant { Default, Info, Warning, Success, Error, Undo }
 
 private val SnackbarShape = RoundedCornerShape(12.dp)
-internal const val AlpineSnackbarDefaultDuration: Long = -1L
 
 private data class SnackbarColors(
     val surface: Color,
@@ -73,7 +73,11 @@ private data class SnackbarColors(
 private fun snackbarColors(variant: AlpineSnackbarVariant, colors: AlpineColorScheme): SnackbarColors {
     val inverseSurface = if (colors.dark) Color(0xFFF3F4F6) else Color(0xFF0B0C0E)
     val inverseText = if (colors.dark) Color(0xFF0B0C0E) else Color(0xFFF3F4F6)
-    val inverseAction = colors.accent.primary
+    val inverseAction = if (colors.dark) {
+        colors.accent.accentText
+    } else {
+        com.dolomitebyte.alpine.components.theme.AlpineAccentPalette.tokens(colors.accentSlot, dark = true).accentText
+    }
     return when (variant) {
     AlpineSnackbarVariant.Default, AlpineSnackbarVariant.Undo -> SnackbarColors(
         surface = inverseSurface,
@@ -128,7 +132,7 @@ fun AlpineSnackbar(
     onAction: (() -> Unit)? = null,
     secondaryActionText: String? = null,
     onSecondaryAction: (() -> Unit)? = null,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
 ) {
     if (message.isBlank()) return
     require((actionText == null && onAction == null) || (!actionText.isNullOrBlank() && onAction != null)) {
@@ -258,28 +262,24 @@ fun AlpineSnackbarOverlay(
     onAction: (() -> Unit)? = null,
     secondaryActionText: String? = null,
     onSecondaryAction: (() -> Unit)? = null,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
     alignment: Alignment = Alignment.BottomCenter,
     edgePadding: PaddingValues = PaddingValues(16.dp),
     offset: DpOffset = DpOffset.Zero,
     windowInsets: WindowInsets = WindowInsets.safeDrawing,
-    durationMillis: Long? = AlpineSnackbarDefaultDuration,
+    durationMillis: Long? = null,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val dismiss by rememberUpdatedState(onDismissRequest)
     val reduced = rememberAlpineReducedMotion()
-    val hold = when (durationMillis) {
-        null -> null
-        AlpineSnackbarDefaultDuration -> if (actionText.isNullOrBlank()) {
-            AlpineMotion.ToastHoldMs.toLong()
-        } else {
-            AlpineMotion.ToastActionHoldMs.toLong()
-        }
-        else -> durationMillis
+    val hold = durationMillis ?: if (actionText.isNullOrBlank()) {
+        AlpineMotion.ToastHoldMs.toLong()
+    } else {
+        AlpineMotion.ToastActionHoldMs.toLong()
     }
     val motionMs = if (reduced) AlpineMotion.ReducedMotionMs else AlpineMotion.ToastMs
     LaunchedEffect(visible, message, hold) {
-        if (visible && hold != null) {
+        if (visible) {
             delay(hold)
             dismiss()
         }
@@ -294,9 +294,14 @@ fun AlpineSnackbarOverlay(
                 .padding(edgePadding)
                 .offset(offset.x, offset.y)
                 .pointerInput(visible) {
-                    detectVerticalDragGestures { _, dragAmount ->
-                        if (dragAmount > 12f) dismiss()
-                    }
+                    var dragged = 0f
+                    detectVerticalDragGestures(
+                        onDragStart = { dragged = 0f },
+                        onVerticalDrag = { _, dragAmount ->
+                            dragged += dragAmount
+                            if (dragged > 24.dp.toPx()) dismiss()
+                        },
+                    )
                 },
             enter = fadeIn(tween(motionMs)) + slideInVertically(tween(motionMs)) { it },
             exit = fadeOut(tween(motionMs)) + slideOutVertically(tween(motionMs)) { it },

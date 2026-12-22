@@ -1,5 +1,6 @@
 package com.dolomitebyte.alpine.components
 
+import com.dolomitebyte.alpine.components.theme.alpineDarkTheme
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -7,7 +8,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -42,7 +42,7 @@ fun AlpineTopBar(
     title: String,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
     scrolled: Boolean = false,
     navigationIcon: (@Composable () -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {},
@@ -73,7 +73,7 @@ fun AlpineTopBar(
                 AlpineText(
                     title,
                     if (scrolled) AlpineTypography.Default.appBarTitle else AlpineTypography.Default.titleLarge,
-                    Modifier.semantics { heading() }.alpha(0.72f + 0.28f * collapse.coerceAtLeast(if (scrolled) 1f else 0.72f)),
+                    Modifier.semantics { heading() }.alpha(1f),
                     colors.textPrimary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -107,7 +107,7 @@ fun AlpineSubTopBar(
     modifier: Modifier = Modifier,
     closeInsteadOfBack: Boolean = false,
     showDivider: Boolean = true,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
     subtitle: String? = null,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
@@ -122,22 +122,25 @@ fun AlpineSubTopBar(
             .background(colors.canvas)
             .windowInsetsPadding(WindowInsets.statusBars),
     ) {
-        Row(
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 56.dp)
                 .padding(horizontal = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
         ) {
             AlpineIconButton(
                 onClick = onNavigateBack,
                 contentDescription = backDescription,
                 darkTheme = darkTheme,
+                modifier = Modifier.align(Alignment.CenterStart),
             ) { tint ->
                 if (closeInsteadOfBack) AlpineCloseIcon(tint) else AlpineBackIcon(tint)
             }
             Column(
-                modifier = Modifier.weight(1f).semantics { heading() },
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .padding(horizontal = 56.dp)
+                    .semantics { heading() },
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 AlpineText(
@@ -161,7 +164,11 @@ fun AlpineSubTopBar(
                     )
                 }
             }
-            Row(verticalAlignment = Alignment.CenterVertically, content = actions)
+            Row(
+                modifier = Modifier.align(Alignment.CenterEnd),
+                verticalAlignment = Alignment.CenterVertically,
+                content = actions,
+            )
         }
         if (showDivider) Box(Modifier.fillMaxWidth().height(1.dp).background(colors.hairline))
     }
@@ -175,7 +182,7 @@ fun AlpineSectionHeader(
     actionLabel: String? = null,
     onAction: (() -> Unit)? = null,
     onClick: (() -> Unit)? = null,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
 ) {
     val colors = alpineColors(darkTheme)
     Row(
@@ -202,7 +209,7 @@ fun AlpineSectionHeader(
 @Composable
 fun AlpineDivider(
     modifier: Modifier = Modifier,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
     startIndent: Boolean = false,
 ) {
     val colors = alpineColors(darkTheme)

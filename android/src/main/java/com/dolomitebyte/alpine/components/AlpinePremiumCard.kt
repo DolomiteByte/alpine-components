@@ -1,5 +1,6 @@
 package com.dolomitebyte.alpine.components
 
+import com.dolomitebyte.alpine.components.theme.alpineDarkTheme
 import android.content.res.Configuration
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -43,7 +44,7 @@ fun AlpinePremiumCard(
     benefits: List<String> = emptyList(),
     icon: (@Composable (Color) -> Unit)? = null,
     enabled: Boolean = true,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
     animateGradient: Boolean = true,
 ) {
     require(title.isNotBlank()) { "AlpinePremiumCard needs a title" }

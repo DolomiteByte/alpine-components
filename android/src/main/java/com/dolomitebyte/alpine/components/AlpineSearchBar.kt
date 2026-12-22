@@ -1,5 +1,6 @@
 package com.dolomitebyte.alpine.components
 
+import com.dolomitebyte.alpine.components.theme.alpineDarkTheme
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -11,6 +12,7 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -20,7 +22,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
@@ -28,6 +29,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.dolomitebyte.alpine.components.theme.AlpineMotion
@@ -44,17 +47,19 @@ fun AlpineSearchBar(
     modifier: Modifier = Modifier,
     placeholder: String = "Search",
     enabled: Boolean = true,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
     results: List<String> = emptyList(),
     onResultClick: ((String) -> Unit)? = null,
     emptyLabel: String = "No results",
     label: String? = null,
     loading: Boolean = false,
     onCancel: (() -> Unit)? = null,
-    cancelLabel: String = "Abbrechen",
+    cancelLabel: String? = null,
 ) {
     val colors = alpineColors(darkTheme)
     val clearSearch = stringResource(R.string.alpine_search_clear)
+    val resolvedCancel = cancelLabel ?: stringResource(R.string.alpine_search_cancel)
+    val emptyBody = stringResource(R.string.alpine_search_empty_body)
     val visibleLabel = if (alpineSearchBarShowsLabel(label, placeholder)) label else null
     val reduced = rememberAlpineReducedMotion()
     val haptics = rememberAlpineHaptics()
@@ -79,29 +84,28 @@ fun AlpineSearchBar(
                 keyboardActions = KeyboardActions.Default,
                 leadingIcon = { AlpineSearchIcon(it) },
                 trailingIcon = null,
-                trailingAction = when {
-                    loading -> {
-                        { tint -> AlpineButtonLoadingIndicator(tint, size = 16.dp) }
+                trailingAction = { tint ->
+                    if (loading) {
+                        AlpineButtonLoadingIndicator(tint, size = 16.dp)
                     }
-                    query.isNotEmpty() -> {
-                        { tint ->
-                            AnimatedVisibility(
-                                visible = true,
-                                enter = scaleIn(
-                                    animationSpec = spring(dampingRatio = 0.72f, stiffness = 550f),
-                                    initialScale = 0.6f,
-                                ) + fadeIn(tween(if (reduced) AlpineMotion.ReducedMotionMs else 160)),
-                                exit = scaleOut() + fadeOut(),
-                            ) {
-                                AlpineIconButton(
-                                    onClick = { onQueryChange("") },
-                                    contentDescription = clearSearch,
-                                    darkTheme = darkTheme,
-                                ) { AlpineCloseIcon(tint) }
-                            }
+                    AnimatedVisibility(
+                        visible = !loading && query.isNotEmpty(),
+                        enter = scaleIn(
+                            animationSpec = spring(dampingRatio = 0.72f, stiffness = 550f),
+                            initialScale = 0.6f,
+                        ) + fadeIn(tween(if (reduced) AlpineMotion.ReducedMotionMs else 160)),
+                        exit = scaleOut() + fadeOut(),
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(32.dp)
+                                .clickable(enabled = enabled, role = Role.Button) { onQueryChange("") }
+                                .semantics { contentDescription = clearSearch },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            AlpineCloseIcon(tint)
                         }
                     }
-                    else -> null
                 },
                 multiline = false,
                 minLines = 1,
@@ -116,7 +120,7 @@ fun AlpineSearchBar(
                 exit = slideOutHorizontally { it } + fadeOut(),
             ) {
                 BoxCancel(
-                    label = cancelLabel,
+                    label = resolvedCancel,
                     enabled = enabled,
                     color = colors.accent.accentText,
                     onClick = {
@@ -130,7 +134,7 @@ fun AlpineSearchBar(
             Spacer(Modifier.height(8.dp))
             val matches = alpineSearchMatches(query, results)
             if (matches.isEmpty() && results.isNotEmpty()) {
-                AlpineEmptyState(title = emptyLabel, body = "Try a different search.", darkTheme = darkTheme)
+                AlpineEmptyState(title = emptyLabel, body = emptyBody, darkTheme = darkTheme)
             } else {
                 matches.forEach { item ->
                     AlpineListRow(

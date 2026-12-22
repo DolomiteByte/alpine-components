@@ -1,5 +1,6 @@
 package com.dolomitebyte.alpine.components
 
+import com.dolomitebyte.alpine.components.theme.alpineDarkTheme
 import android.content.res.Configuration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -72,7 +73,7 @@ fun AlpineAlertDialog(
     primaryActionLoading: Boolean = false,
     secondaryActionEnabled: Boolean = true,
     secondaryActionLoading: Boolean = false,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
     destructive: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -106,7 +107,7 @@ fun AlpineModalDialog(
     modifier: Modifier = Modifier,
     secondaryActionText: String? = null,
     onSecondaryAction: (() -> Unit)? = null,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
     destructive: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) = AlpineAlertDialog(
@@ -136,7 +137,8 @@ fun AlpineDialog(
     primaryActionLoading: Boolean = false,
     secondaryActionEnabled: Boolean = true,
     secondaryActionLoading: Boolean = false,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
+    destructive: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) = AlpineAlertDialog(
     title = title,
@@ -151,6 +153,7 @@ fun AlpineDialog(
     secondaryActionEnabled = secondaryActionEnabled,
     secondaryActionLoading = secondaryActionLoading,
     darkTheme = darkTheme,
+    destructive = destructive,
     content = content,
 )
 
@@ -168,7 +171,7 @@ fun AlpineAlertDialogContainer(
     primaryActionLoading: Boolean = false,
     secondaryActionEnabled: Boolean = true,
     secondaryActionLoading: Boolean = false,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
     destructive: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -345,7 +348,7 @@ private fun AlpineAlertDialogPreview() {
                 title = "Änderungen speichern?",
                 primaryActionText = "Speichern",
                 onPrimaryAction = {},
-                secondaryActionText = "Abbrechen",
+                secondaryActionText = stringResource(R.string.alpine_dialog_cancel),
                 onSecondaryAction = {},
                 onClose = {},
                 darkTheme = dark,

@@ -1,12 +1,12 @@
 package com.dolomitebyte.alpine.components
 
+import com.dolomitebyte.alpine.components.theme.alpineDarkTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.heightIn
@@ -27,8 +27,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.dolomitebyte.alpine.components.theme.alpineColors
 
-private val ButtonShape = RoundedCornerShape(12.dp)
-
 /** Transparent text action. */
 @Composable
 fun AlpineGhostButton(
@@ -36,7 +34,7 @@ fun AlpineGhostButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
     loading: Boolean = false,
     leadingIcon: (@Composable (Color) -> Unit)? = null,
     trailingIcon: (@Composable (Color) -> Unit)? = null,
@@ -65,7 +63,7 @@ fun AlpineDestructiveButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
     loading: Boolean = false,
     secondary: Boolean = false,
     leadingIcon: (@Composable (Color) -> Unit)? = null,
@@ -85,6 +83,7 @@ fun AlpineDestructiveButton(
         loading = loading,
         leadingIcon = leadingIcon,
         trailingIcon = trailingIcon,
+        secondary = secondary,
     )
 }
 
@@ -95,7 +94,7 @@ fun AlpineIconButton(
     contentDescription: String,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
     outlined: Boolean = false,
     icon: @Composable (Color) -> Unit,
 ) {

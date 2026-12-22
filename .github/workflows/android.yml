@@ -23,6 +23,6 @@ jobs:
       - name: Build, lint, unit tests, and verify Maven publication
         run: |
           gradle_cmd() {
-            ./gradlew :android:assembleRelease :android:lintRelease :android:testDebugUnitTest :android:publishToMavenLocal --no-daemon
+            ./gradlew :android:assembleRelease :android:lintRelease :android:testDebugUnitTest :android:compileDebugAndroidTestKotlin :android:publishToMavenLocal --no-daemon
           }
           gradle_cmd || (sleep 20 && gradle_cmd)

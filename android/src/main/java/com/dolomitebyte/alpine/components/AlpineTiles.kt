@@ -1,9 +1,9 @@
 package com.dolomitebyte.alpine.components
 
+import com.dolomitebyte.alpine.components.theme.alpineDarkTheme
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -34,7 +34,7 @@ enum class AlpineTileVariant { Default, Interactive, Accent, DashedEmpty, Sectio
 fun AlpineTile(
     modifier: Modifier = Modifier,
     variant: AlpineTileVariant = AlpineTileVariant.Default,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
     onClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -72,7 +72,7 @@ fun AlpineTile(
 fun AlpineEmptyChart(
     message: String,
     modifier: Modifier = Modifier,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
 ) {
     val colors = alpineColors(darkTheme)
     Box(
@@ -113,7 +113,7 @@ private fun Modifier.drawDashed(color: Color, radius: androidx.compose.ui.unit.D
 fun AlpineSectionGroupTile(
     title: String,
     modifier: Modifier = Modifier,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = alpineColors(darkTheme)
@@ -130,7 +130,7 @@ fun AlpineSectionGroupTile(
 fun AlpineMonogram(
     text: String,
     modifier: Modifier = Modifier,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
 ) {
     val colors = alpineColors(darkTheme)
     Box(

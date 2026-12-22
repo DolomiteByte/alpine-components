@@ -1,5 +1,6 @@
 package com.dolomitebyte.alpine.components
 
+import com.dolomitebyte.alpine.components.theme.alpineDarkTheme
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
@@ -11,7 +12,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -44,7 +44,7 @@ import com.dolomitebyte.alpine.components.theme.withTabularNumbers
 @Composable
 fun AlpineCard(
     modifier: Modifier = Modifier,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
     raised: Boolean = false,
     onClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
@@ -72,7 +72,7 @@ fun AlpineCard(
 @Composable
 fun AlpineGroupedListCard(
     modifier: Modifier = Modifier,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = alpineColors(darkTheme)
@@ -91,7 +91,7 @@ fun AlpineActionCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
     leading: (@Composable () -> Unit)? = null,
     showChevron: Boolean = true,
 ) {
@@ -114,7 +114,7 @@ fun AlpineListRow(
     modifier: Modifier = Modifier,
     subtitle: String? = null,
     onClick: (() -> Unit)? = null,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
     leading: (@Composable () -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
     showChevron: Boolean = onClick != null,
@@ -174,7 +174,7 @@ fun AlpineSettingsRow(
     modifier: Modifier = Modifier,
     subtitle: String? = null,
     onClick: (() -> Unit)? = null,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
     leading: (@Composable () -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
     showChevron: Boolean = onClick != null,
@@ -198,7 +198,7 @@ fun AlpineRow(
     value: String? = null,
     compact: Boolean = false,
     onClick: (() -> Unit)? = null,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
 ) {
     val colors = alpineColors(darkTheme)
     AlpineListRow(
@@ -225,7 +225,7 @@ fun AlpineKpiCard(
     value: String,
     modifier: Modifier = Modifier,
     supportingText: String? = null,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
     icon: (@Composable () -> Unit)? = null,
     trend: (@Composable () -> Unit)? = null,
     onClick: (() -> Unit)? = null,
@@ -261,7 +261,7 @@ fun AlpineStatCard(
     value: String,
     modifier: Modifier = Modifier,
     supportingText: String? = null,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
     onClick: (() -> Unit)? = null,
 ) = AlpineKpiCard(label, value, modifier, supportingText, darkTheme, onClick = onClick)
 
@@ -272,7 +272,7 @@ fun AlpineAccordion(
     body: String,
     modifier: Modifier = Modifier,
     initiallyExpanded: Boolean = false,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
     actionLabel: String? = null,
     onAction: (() -> Unit)? = null,
 ) {
