@@ -52,7 +52,17 @@ data class AlpineColorScheme(
     val chartData: Color,
     val chartDataMuted: Color,
     val positive: Color,
+    val negative: Color,
 ) {
+    /** DB Metrics `surface1`. */
+    val surface1: Color get() = surface
+    /** DB Metrics `surface2`. */
+    val surface2: Color get() = if (dark) surfaceRaised else surfaceElevated
+    /** DB Metrics `surface3`. */
+    val surface3: Color get() = if (dark) surfaceElevated else surfaceSubtle
+    /** DB Metrics `ink3`. */
+    val ink3: Color get() = textMuted
+
     companion object {
         fun of(
             dark: Boolean,
@@ -69,23 +79,24 @@ data class AlpineColorScheme(
                 surfaceRaised = Color(0xFF181A1E),
                 surfaceElevated = Color(0xFF202328),
                 surfaceSubtle = Color(0xFF16181C),
-                scrim = Color(0xA3000000),
+                scrim = Color(0x8F000000),
                 hairline = Color(0xFF24272C),
                 borderStrong = Color(0xFF33373D),
                 textPrimary = Color(0xFFF3F4F6),
-                textSecondary = Color(0xFFA7ADB6),
-                textMuted = Color(0xFF868C95),
+                textSecondary = Color(0xFFA0A6AF),
+                textMuted = Color(0xFF80868F),
                 textDisabled = Color(0xFF4A4F56),
                 textInverse = Color(0xFF0B0C0E),
-                success = AlpineStatusColors(Color(0xFF5CCB98), Color(0xFF123528), Color(0xFF1F5B44)),
-                warning = AlpineStatusColors(Color(0xFFE9B85F), Color(0xFF33250B), Color(0xFF5C4315)),
-                error = AlpineStatusColors(Color(0xFFFF6B73), Color(0xFF3A171B), Color(0xFF6A2931)),
+                success = AlpineStatusColors(Color(0xFF2BD67B), Color(0xFF123528), Color(0xFF1F5B44)),
+                warning = AlpineStatusColors(Color(0xFFF2B441), Color(0xFF33250B), Color(0xFF5C4315)),
+                error = AlpineStatusColors(Color(0xFFFF4D5E), Color(0xFF3A171B), Color(0xFF6A2931)),
                 accent = AlpineAccentPalette.tokens(accent, dark = true),
                 moodScale = AlpineMoodScale.dark,
                 sheetSurface = Color(0xFF16181C),
                 chartData = Color(0xFF33D5EB),
                 chartDataMuted = Color(0xFF2A5E68),
-                positive = Color(0xFF10A360),
+                positive = Color(0xFF2BD67B),
+                negative = Color(0xFFFF6369),
             )
 
         fun light(accent: AlpineAccentSlot = AlpineAccentSlot.DolomiteByte): AlpineColorScheme =
@@ -98,23 +109,24 @@ data class AlpineColorScheme(
                 surfaceRaised = Color(0xFFFFFFFF),
                 surfaceElevated = Color(0xFFEEF0F2),
                 surfaceSubtle = Color(0xFFE4E7EA),
-                scrim = Color(0x6B0B0C0E),
+                scrim = Color(0x660B0C0E),
                 hairline = Color(0xFFE6E8EB),
                 borderStrong = Color(0xFFD2D6DB),
                 textPrimary = Color(0xFF0B0C0E),
-                textSecondary = Color(0xFF4F555E),
+                textSecondary = Color(0xFF565C66),
                 textMuted = Color(0xFF5F656E),
                 textDisabled = Color(0xFFB4B9C0),
                 textInverse = Color(0xFFF3F4F6),
-                success = AlpineStatusColors(Color(0xFF11744A), Color(0xFFE5F6EE), Color(0xFFB7E4CE)),
-                warning = AlpineStatusColors(Color(0xFF8A5A00), Color(0xFFFDF3DF), Color(0xFFF0D39A)),
-                error = AlpineStatusColors(Color(0xFFC42F3C), Color(0xFFF8E4E6), Color(0xFFEABCC0)),
+                success = AlpineStatusColors(Color(0xFF077A3E), Color(0xFFE5F6EE), Color(0xFFB7E4CE)),
+                warning = AlpineStatusColors(Color(0xFF855400), Color(0xFFFDF3DF), Color(0xFFF0D39A)),
+                error = AlpineStatusColors(Color(0xFFE5323F), Color(0xFFF8E4E6), Color(0xFFEABCC0)),
                 accent = AlpineAccentPalette.tokens(accent, dark = false),
                 moodScale = AlpineMoodScale.light,
                 sheetSurface = Color(0xFFFFFFFF),
                 chartData = Color(0xFF0054FF),
                 chartDataMuted = Color(0xFFB8CCFF),
-                positive = Color(0xFF10A360),
+                positive = Color(0xFF077A3E),
+                negative = Color(0xFFC02533),
             )
     }
 }

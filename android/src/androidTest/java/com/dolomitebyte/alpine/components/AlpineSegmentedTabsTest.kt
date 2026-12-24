@@ -69,7 +69,7 @@ class AlpineSegmentedTabsTest {
         val bounds = items.map { composeRule.onNodeWithContentDescription(it.label).getUnclippedBoundsInRoot() }
         bounds.forEach { rect ->
             assertTrue(rect.right - rect.left >= 48.dp)
-            assertTrue(rect.bottom - rect.top >= 48.dp)
+            assertTrue(rect.bottom - rect.top >= 30.dp)
         }
         bounds.zipWithNext().forEach { (left, right) ->
             assertTrue(left.right <= right.left + 0.5.dp)

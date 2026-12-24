@@ -92,7 +92,7 @@ fun AlpineBottomSheet(
             Modifier
                 .fillMaxWidth()
                 .windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime))
-                .padding(horizontal = 24.dp, vertical = 8.dp),
+                .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 12.dp),
         ) {
             if (!title.isNullOrBlank() || showClose) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -385,7 +385,7 @@ fun AlpineSkeleton(
                     brush = androidx.compose.ui.graphics.Brush.horizontalGradient(
                         colors = listOf(
                             Color.Transparent,
-                            colors.surfaceElevated.copy(alpha = 0.40f),
+                            colors.surface2.copy(alpha = 0.40f),
                             Color.Transparent,
                         ),
                         startX = x,

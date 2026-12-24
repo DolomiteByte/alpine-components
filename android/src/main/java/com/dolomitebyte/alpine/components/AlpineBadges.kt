@@ -264,7 +264,7 @@ fun AlpineNotificationDot(
                 Modifier
                     .size(7.dp)
                     .clip(CircleShape)
-                    .background(Color(0xFFD92D40)),
+                    .background(colors.error.fg),
             )
         }
     }

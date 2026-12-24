@@ -73,11 +73,7 @@ private data class SnackbarColors(
 private fun snackbarColors(variant: AlpineSnackbarVariant, colors: AlpineColorScheme): SnackbarColors {
     val inverseSurface = if (colors.dark) Color(0xFFF3F4F6) else Color(0xFF0B0C0E)
     val inverseText = if (colors.dark) Color(0xFF0B0C0E) else Color(0xFFF3F4F6)
-    val inverseAction = if (colors.dark) {
-        colors.accent.accentText
-    } else {
-        com.dolomitebyte.alpine.components.theme.AlpineAccentPalette.tokens(colors.accentSlot, dark = true).accentText
-    }
+    val inverseAction = colors.accent.primary
     return when (variant) {
     AlpineSnackbarVariant.Default, AlpineSnackbarVariant.Undo -> SnackbarColors(
         surface = inverseSurface,
@@ -157,7 +153,7 @@ fun AlpineSnackbar(
                 border = if (colors.border == Color.Transparent) Color.Transparent else colors.border,
             )
             .semantics { liveRegion = LiveRegionMode.Polite }
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = 16.dp, vertical = 13.dp),
     ) {
         val stacked = maxWidth < 340.dp && hasActions
         if (stacked) {

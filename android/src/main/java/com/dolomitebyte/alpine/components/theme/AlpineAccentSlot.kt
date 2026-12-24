@@ -32,8 +32,8 @@ internal object AlpineAccentPalette {
                 onPrimary = Color(0xFFFFFFFF),
                 primaryContainer = Color(0xFF0F2544),
                 onPrimaryContainer = Color(0xFF33D5EB),
-                accentText = Color(0xFF33D5EB),
-                focus = Color(0xFF33D5EB),
+                accentText = Color(0xFF5C93FF),
+                focus = Color(0xFF5C93FF),
                 primaryHover = Color(0xFF1C7BF5),
             )
         } else {
@@ -42,8 +42,8 @@ internal object AlpineAccentPalette {
                 onPrimary = Color(0xFFFFFFFF),
                 primaryContainer = Color(0xFFE6EEFF),
                 onPrimaryContainer = Color(0xFF003CB8),
-                accentText = Color(0xFF0054FF),
-                focus = Color(0xFF0054FF),
+                accentText = Color(0xFF0047D9),
+                focus = Color(0xFF0047D9),
                 primaryHover = Color(0xFF1C7BF5),
             )
         }

@@ -73,10 +73,10 @@ object AlpineMotion {
     const val FastMs: Int = 120
     const val MicroMs: Int = 100
     const val QuickMs: Int = 180
-    const val StandardMs: Int = 200
+    const val StandardMs: Int = 280
     const val EmphasizedMs: Int = 280
     const val NavIndicatorMs: Int = 250
-    const val BottomTabsMs: Int = 220
+    const val BottomTabsMs: Int = 250
     const val ButtonRadiusMs: Int = 220
     const val ButtonPressMs: Int = 100
     const val ButtonLoadingMs: Int = 900
@@ -97,8 +97,8 @@ object AlpineMotion {
     const val PressScale: Float = 0.97f
 
     val StandardEasing: Easing = CubicBezierEasing(0.2f, 0.0f, 0.0f, 1.0f)
-    val DecelerateEasing: Easing = CubicBezierEasing(0.0f, 0.0f, 0.2f, 1.0f)
-    val AccelerateEasing: Easing = CubicBezierEasing(0.4f, 0.0f, 1.0f, 1.0f)
+    val DecelerateEasing: Easing = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1.0f)
+    val AccelerateEasing: Easing = CubicBezierEasing(0.3f, 0.0f, 1.0f, 1.0f)
     val ListEnterEasing: Easing = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1.0f)
     val SegmentedEasing: Easing = CubicBezierEasing(0.25f, 0.9f, 0.3f, 1.0f)
 }

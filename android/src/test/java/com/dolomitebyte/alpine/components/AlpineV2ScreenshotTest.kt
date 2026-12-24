@@ -140,6 +140,39 @@ private fun CoreSheet(darkTheme: Boolean, modifier: Modifier = Modifier) {
             selectedIndex = 0,
             onTabSelected = {},
             darkTheme = darkTheme,
+            horizontalInset = 0.dp,
+        )
+        AlpinePeriodPicker(
+            items = listOf("7T", "30T", "90T", "Jahr"),
+            selectedIndex = 1,
+            onSelected = {},
+            darkTheme = darkTheme,
+        )
+        AlpineSectionHeader(
+            title = "Kennzahlen",
+            actionLabel = "Anpassen",
+            onAction = {},
+            darkTheme = darkTheme,
+            border = false,
+        )
+        AlpineListRow(
+            title = "Build a web app",
+            subtitle = "15.12. Upwork",
+            onClick = {},
+            darkTheme = darkTheme,
+            leading = { AlpineMonogram("Up", darkTheme = darkTheme) },
+            showDivider = true,
+        )
+        AlpineTileGrid(
+            tiles = listOf(
+                AlpineTileGridItem("Saldo 2026", "12.480 €", "Einnahmen 18.200 €"),
+                AlpineTileGridItem("Ungelesen", "24", "3 von 4 Postfächern"),
+            ),
+            darkTheme = darkTheme,
+        )
+        AlpineStatStrip(
+            items = listOf("Proposals" to "12", "angesehen" to "8", "Connects" to "41"),
+            darkTheme = darkTheme,
         )
         AlpineButton("Speichern", onClick = {}, darkTheme = darkTheme)
         AlpineButton("Wird gespeichert", onClick = {}, loading = true, darkTheme = darkTheme)
@@ -154,8 +187,8 @@ private fun CoreSheet(darkTheme: Boolean, modifier: Modifier = Modifier) {
         AlpineToggle(true, {}, "Benachrichtigungen", darkTheme = darkTheme)
         AlpineBottomTabs(
             items = listOf(
-                AlpineBottomTabItem("Home", icon = { AlpinePlusIcon(it) }),
-                AlpineBottomTabItem("Journal", icon = { AlpineSearchIcon(it) }),
+                AlpineBottomTabItem("Home", icon = { AlpinePlusIcon(it) }, selectedIcon = { AlpineCheckIcon(it) }),
+                AlpineBottomTabItem("Journal", icon = { AlpineSearchIcon(it) }, badge = true),
                 AlpineBottomTabItem("Profile", icon = { AlpineCheckIcon(it) }),
             ),
             selectedIndex = 0,

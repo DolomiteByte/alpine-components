@@ -305,8 +305,9 @@ private fun buttonFill(
     type == AlpineButtonType.Primary -> colors.accent.primary
     type == AlpineButtonType.Tonal && hovered -> colors.accent.primaryContainer.copy(alpha = 0.88f)
     type == AlpineButtonType.Tonal -> colors.accent.primaryContainer
-    type == AlpineButtonType.Secondary && (pressed || hovered) -> colors.surfaceElevated
-    type == AlpineButtonType.Secondary || type == AlpineButtonType.Icon -> colors.surfaceRaised
+    type == AlpineButtonType.Secondary && (pressed || hovered) -> colors.surface3
+    type == AlpineButtonType.Secondary -> colors.surface2
+    type == AlpineButtonType.Icon -> colors.surfaceRaised
     type == AlpineButtonType.Destructive && secondary && (pressed || hovered) -> Color(0xFFD92D40).copy(alpha = 0.12f)
     type == AlpineButtonType.Destructive && secondary -> Color.Transparent
     type == AlpineButtonType.Destructive && pressed -> Color(0xFFB91C2E)
@@ -340,7 +341,7 @@ private fun buttonBorder(
     secondary: Boolean = false,
 ): Color = when {
     !enabled && type != AlpineButtonType.Ghost && type != AlpineButtonType.IconGhost -> colors.hairline
-    type == AlpineButtonType.Secondary || type == AlpineButtonType.Icon -> colors.borderStrong
+    type == AlpineButtonType.Icon -> colors.borderStrong
     type == AlpineButtonType.Destructive && secondary -> Color(0xFFD92D40)
     else -> Color.Transparent
 }

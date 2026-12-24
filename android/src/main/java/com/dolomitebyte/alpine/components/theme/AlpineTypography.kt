@@ -57,6 +57,11 @@ data class AlpineTypography(
     val nav: TextStyle,
     val monogram: TextStyle,
     val sectionHeader: TextStyle,
+    val heroNumber: TextStyle,
+    val tileNumber: TextStyle,
+    val rowValue: TextStyle,
+    val stripValue: TextStyle,
+    val deltaSmall: TextStyle,
 ) {
     companion object {
         val Default: AlpineTypography = AlpineTypography(
@@ -142,7 +147,7 @@ data class AlpineTypography(
             ).withAlpineMetrics(),
             nav = TextStyle(
                 fontFamily = AlpineManrope,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = Weight650,
                 fontSize = 11.sp,
                 lineHeight = 14.sp,
                 letterSpacing = 0.11.sp,
@@ -151,8 +156,8 @@ data class AlpineTypography(
                 fontFamily = AlpineSpaceGrotesk,
                 fontWeight = FontWeight.Bold,
                 fontSize = 12.sp,
-                lineHeight = 16.sp,
-                letterSpacing = 0.sp,
+                lineHeight = 12.sp,
+                letterSpacing = (-0.12).sp,
                 fontFeatureSettings = "tnum",
             ).withAlpineMetrics(),
             sectionHeader = TextStyle(
@@ -161,6 +166,45 @@ data class AlpineTypography(
                 fontSize = 13.sp,
                 lineHeight = 18.sp,
                 letterSpacing = 0.13.sp,
+            ).withAlpineMetrics(),
+            heroNumber = TextStyle(
+                fontFamily = AlpineSpaceGrotesk,
+                fontWeight = FontWeight.Bold,
+                fontSize = 52.sp,
+                lineHeight = 56.sp,
+                letterSpacing = (-2.34).sp,
+                fontFeatureSettings = "tnum",
+            ).withAlpineMetrics(),
+            tileNumber = TextStyle(
+                fontFamily = AlpineSpaceGrotesk,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 24.sp,
+                lineHeight = 28.sp,
+                letterSpacing = (-0.72).sp,
+                fontFeatureSettings = "tnum",
+            ).withAlpineMetrics(),
+            rowValue = TextStyle(
+                fontFamily = AlpineSpaceGrotesk,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 16.sp,
+                lineHeight = 20.sp,
+                letterSpacing = (-0.16).sp,
+                fontFeatureSettings = "tnum",
+            ).withAlpineMetrics(),
+            stripValue = TextStyle(
+                fontFamily = AlpineSpaceGrotesk,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 20.sp,
+                lineHeight = 26.sp,
+                letterSpacing = (-0.4).sp,
+                fontFeatureSettings = "tnum",
+            ).withAlpineMetrics(),
+            deltaSmall = TextStyle(
+                fontFamily = AlpineManrope,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 12.sp,
+                lineHeight = 16.sp,
+                fontFeatureSettings = "tnum",
             ).withAlpineMetrics(),
         )
     }

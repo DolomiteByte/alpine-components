@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -20,6 +21,12 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+import com.dolomitebyte.alpine.components.theme.AlpineManrope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -174,7 +181,7 @@ fun AlpineSubTopBar(
     }
 }
 
-/** Section header in the 24 dp rhythm. */
+/** DB Metrics section header: optional hairline, 20 dp inset, 13/18 Manrope 700. */
 @Composable
 fun AlpineSectionHeader(
     title: String,
@@ -183,24 +190,69 @@ fun AlpineSectionHeader(
     onAction: (() -> Unit)? = null,
     onClick: (() -> Unit)? = null,
     darkTheme: Boolean = alpineDarkTheme(),
+    right: String? = null,
+    border: Boolean = true,
 ) {
     val colors = alpineColors(darkTheme)
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(start = 4.dp, top = 24.dp, bottom = 8.dp)
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-        AlpineText(title, AlpineTypography.Default.sectionHeader, color = colors.textPrimary)
-        if (!actionLabel.isNullOrBlank() && onAction != null) {
+    Column(modifier.fillMaxWidth()) {
+        if (border) {
+            Spacer(Modifier.height(12.dp))
+            AlpineDivider(darkTheme = darkTheme)
+        }
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(
+                    start = 20.dp,
+                    end = if (!actionLabel.isNullOrBlank()) 8.dp else 20.dp,
+                    top = 22.dp,
+                    bottom = 8.dp,
+                )
+                .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             AlpineText(
-                actionLabel,
-                AlpineTypography.Default.labelMedium,
-                Modifier.clickable(onClick = onAction),
-                colors.accent.accentText,
+                title,
+                AlpineTypography.Default.sectionHeader,
+                Modifier.weight(1f),
+                colors.textPrimary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
+            if (!right.isNullOrBlank()) {
+                AlpineText(
+                    right,
+                    androidx.compose.ui.text.TextStyle(
+                        fontFamily = AlpineManrope,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 13.sp,
+                        lineHeight = 18.sp,
+                    ),
+                    color = colors.textMuted,
+                    maxLines = 1,
+                )
+            }
+            if (!actionLabel.isNullOrBlank() && onAction != null) {
+                Box(
+                    Modifier
+                        .clip(RoundedCornerShape(8.dp))
+                        .clickable(role = Role.Button, onClick = onAction)
+                        .padding(horizontal = 12.dp, vertical = 12.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    AlpineText(
+                        actionLabel,
+                        androidx.compose.ui.text.TextStyle(
+                            fontFamily = AlpineManrope,
+                            fontWeight = FontWeight(650),
+                            fontSize = 13.sp,
+                            lineHeight = 18.sp,
+                        ),
+                        color = colors.accent.accentText,
+                        maxLines = 1,
+                    )
+                }
+            }
         }
     }
 }

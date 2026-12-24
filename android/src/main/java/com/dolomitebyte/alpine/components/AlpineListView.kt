@@ -280,13 +280,13 @@ private fun AlpineListViewRow(
                         Modifier
                             .size(32.dp)
                             .clip(RoundedCornerShape(10.dp))
-                            .background(colors.surfaceElevated),
+                            .background(colors.surface2),
                         contentAlignment = Alignment.Center,
                     ) {
                         AlpineText(
                             (item.monogram ?: item.title.take(2)),
                             AlpineTypography.Default.monogram,
-                            color = colors.textPrimary,
+                            color = colors.textSecondary,
                         )
                     }
                 }

@@ -13,6 +13,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -128,7 +129,7 @@ fun AlpineListRow(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = if (compact) 48.dp else 56.dp)
+                .heightIn(min = if (compact) 52.dp else 60.dp)
                 .background(if (pressed) colors.surfaceElevated.copy(alpha = 0.45f) else Color.Transparent)
                 .then(
                     if (onClick != null) {
@@ -142,7 +143,7 @@ fun AlpineListRow(
                         Modifier
                     },
                 )
-                .padding(horizontal = 16.dp, vertical = if (compact) 8.dp else 12.dp),
+                .padding(horizontal = 20.dp, vertical = if (compact) 8.dp else 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (leading != null) {
@@ -163,7 +164,15 @@ fun AlpineListRow(
                 AlpineChevron(colors.textMuted)
             }
         }
-        if (showDivider) AlpineDivider(darkTheme = darkTheme, startIndent = true)
+        if (showDivider) {
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(start = 64.dp)
+                    .height(1.dp)
+                    .background(colors.hairline),
+            )
+        }
     }
 }
 

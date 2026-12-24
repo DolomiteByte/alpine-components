@@ -201,7 +201,7 @@ class AlpineV2ComponentsTest {
                     AlpineSplitCtaRow("Zurück", {}, "Weiter", {})
                     AlpineStackedStatusBar(
                         segments = listOf(
-                            AlpineStackedStatusSegment(2f, androidx.compose.ui.graphics.Color(0xFF10A360), "ok"),
+                            AlpineStackedStatusSegment(2f, androidx.compose.ui.graphics.Color(0xFF2BD67B), "ok"),
                             AlpineStackedStatusSegment(1f, androidx.compose.ui.graphics.Color(0xFFD92D40), "offen"),
                         ),
                     )

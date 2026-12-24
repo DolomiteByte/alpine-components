@@ -9,10 +9,20 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+import com.dolomitebyte.alpine.components.theme.AlpineManrope
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -73,17 +83,23 @@ fun AlpineEmptyChart(
     message: String,
     modifier: Modifier = Modifier,
     darkTheme: Boolean = alpineDarkTheme(),
+    title: String? = null,
 ) {
     val colors = alpineColors(darkTheme)
-    Box(
+    Column(
         modifier = modifier
+            .padding(start = 20.dp, end = 20.dp, top = 18.dp)
             .fillMaxWidth()
-            .heightIn(min = 120.dp)
-            .dashedBorder(colors.borderStrong, 0.dp)
-            .padding(16.dp),
-        contentAlignment = Alignment.Center,
+            .heightIn(min = 150.dp)
+            .dashedBorder(colors.borderStrong, 14.dp)
+            .padding(horizontal = 28.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
     ) {
-        AlpineText(message, AlpineTypography.Default.bodyMedium, color = colors.textMuted)
+        if (!title.isNullOrBlank()) {
+            AlpineText(title, AlpineTypography.Default.titleMedium, color = colors.textPrimary)
+        }
+        AlpineText(message, AlpineTypography.Default.bodyMedium, color = colors.textSecondary)
     }
 }
 
@@ -96,7 +112,7 @@ private fun Modifier.drawDashed(color: Color, radius: androidx.compose.ui.unit.D
     drawBehind {
         val stroke = Stroke(
             width = 1.dp.toPx(),
-            pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx()), 0f),
+            pathEffect = PathEffect.dashPathEffect(floatArrayOf(2.dp.toPx(), 1.dp.toPx()), 0f),
         )
         if (radius <= 0.dp) {
             drawRect(color = color, style = stroke)
@@ -121,7 +137,7 @@ fun AlpineSectionGroupTile(
         modifier = modifier.fillMaxWidth().alpineFlatTile(colors).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        AlpineText(title.uppercase(), AlpineTypography.Default.caption, color = colors.textMuted)
+        AlpineText(title, AlpineTypography.Default.sectionHeader, color = colors.textPrimary)
         content()
     }
 }
@@ -135,21 +151,164 @@ fun AlpineMonogram(
     val colors = alpineColors(darkTheme)
     Box(
         modifier = modifier
-            .background(colors.surfaceElevated, RoundedCornerShape(10.dp))
-            .padding(0.dp),
+            .size(32.dp)
+            .clip(RoundedCornerShape(10.dp))
+            .background(colors.surface2, RoundedCornerShape(10.dp)),
         contentAlignment = Alignment.Center,
     ) {
-        Box(
-            Modifier
-                .background(colors.surfaceElevated, RoundedCornerShape(10.dp))
-                .padding(horizontal = 6.dp, vertical = 6.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            AlpineText(
-                text.take(2),
-                AlpineTypography.Default.monogram,
-                color = colors.textPrimary,
-            )
+        AlpineText(
+            text.take(2),
+            AlpineTypography.Default.monogram,
+            color = colors.textSecondary,
+        )
+    }
+}
+
+data class AlpineTileGridItem(
+    val label: String,
+    val value: String,
+    val hint: String,
+    val onClick: (() -> Unit)? = null,
+    val id: String = label,
+)
+
+/** DB Metrics 2-column tile grid: 92 dp cells, hairline separators, 20/14 padding. */
+@Composable
+fun AlpineTileGrid(
+    tiles: List<AlpineTileGridItem>,
+    modifier: Modifier = Modifier,
+    darkTheme: Boolean = alpineDarkTheme(),
+    topBorder: Boolean = true,
+) {
+    val colors = alpineColors(darkTheme)
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .then(
+                if (topBorder) {
+                    Modifier.drawBehind {
+                        drawRect(colors.hairline, Offset.Zero, Size(size.width, 1.dp.toPx()))
+                    }
+                } else {
+                    Modifier
+                },
+            ),
+    ) {
+        tiles.chunked(2).forEach { pair ->
+            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
+                pair.forEachIndexed { index, tile ->
+                    Column(
+                        Modifier
+                            .weight(1f)
+                            .heightIn(min = 92.dp)
+                            .fillMaxHeight()
+                            .then(tile.onClick?.let { Modifier.clickable(onClick = it) } ?: Modifier)
+                            .drawBehind {
+                                drawRect(
+                                    colors.hairline,
+                                    Offset(0f, size.height - 1.dp.toPx()),
+                                    Size(size.width, 1.dp.toPx()),
+                                )
+                                if (index == 0) {
+                                    drawRect(
+                                        colors.hairline,
+                                        Offset(size.width - 1.dp.toPx(), 0f),
+                                        Size(1.dp.toPx(), size.height),
+                                    )
+                                }
+                            }
+                            .padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 14.dp),
+                    ) {
+                        AlpineText(
+                            tile.label,
+                            androidx.compose.ui.text.TextStyle(
+                                fontFamily = AlpineManrope,
+                                fontWeight = FontWeight.SemiBold,
+                                fontSize = 12.sp,
+                                lineHeight = 16.sp,
+                            ),
+                            color = colors.textSecondary,
+                            maxLines = 1,
+                        )
+                        AlpineText(
+                            tile.value,
+                            AlpineTypography.Default.tileNumber,
+                            Modifier.padding(top = 6.dp),
+                            colors.textPrimary,
+                            maxLines = 1,
+                        )
+                        AlpineText(
+                            tile.hint,
+                            AlpineTypography.Default.deltaSmall.copy(fontFeatureSettings = null),
+                            Modifier.padding(top = 4.dp),
+                            colors.textSecondary,
+                        )
+                    }
+                }
+                if (pair.size == 1) {
+                    Box(Modifier.weight(1f).fillMaxHeight())
+                }
+            }
+        }
+    }
+}
+
+/** DB Metrics stat strip with hairlines and 20/13 padding. */
+@Composable
+fun AlpineStatStrip(
+    items: List<Pair<String, String>>,
+    modifier: Modifier = Modifier,
+    darkTheme: Boolean = alpineDarkTheme(),
+) {
+    val colors = alpineColors(darkTheme)
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(IntrinsicSize.Min)
+            .drawBehind {
+                drawRect(colors.hairline, Offset.Zero, Size(size.width, 1.dp.toPx()))
+                drawRect(
+                    colors.hairline,
+                    Offset(0f, size.height - 1.dp.toPx()),
+                    Size(size.width, 1.dp.toPx()),
+                )
+            },
+    ) {
+        items.forEachIndexed { index, (label, value) ->
+            Column(
+                Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .then(
+                        if (index > 0) {
+                            Modifier.drawBehind {
+                                drawRect(colors.hairline, Offset.Zero, Size(1.dp.toPx(), size.height))
+                            }
+                        } else {
+                            Modifier
+                        },
+                    )
+                    .padding(horizontal = 20.dp, vertical = 13.dp),
+            ) {
+                AlpineText(
+                    label,
+                    androidx.compose.ui.text.TextStyle(
+                        fontFamily = AlpineManrope,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 12.sp,
+                        lineHeight = 16.sp,
+                    ),
+                    color = colors.textSecondary,
+                    maxLines = 1,
+                )
+                AlpineText(
+                    value,
+                    AlpineTypography.Default.stripValue,
+                    Modifier.padding(top = 2.dp),
+                    colors.textPrimary,
+                    maxLines = 1,
+                )
+            }
         }
     }
 }
