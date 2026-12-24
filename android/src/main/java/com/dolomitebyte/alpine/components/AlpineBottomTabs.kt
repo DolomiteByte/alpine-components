@@ -154,6 +154,24 @@ fun AlpineBottomTabs(
                             Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
                                 val painter = if (selected) item.selectedIcon ?: item.icon else item.icon
                                 painter(tint)
+                                if (item.badge) {
+                                    Box(
+                                        Modifier
+                                            .align(Alignment.TopEnd)
+                                            .offset(x = 3.dp, y = (-2).dp)
+                                            .size(11.dp)
+                                            .clip(CircleShape)
+                                            .background(surface),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        Box(
+                                            Modifier
+                                                .size(7.dp)
+                                                .clip(CircleShape)
+                                                .background(colors.error.fg),
+                                        )
+                                    }
+                                }
                             }
                             val fontScale = LocalDensity.current.fontScale
                             val nav = AlpineTypography.Default.nav
@@ -171,22 +189,6 @@ fun AlpineBottomTabs(
                                 color = tint,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
-                            )
-                        }
-                        if (item.badge) {
-                            Box(
-                                Modifier
-                                    .offset(40.dp, 9.dp)
-                                    .size(11.dp)
-                                    .clip(CircleShape)
-                                    .background(surface),
-                            )
-                            Box(
-                                Modifier
-                                    .offset(42.dp, 11.dp)
-                                    .size(7.dp)
-                                    .clip(CircleShape)
-                                    .background(colors.error.fg),
                             )
                         }
                     }
