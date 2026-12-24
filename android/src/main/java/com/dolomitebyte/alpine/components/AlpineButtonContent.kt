@@ -96,9 +96,9 @@ internal fun alpineButtonTextStyle(size: AlpineButtonSize): TextStyle = when (si
     )
     AlpineButtonSize.Md -> TextStyle(
         fontFamily = AlpineManrope,
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 14.sp,
-        lineHeight = 18.sp,
+        fontWeight = FontWeight.Bold,
+        fontSize = 15.sp,
+        lineHeight = 20.sp,
     )
     AlpineButtonSize.Lg -> TextStyle(
         fontFamily = AlpineManrope,

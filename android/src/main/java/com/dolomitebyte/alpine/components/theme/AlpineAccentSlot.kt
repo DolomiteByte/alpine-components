@@ -91,23 +91,23 @@ internal object AlpineAccentPalette {
         }
         AlpineAccentSlot.Pubdash -> if (dark) {
             AlpineAccentTokens(
-                primary = Color(0xFF3B82F6),
-                onPrimary = Color(0xFF0B0C0E),
+                primary = Color(0xFF0054FF),
+                onPrimary = Color(0xFFFFFFFF),
                 primaryContainer = Color(0xFF102344),
                 onPrimaryContainer = Color(0xFF93C5FD),
                 accentText = Color(0xFF60A5FA),
                 focus = Color(0xFF60A5FA),
-                primaryHover = Color(0xFF5B96F8),
+                primaryHover = Color(0xFF1C7BF5),
             )
         } else {
             AlpineAccentTokens(
-                primary = Color(0xFF005CE0),
+                primary = Color(0xFF0054FF),
                 onPrimary = Color(0xFFFFFFFF),
                 primaryContainer = Color(0xFFE6EFFE),
                 onPrimaryContainer = Color(0xFF0042A3),
                 accentText = Color(0xFF005CE0),
                 focus = Color(0xFF005CE0),
-                primaryHover = Color(0xFF1A6FE8),
+                primaryHover = Color(0xFF1C7BF5),
             )
         }
         AlpineAccentSlot.Everscan -> if (dark) {

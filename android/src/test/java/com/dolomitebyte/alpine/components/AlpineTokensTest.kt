@@ -71,8 +71,10 @@ class AlpineTokensTest {
         assertEquals(Color(0xFF1068E8), AlpineAccentPalette.tokens(AlpineAccentSlot.Fileco, false).primary)
         assertEquals(Color(0xFF3D8BFF), AlpineAccentPalette.tokens(AlpineAccentSlot.Fileco, true).primary)
         assertEquals(Color(0xFF0B0C0E), AlpineAccentPalette.tokens(AlpineAccentSlot.Fileco, true).onPrimary)
-        assertEquals(Color(0xFF005CE0), AlpineAccentPalette.tokens(AlpineAccentSlot.Pubdash, false).primary)
-        assertEquals(Color(0xFF3B82F6), AlpineAccentPalette.tokens(AlpineAccentSlot.Pubdash, true).primary)
+        assertEquals(Color(0xFF0054FF), AlpineAccentPalette.tokens(AlpineAccentSlot.Pubdash, false).primary)
+        assertEquals(Color(0xFFFFFFFF), AlpineAccentPalette.tokens(AlpineAccentSlot.Pubdash, false).onPrimary)
+        assertEquals(Color(0xFF0054FF), AlpineAccentPalette.tokens(AlpineAccentSlot.Pubdash, true).primary)
+        assertEquals(Color(0xFFFFFFFF), AlpineAccentPalette.tokens(AlpineAccentSlot.Pubdash, true).onPrimary)
         assertEquals(Color(0xFF0B72C6), AlpineAccentPalette.tokens(AlpineAccentSlot.Everscan, false).primary)
         assertEquals(Color(0xFF38BDF8), AlpineAccentPalette.tokens(AlpineAccentSlot.Everscan, true).primary)
         AlpineAccentSlot.entries.forEach { slot ->
@@ -123,7 +125,12 @@ class AlpineTokensTest {
         assertEquals(13.sp, type.bodyMedium.fontSize)
         assertEquals(15.sp, type.labelLarge.fontSize)
         assertEquals(13.sp, type.labelMedium.fontSize)
-        assertEquals(12.sp, type.caption.fontSize)
+        assertEquals(11.sp, type.caption.fontSize)
+        assertEquals(14.sp, type.caption.lineHeight)
+        assertEquals(0.22.sp, type.caption.letterSpacing)
+        assertEquals(13.sp, type.sectionHeader.fontSize)
+        assertEquals(18.sp, type.sectionHeader.lineHeight)
+        assertEquals(0.13.sp, type.sectionHeader.letterSpacing)
         assertEquals(16.sp, type.appBarTitle.fontSize)
         assertEquals(20.sp, type.appBarTitle.lineHeight)
         assertEquals(11.sp, type.appBarSubtitle.fontSize)
@@ -132,6 +139,15 @@ class AlpineTokensTest {
         assertEquals(14.sp, type.nav.lineHeight)
         assertEquals(0.11.sp, type.nav.letterSpacing)
         assertEquals("tnum", type.caption.fontFeatureSettings)
+        assertEquals(false, type.caption.platformStyle?.paragraphStyle?.includeFontPadding)
+        assertEquals(
+            androidx.compose.ui.text.style.LineHeightStyle.Alignment.Center,
+            type.headline.lineHeightStyle?.alignment,
+        )
+        assertEquals(
+            androidx.compose.ui.text.style.LineHeightStyle.Trim.None,
+            type.headline.lineHeightStyle?.trim,
+        )
         assertEquals("tnum", type.headline.fontFeatureSettings)
         assertEquals(com.dolomitebyte.alpine.components.theme.AlpineSpaceGrotesk, type.display.fontFamily)
         assertEquals(com.dolomitebyte.alpine.components.theme.AlpineSpaceGrotesk, type.headline.fontFamily)

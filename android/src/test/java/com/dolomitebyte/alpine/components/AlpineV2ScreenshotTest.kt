@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -231,7 +232,24 @@ private fun OverlaySheet(darkTheme: Boolean, modifier: Modifier = Modifier) {
             onSelected = {},
             darkTheme = darkTheme,
         )
-        AlpineCollapsingHeader(title = "Metriken", collapseProgress = 0f, darkTheme = darkTheme)
+        AlpineCollapsingAppBar(title = "Metriken", collapseProgress = 0f, darkTheme = darkTheme)
+        AlpineLargeTitleBlock(
+            title = "Metriken",
+            subtitle = "Heute",
+            statusDot = colors.positive,
+            darkTheme = darkTheme,
+        )
+        AlpineNavigationDrawer(
+            items = listOf(
+                AlpineDrawerItem("home", "Start", icon = { AlpinePlusIcon(it) }, subtitle = "Übersicht"),
+                AlpineDrawerItem("stats", "Statistik", icon = { AlpineSearchIcon(it) }, badge = "3"),
+            ),
+            selectedId = "home",
+            onItemSelected = {},
+            modifier = Modifier.height(360.dp),
+            darkTheme = darkTheme,
+            header = { AlpineDrawerHeader("Pubdash", subtitle = "Alpine", darkTheme = darkTheme) },
+        )
         AlpinePaywall(
             title = "Alpine Pro",
             subtitle = "Unbegrenzte Verläufe und Cloud Sync",

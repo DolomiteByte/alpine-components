@@ -115,7 +115,7 @@ fun AlpineButton(
     val shape = RoundedCornerShape(animatedRadius)
     val visualHeight = when (size) {
         AlpineButtonSize.Sm -> 36.dp
-        AlpineButtonSize.Md -> 48.dp
+        AlpineButtonSize.Md -> 44.dp
         AlpineButtonSize.Lg -> 56.dp
     }
     val padH = when (size) {

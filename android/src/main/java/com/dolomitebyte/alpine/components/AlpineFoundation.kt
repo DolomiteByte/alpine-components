@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import com.dolomitebyte.alpine.components.theme.AlpineColorScheme
 import com.dolomitebyte.alpine.components.theme.AlpineManrope
 import com.dolomitebyte.alpine.components.theme.alpineColors
+import com.dolomitebyte.alpine.components.theme.withAlpineMetrics
 
 @Composable
 internal fun AlpineText(
@@ -41,7 +42,8 @@ internal fun AlpineText(
     overflow: TextOverflow = TextOverflow.Clip,
 ) {
     val resolved = (if (color == Color.Unspecified) style else style.copy(color = color)).let { current ->
-        if (current.fontFamily == null) current.copy(fontFamily = AlpineManrope) else current
+        val withFamily = if (current.fontFamily == null) current.copy(fontFamily = AlpineManrope) else current
+        withFamily.withAlpineMetrics()
     }
     BasicText(
         text = text,

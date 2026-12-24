@@ -193,7 +193,7 @@ fun AlpineSectionHeader(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        AlpineText(title, AlpineTypography.Default.labelLarge, color = colors.textPrimary)
+        AlpineText(title, AlpineTypography.Default.sectionHeader, color = colors.textPrimary)
         if (!actionLabel.isNullOrBlank() && onAction != null) {
             AlpineText(
                 actionLabel,

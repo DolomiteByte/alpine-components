@@ -261,10 +261,21 @@ class AlpineV2ComponentsTest {
                     )
                     AlpineCollapsingHeader(title = "Metriken", collapseProgress = 0f)
                     AlpineCollapsingHeader(title = "Metriken", collapseProgress = 1f)
+                    AlpineCollapsingAppBar(title = "Metriken", collapseProgress = 1f)
+                    AlpineLargeTitleBlock(
+                        title = "Übersicht",
+                        subtitle = "Heute",
+                    )
                     AlpineNavigationDrawer(
                         items = listOf(
                             AlpineDrawerItem("home", "Start", icon = { AlpinePlusIcon(it) }),
-                            AlpineDrawerItem("stats", "Statistik", icon = { AlpineSearchIcon(it) }, badge = "3"),
+                            AlpineDrawerItem(
+                                "stats",
+                                "Statistik",
+                                icon = { AlpineSearchIcon(it) },
+                                badge = "3",
+                                subtitle = "Letzte 30 Tage",
+                            ),
                         ),
                         selectedId = "home",
                         onItemSelected = {},
@@ -294,6 +305,9 @@ class AlpineV2ComponentsTest {
         composeRule.onNodeWithText("30T").assertIsDisplayed()
         composeRule.onAllNodesWithText("Metriken").fetchSemanticsNodes().also { assertTrue(it.isNotEmpty()) }
         composeRule.onNodeWithText("Start").assertIsDisplayed()
+        composeRule.onNodeWithText("Übersicht").assertIsDisplayed()
+        composeRule.onNodeWithText("Heute").assertIsDisplayed()
+        composeRule.onNodeWithText("Letzte 30 Tage").assertExists()
         composeRule.onNodeWithText("Alpine Pro").assertIsDisplayed()
         composeRule.onNodeWithText("Restore purchases").assertExists()
         val period = composeRule.onNodeWithText("30T").getUnclippedBoundsInRoot()

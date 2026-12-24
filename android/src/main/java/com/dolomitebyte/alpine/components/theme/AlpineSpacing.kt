@@ -29,7 +29,7 @@ data class AlpineSpacing(
     val buttonPaddingHorizontal: Dp = 20.dp,
     val chipPaddingHorizontal: Dp = 12.dp,
     val minTouchTarget: Dp = 48.dp,
-    val buttonHeight: Dp = 48.dp,
+    val buttonHeight: Dp = 44.dp,
     val fieldHeight: Dp = 56.dp,
     val chipHeight: Dp = 36.dp,
     val listRowMinHeight: Dp = 60.dp,
