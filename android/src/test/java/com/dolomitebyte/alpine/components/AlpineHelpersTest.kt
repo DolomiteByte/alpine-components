@@ -66,4 +66,14 @@ class AlpineHelpersTest {
         assertEquals(4f, alpineZoom(3.5f, 1f))
         assertEquals(2f, alpineZoom(1.5f, 0.5f))
     }
+
+    @Test
+    fun collapseProgressUsesFortyToSeventyDpRange() {
+        assertEquals(0f, alpineCollapseProgress(0f, 1f), 0.001f)
+        assertEquals(0f, alpineCollapseProgress(40f, 1f), 0.001f)
+        assertEquals(0.5f, alpineCollapseProgress(55f, 1f), 0.001f)
+        assertEquals(1f, alpineCollapseProgress(70f, 1f), 0.001f)
+        assertEquals(1f, alpineCollapseProgress(140f, 2f), 0.001f)
+        assertEquals(0f, alpineCollapseProgress(80f, 2f), 0.001f)
+    }
 }

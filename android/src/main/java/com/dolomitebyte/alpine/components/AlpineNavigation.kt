@@ -1,13 +1,19 @@
 package com.dolomitebyte.alpine.components
 
+import com.dolomitebyte.alpine.components.theme.alpineDarkTheme
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -15,15 +21,27 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+import com.dolomitebyte.alpine.components.theme.AlpineManrope
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.dolomitebyte.alpine.components.theme.AlpineMotion
 import com.dolomitebyte.alpine.components.theme.AlpineTypography
 import com.dolomitebyte.alpine.components.theme.alpineColors
+import com.dolomitebyte.alpine.components.theme.rememberAlpineReducedMotion
 
 /** Root top bar. Height is 56 dp plus status bar insets. */
 @Composable
@@ -31,12 +49,19 @@ fun AlpineTopBar(
     title: String,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
     scrolled: Boolean = false,
     navigationIcon: (@Composable () -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     val colors = alpineColors(darkTheme)
+    val reduced = rememberAlpineReducedMotion()
+    val duration = if (reduced) AlpineMotion.ReducedMotionMs else 250
+    val collapse by animateFloatAsState(
+        targetValue = if (scrolled) 1f else 0f,
+        animationSpec = tween(duration, easing = AlpineMotion.DecelerateEasing),
+        label = "top bar collapse",
+    )
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -54,19 +79,30 @@ fun AlpineTopBar(
             Column(Modifier.weight(1f).padding(horizontal = 8.dp)) {
                 AlpineText(
                     title,
-                    AlpineTypography.Default.titleLarge,
-                    Modifier.semantics { heading() },
+                    if (scrolled) AlpineTypography.Default.appBarTitle else AlpineTypography.Default.titleLarge,
+                    Modifier.semantics { heading() }.alpha(1f),
                     colors.textPrimary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                if (!subtitle.isNullOrBlank()) {
-                    AlpineText(subtitle, AlpineTypography.Default.caption, color = colors.textMuted, maxLines = 1)
+                if (!subtitle.isNullOrBlank() && !scrolled) {
+                    AlpineText(
+                        subtitle,
+                        AlpineTypography.Default.appBarSubtitle,
+                        color = colors.textMuted,
+                        maxLines = 1,
+                    )
                 }
             }
             Row(verticalAlignment = Alignment.CenterVertically, content = actions)
         }
-        if (scrolled) Box(Modifier.fillMaxWidth().height(1.dp).background(colors.hairline))
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(1.dp)
+                .alpha(collapse)
+                .background(colors.hairline),
+        )
     }
 }
 
@@ -78,45 +114,74 @@ fun AlpineSubTopBar(
     modifier: Modifier = Modifier,
     closeInsteadOfBack: Boolean = false,
     showDivider: Boolean = true,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
+    subtitle: String? = null,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     val colors = alpineColors(darkTheme)
+    val reduced = rememberAlpineReducedMotion()
+    val backDescription = stringResource(
+        if (closeInsteadOfBack) R.string.alpine_nav_close else R.string.alpine_nav_back,
+    )
     Column(
         modifier = modifier
             .fillMaxWidth()
             .background(colors.canvas)
             .windowInsetsPadding(WindowInsets.statusBars),
     ) {
-        Row(
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 56.dp)
                 .padding(horizontal = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
         ) {
             AlpineIconButton(
                 onClick = onNavigateBack,
-                contentDescription = if (closeInsteadOfBack) "Close" else "Back",
+                contentDescription = backDescription,
                 darkTheme = darkTheme,
+                modifier = Modifier.align(Alignment.CenterStart),
             ) { tint ->
                 if (closeInsteadOfBack) AlpineCloseIcon(tint) else AlpineBackIcon(tint)
             }
-            AlpineText(
-                text = title,
-                style = AlpineTypography.Default.titleLarge,
-                modifier = Modifier.weight(1f).semantics { heading() },
-                color = colors.textPrimary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+            Column(
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .padding(horizontal = 56.dp)
+                    .semantics { heading() },
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                AlpineText(
+                    text = title,
+                    style = AlpineTypography.Default.appBarTitle.copy(textAlign = TextAlign.Center),
+                    color = colors.textPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                AnimatedVisibility(
+                    visible = !subtitle.isNullOrBlank(),
+                    enter = fadeIn(tween(if (reduced) AlpineMotion.ReducedMotionMs else 200, easing = AlpineMotion.DecelerateEasing)),
+                    exit = fadeOut(tween(if (reduced) AlpineMotion.ReducedMotionMs else 200, easing = AlpineMotion.DecelerateEasing)),
+                ) {
+                    AlpineText(
+                        text = subtitle.orEmpty(),
+                        style = AlpineTypography.Default.appBarSubtitle.copy(textAlign = TextAlign.Center),
+                        color = colors.textSecondary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+            Row(
+                modifier = Modifier.align(Alignment.CenterEnd),
+                verticalAlignment = Alignment.CenterVertically,
+                content = actions,
             )
-            Row(verticalAlignment = Alignment.CenterVertically, content = actions)
         }
         if (showDivider) Box(Modifier.fillMaxWidth().height(1.dp).background(colors.hairline))
     }
 }
 
-/** Section header in the 24 dp rhythm. */
+/** DB Metrics section header: optional hairline, 20 dp inset, 13/18 Manrope 700. */
 @Composable
 fun AlpineSectionHeader(
     title: String,
@@ -124,25 +189,70 @@ fun AlpineSectionHeader(
     actionLabel: String? = null,
     onAction: (() -> Unit)? = null,
     onClick: (() -> Unit)? = null,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
+    right: String? = null,
+    border: Boolean = true,
 ) {
     val colors = alpineColors(darkTheme)
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(start = 4.dp, top = 24.dp, bottom = 8.dp)
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-        AlpineText(title, AlpineTypography.Default.labelLarge, color = colors.textPrimary)
-        if (!actionLabel.isNullOrBlank() && onAction != null) {
+    Column(modifier.fillMaxWidth()) {
+        if (border) {
+            Spacer(Modifier.height(12.dp))
+            AlpineDivider(darkTheme = darkTheme)
+        }
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(
+                    start = 20.dp,
+                    end = if (!actionLabel.isNullOrBlank()) 8.dp else 20.dp,
+                    top = 22.dp,
+                    bottom = 8.dp,
+                )
+                .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             AlpineText(
-                actionLabel,
-                AlpineTypography.Default.labelMedium,
-                Modifier.clickable(onClick = onAction),
-                colors.accent.accentText,
+                title,
+                AlpineTypography.Default.sectionHeader,
+                Modifier.weight(1f),
+                colors.textPrimary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
+            if (!right.isNullOrBlank()) {
+                AlpineText(
+                    right,
+                    androidx.compose.ui.text.TextStyle(
+                        fontFamily = AlpineManrope,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 13.sp,
+                        lineHeight = 18.sp,
+                    ),
+                    color = colors.textMuted,
+                    maxLines = 1,
+                )
+            }
+            if (!actionLabel.isNullOrBlank() && onAction != null) {
+                Box(
+                    Modifier
+                        .clip(RoundedCornerShape(8.dp))
+                        .clickable(role = Role.Button, onClick = onAction)
+                        .padding(horizontal = 12.dp, vertical = 12.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    AlpineText(
+                        actionLabel,
+                        androidx.compose.ui.text.TextStyle(
+                            fontFamily = AlpineManrope,
+                            fontWeight = FontWeight(650),
+                            fontSize = 13.sp,
+                            lineHeight = 18.sp,
+                        ),
+                        color = colors.accent.accentText,
+                        maxLines = 1,
+                    )
+                }
+            }
         }
     }
 }
@@ -151,7 +261,7 @@ fun AlpineSectionHeader(
 @Composable
 fun AlpineDivider(
     modifier: Modifier = Modifier,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
     startIndent: Boolean = false,
 ) {
     val colors = alpineColors(darkTheme)

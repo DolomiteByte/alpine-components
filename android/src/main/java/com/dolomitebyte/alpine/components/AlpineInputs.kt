@@ -1,6 +1,16 @@
 package com.dolomitebyte.alpine.components
 
+import com.dolomitebyte.alpine.components.theme.alpineDarkTheme
 import android.content.res.Configuration
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -28,13 +38,16 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.SolidColor
@@ -42,6 +55,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -54,9 +68,12 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.dolomitebyte.alpine.components.theme.AlpineMotion
 import com.dolomitebyte.alpine.components.theme.AlpineTheme
 import com.dolomitebyte.alpine.components.theme.AlpineTypography
 import com.dolomitebyte.alpine.components.theme.alpineColors
+import com.dolomitebyte.alpine.components.theme.rememberAlpineHaptics
+import com.dolomitebyte.alpine.components.theme.rememberAlpineReducedMotion
 
 private val FieldShape = RoundedCornerShape(12.dp)
 internal const val AlpineInputFieldTag = "alpine-input-field"
@@ -77,12 +94,16 @@ fun AlpineTextField(
     readOnly: Boolean = false,
     isError: Boolean = false,
     errorMessage: String? = null,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     keyboardActions: KeyboardActions = KeyboardActions.Default,
     leadingIcon: (@Composable (Color) -> Unit)? = null,
     trailingIcon: (@Composable (Color) -> Unit)? = null,
     supportingText: String? = null,
+    isSuccess: Boolean = false,
+    successMessage: String? = null,
+    compact: Boolean = false,
+    fitContent: Boolean = false,
 ) {
     AlpineInputField(
         value = value,
@@ -102,6 +123,10 @@ fun AlpineTextField(
         multiline = false,
         minLines = 1,
         supportingText = supportingText,
+        isSuccess = isSuccess,
+        successMessage = successMessage,
+        compact = compact,
+        fitContent = fitContent,
     )
 }
 
@@ -117,7 +142,7 @@ fun AlpineEmailField(
     readOnly: Boolean = false,
     isError: Boolean = false,
     errorMessage: String? = null,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
     imeAction: ImeAction = ImeAction.Next,
     keyboardActions: KeyboardActions = KeyboardActions.Default,
     leadingIcon: (@Composable (Color) -> Unit)? = null,
@@ -155,7 +180,7 @@ fun AlpineNumberField(
     readOnly: Boolean = false,
     isError: Boolean = false,
     errorMessage: String? = null,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
     allowDecimal: Boolean = false,
     allowNegative: Boolean = false,
     imeAction: ImeAction = ImeAction.Next,
@@ -185,23 +210,25 @@ fun AlpineNumberField(
             imeAction = imeAction,
         ),
         keyboardActions = keyboardActions,
-        leadingIcon = if (stepper) {
+        leadingIcon = if (stepper) null else leadingIcon,
+        trailingIcon = if (stepper) null else trailingIcon,
+        leadingAction = if (stepper) {
             { tint ->
                 AlpineStepperButton(enabled && onDecrement != null, tint, decrement = true) {
                     onDecrement?.invoke()
                 }
             }
         } else {
-            leadingIcon
+            null
         },
-        trailingIcon = if (stepper) {
+        trailingAction = if (stepper) {
             { tint ->
                 AlpineStepperButton(enabled && onIncrement != null, tint, decrement = false) {
                     onIncrement?.invoke()
                 }
             }
         } else {
-            trailingIcon
+            null
         },
         multiline = false,
         minLines = 1,
@@ -221,7 +248,7 @@ fun AlpinePasswordField(
     readOnly: Boolean = false,
     isError: Boolean = false,
     errorMessage: String? = null,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
     imeAction: ImeAction = ImeAction.Done,
     keyboardActions: KeyboardActions = KeyboardActions.Default,
     leadingIcon: (@Composable (Color) -> Unit)? = null,
@@ -269,7 +296,7 @@ fun AlpineTextArea(
     readOnly: Boolean = false,
     isError: Boolean = false,
     errorMessage: String? = null,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
     minLines: Int = 5,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     keyboardActions: KeyboardActions = KeyboardActions.Default,
@@ -312,40 +339,81 @@ internal fun AlpineInputField(
     keyboardActions: KeyboardActions,
     leadingIcon: (@Composable (Color) -> Unit)? = null,
     trailingIcon: (@Composable (Color) -> Unit)? = null,
+    leadingAction: (@Composable (Color) -> Unit)? = null,
     trailingAction: (@Composable (Color) -> Unit)? = null,
     visualTransformation: VisualTransformation = VisualTransformation.None,
     multiline: Boolean,
     minLines: Int,
     supportingText: String? = null,
+    pill: Boolean = false,
+    compact: Boolean = false,
+    fitContent: Boolean = false,
+    isSuccess: Boolean = false,
+    successMessage: String? = null,
 ) {
     val colors = alpineColors(darkTheme)
+    val reduced = rememberAlpineReducedMotion()
+    val haptics = rememberAlpineHaptics()
     val interactionSource = remember { MutableInteractionSource() }
     val focused by interactionSource.collectIsFocusedAsState()
     val invalidDescription = stringResource(R.string.alpine_input_invalid)
     val visibleLabel = alpineVisibleInputLabel(label)
     val accessibleName = visibleLabel ?: placeholder.takeIf { it.isNotBlank() }.orEmpty()
-    val borderColor = when {
+    val targetBorder = when {
         !enabled -> colors.hairline
         isError -> colors.error.fg
+        isSuccess -> colors.positive
         focused -> colors.accent.focus
         else -> colors.borderStrong
     }
-    val borderWidth = if ((focused && enabled) || isError) 2.dp else 1.dp
+    val borderColor by animateColorAsState(
+        targetValue = targetBorder,
+        animationSpec = tween(if (reduced) AlpineMotion.ReducedMotionMs else 150, easing = AlpineMotion.DecelerateEasing),
+        label = "input border color",
+    )
+    val borderWidth by animateDpAsState(
+        targetValue = if ((focused && enabled) || isError || isSuccess) 2.dp else 1.dp,
+        animationSpec = tween(if (reduced) AlpineMotion.ReducedMotionMs else 150, easing = AlpineMotion.DecelerateEasing),
+        label = "input border width",
+    )
     val fill = if (enabled) colors.surface else colors.surfaceSubtle
     val textColor = if (enabled) colors.textPrimary else colors.textDisabled
     val labelColor = when {
         isError -> colors.error.fg
+        isSuccess -> colors.positive
         focused && enabled -> colors.accent.accentText
         else -> colors.textSecondary
     }
-    val fieldMinHeight = if (multiline) (minLines * 22 + 24).dp.coerceAtLeast(136.dp) else 56.dp
+    val fieldMinHeight = when {
+        multiline -> (minLines * 22 + 24).dp.coerceAtLeast(136.dp)
+        compact -> 44.dp
+        else -> 56.dp
+    }
     val textAlignment = if (multiline) Alignment.TopStart else Alignment.CenterStart
+    val shake = remember { Animatable(0f) }
+    val density = LocalDensity.current
+    val shakePx = with(density) { 6.dp.toPx() }
+    LaunchedEffect(isError) {
+        if (isError) {
+            haptics.reject()
+            if (!reduced) {
+                repeat(3) {
+                    shake.animateTo(shakePx, tween(53))
+                    shake.animateTo(-shakePx, tween(53))
+                }
+                shake.animateTo(0f, tween(53))
+            }
+        }
+    }
+    LaunchedEffect(focused) {
+        if (focused) haptics.tick()
+    }
 
     Column(modifier = modifier) {
         if (visibleLabel != null) {
             AlpineText(
                 text = visibleLabel,
-                modifier = Modifier.testTag(AlpineInputLabelTag),
+                modifier = Modifier.testTag(AlpineInputLabelTag).alpha(if (enabled) 1f else 0.72f),
                 style = AlpineTypography.Default.labelMedium,
                 color = labelColor,
             )
@@ -355,8 +423,9 @@ internal fun AlpineInputField(
             value = value,
             onValueChange = onValueChange,
             modifier = Modifier
-                .fillMaxWidth()
+                .then(if (fitContent) Modifier else Modifier.fillMaxWidth())
                 .heightIn(min = fieldMinHeight)
+                .graphicsLayer { translationX = shake.value }
                 .testTag(AlpineInputFieldTag)
                 .semantics {
                     if (accessibleName.isNotBlank()) contentDescription = accessibleName
@@ -375,18 +444,21 @@ internal fun AlpineInputField(
             decorationBox = { innerTextField ->
                 Row(
                     modifier = Modifier
-                        .fillMaxWidth()
+                        .then(if (fitContent) Modifier else Modifier.fillMaxWidth())
                         .heightIn(min = fieldMinHeight)
-                        .clip(FieldShape)
+                        .clip(if (pill) RoundedCornerShape(999.dp) else FieldShape)
                         .background(fill)
-                        .border(borderWidth, borderColor, FieldShape)
+                        .border(borderWidth, borderColor, if (pill) RoundedCornerShape(999.dp) else FieldShape)
                         .padding(
                             horizontal = 16.dp,
                             vertical = if (multiline) 12.dp else 4.dp,
                         ),
                     verticalAlignment = if (multiline) Alignment.Top else Alignment.CenterVertically,
                 ) {
-                    if (leadingIcon != null) {
+                    if (leadingAction != null) {
+                        leadingAction(colors.textSecondary)
+                        Spacer(Modifier.width(8.dp))
+                    } else if (leadingIcon != null) {
                         Box(
                             Modifier
                                 .size(20.dp)
@@ -397,7 +469,7 @@ internal fun AlpineInputField(
                     }
                     Box(
                         modifier = Modifier
-                            .weight(1f)
+                            .then(if (fitContent) Modifier else Modifier.weight(1f))
                             .then(
                                 if (multiline) {
                                     Modifier.defaultMinSize(minHeight = (minLines * 22).dp)
@@ -410,13 +482,15 @@ internal fun AlpineInputField(
                         if (value.isEmpty() && placeholder.isNotEmpty()) {
                             AlpineText(
                                 text = placeholder,
-                                modifier = Modifier.testTag(AlpineInputPlaceholderTag),
+                                modifier = Modifier.testTag(AlpineInputPlaceholderTag).alpha(0.88f),
                                 style = AlpineTypography.Default.bodyLarge,
                                 color = colors.textMuted,
                             )
                         }
                         Box(
-                            modifier = if (multiline) {
+                            modifier = if (fitContent) {
+                                Modifier.wrapContentHeight(Alignment.CenterVertically)
+                            } else if (multiline) {
                                 Modifier.fillMaxWidth()
                             } else {
                                 Modifier
@@ -437,27 +511,45 @@ internal fun AlpineInputField(
                             contentAlignment = Alignment.Center,
                         ) { trailingIcon(colors.textSecondary) }
                     }
+                    if (isSuccess && !isError) {
+                        Spacer(Modifier.width(8.dp))
+                        AlpineCheckIcon(colors.positive)
+                    }
                     if (trailingAction != null) trailingAction(colors.textSecondary)
                 }
             },
         )
         val helper = when {
             isError && !errorMessage.isNullOrBlank() -> errorMessage
+            isSuccess && !successMessage.isNullOrBlank() -> successMessage
             !supportingText.isNullOrBlank() -> supportingText
             else -> null
         }
-        if (helper != null) {
-            Spacer(Modifier.height(4.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (isError) {
-                    AlpineWarningIcon(colors.error.fg)
-                    Spacer(Modifier.width(4.dp))
+        AnimatedVisibility(
+            visible = helper != null,
+            enter = fadeIn(tween(if (reduced) AlpineMotion.ReducedMotionMs else 150)),
+            exit = fadeOut(tween(if (reduced) AlpineMotion.ReducedMotionMs else 150)),
+        ) {
+            Column {
+                Spacer(Modifier.height(4.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (isError) {
+                        AlpineWarningIcon(colors.error.fg)
+                        Spacer(Modifier.width(4.dp))
+                    } else if (isSuccess) {
+                        AlpineCheckIcon(colors.positive)
+                        Spacer(Modifier.width(4.dp))
+                    }
+                    AlpineText(
+                        text = helper.orEmpty(),
+                        style = AlpineTypography.Default.caption,
+                        color = when {
+                            isError -> colors.error.fg
+                            isSuccess -> colors.positive
+                            else -> colors.textMuted
+                        },
+                    )
                 }
-                AlpineText(
-                    text = helper,
-                    style = AlpineTypography.Default.caption,
-                    color = if (isError) colors.error.fg else colors.textMuted,
-                )
             }
         }
     }
@@ -470,9 +562,13 @@ private fun AlpineStepperButton(
     decrement: Boolean,
     onClick: () -> Unit,
 ) {
+    val description = stringResource(
+        if (decrement) R.string.alpine_stepper_decrement else R.string.alpine_stepper_increment,
+    )
     Box(
         modifier = Modifier
             .size(48.dp)
+            .semantics { contentDescription = description }
             .clip(CircleShape)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
@@ -506,27 +602,35 @@ private fun AlpinePasswordVisibilityButton(
             ),
         contentAlignment = Alignment.Center,
     ) {
-        Canvas(Modifier.size(24.dp).clearAndSetSemantics {}) {
-            val unit = size.minDimension / 24f
-            val outline = Path().apply {
-                moveTo(2f * unit, 12f * unit)
-                cubicTo(4.7f * unit, 8.2f * unit, 8.2f * unit, 6f * unit, 12f * unit, 6f * unit)
-                cubicTo(15.8f * unit, 6f * unit, 19.3f * unit, 8.2f * unit, 22f * unit, 12f * unit)
-                cubicTo(19.3f * unit, 15.8f * unit, 15.8f * unit, 18f * unit, 12f * unit, 18f * unit)
-                cubicTo(8.2f * unit, 18f * unit, 4.7f * unit, 15.8f * unit, 2f * unit, 12f * unit)
-                close()
-            }
-            val stroke = Stroke(width = 1.8f * unit, cap = StrokeCap.Round, join = StrokeJoin.Round)
-            drawPath(outline, tint, style = stroke)
-            drawCircle(tint, radius = 2.8f * unit, center = androidx.compose.ui.geometry.Offset(12f * unit, 12f * unit), style = stroke)
-            if (visible) {
-                drawLine(
-                    color = tint,
-                    start = androidx.compose.ui.geometry.Offset(3f * unit, 3f * unit),
-                    end = androidx.compose.ui.geometry.Offset(21f * unit, 21f * unit),
-                    strokeWidth = 1.8f * unit,
-                    cap = StrokeCap.Round,
-                )
+        AnimatedContent(
+            targetState = visible,
+            transitionSpec = {
+                fadeIn(tween(120)) togetherWith fadeOut(tween(120))
+            },
+            label = "password eye",
+        ) { shown ->
+            Canvas(Modifier.size(24.dp).clearAndSetSemantics {}) {
+                val unit = size.minDimension / 24f
+                val outline = Path().apply {
+                    moveTo(2f * unit, 12f * unit)
+                    cubicTo(4.7f * unit, 8.2f * unit, 8.2f * unit, 6f * unit, 12f * unit, 6f * unit)
+                    cubicTo(15.8f * unit, 6f * unit, 19.3f * unit, 8.2f * unit, 22f * unit, 12f * unit)
+                    cubicTo(19.3f * unit, 15.8f * unit, 15.8f * unit, 18f * unit, 12f * unit, 18f * unit)
+                    cubicTo(8.2f * unit, 18f * unit, 4.7f * unit, 15.8f * unit, 2f * unit, 12f * unit)
+                    close()
+                }
+                val stroke = Stroke(width = 1.8f * unit, cap = StrokeCap.Round, join = StrokeJoin.Round)
+                drawPath(outline, tint, style = stroke)
+                drawCircle(tint, radius = 2.8f * unit, center = androidx.compose.ui.geometry.Offset(12f * unit, 12f * unit), style = stroke)
+                if (shown) {
+                    drawLine(
+                        color = tint,
+                        start = androidx.compose.ui.geometry.Offset(3f * unit, 3f * unit),
+                        end = androidx.compose.ui.geometry.Offset(21f * unit, 21f * unit),
+                        strokeWidth = 1.8f * unit,
+                        cap = StrokeCap.Round,
+                    )
+                }
             }
         }
     }

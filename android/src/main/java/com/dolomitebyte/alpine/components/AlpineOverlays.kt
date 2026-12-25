@@ -1,5 +1,6 @@
 package com.dolomitebyte.alpine.components
 
+import com.dolomitebyte.alpine.components.theme.alpineDarkTheme
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -9,7 +10,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -39,6 +39,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -46,6 +47,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.dolomitebyte.alpine.components.theme.AlpineTypography
 import com.dolomitebyte.alpine.components.theme.alpineColors
+import com.dolomitebyte.alpine.components.theme.rememberAlpineReducedMotion
 
 data class AlpineChoiceOption(
     val id: String,
@@ -62,7 +64,7 @@ fun AlpineBottomSheet(
     modifier: Modifier = Modifier,
     title: String? = null,
     subtitle: String? = null,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
     showClose: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -90,7 +92,7 @@ fun AlpineBottomSheet(
             Modifier
                 .fillMaxWidth()
                 .windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime))
-                .padding(horizontal = 24.dp, vertical = 8.dp),
+                .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 12.dp),
         ) {
             if (!title.isNullOrBlank() || showClose) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -121,6 +123,85 @@ fun AlpineBottomSheet(
     }
 }
 
+/** Inline L3 sheet chrome for previews and screenshot sheets. */
+@Composable
+fun AlpineBottomSheetContainer(
+    modifier: Modifier = Modifier,
+    title: String? = null,
+    darkTheme: Boolean = alpineDarkTheme(),
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val colors = alpineColors(darkTheme)
+    val shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .alpineL3Surface(colors, shape, fill = colors.sheetSurface, border = colors.borderStrong)
+            .padding(horizontal = 20.dp, vertical = 12.dp),
+    ) {
+        Box(
+            Modifier
+                .align(Alignment.CenterHorizontally)
+                .padding(bottom = 12.dp)
+                .size(width = 36.dp, height = 4.dp)
+                .clip(RoundedCornerShape(999.dp))
+                .background(colors.borderStrong),
+        )
+        if (!title.isNullOrBlank()) {
+            AlpineText(title, AlpineTypography.Default.titleLarge, color = colors.textPrimary)
+            Spacer(Modifier.height(12.dp))
+        }
+        content()
+    }
+}
+
+/** Filter sheet that uses the same borderless surface2 period pills. */
+@Composable
+fun AlpineFilterSheet(
+    title: String,
+    options: List<String>,
+    selectedIndex: Int,
+    onSelected: (Int) -> Unit,
+    onDismissRequest: () -> Unit,
+    modifier: Modifier = Modifier,
+    darkTheme: Boolean = alpineDarkTheme(),
+) {
+    AlpineBottomSheet(
+        onDismissRequest = onDismissRequest,
+        modifier = modifier,
+        title = title,
+        darkTheme = darkTheme,
+        showClose = true,
+    ) {
+        AlpinePeriodPicker(
+            items = options,
+            selectedIndex = selectedIndex,
+            onSelected = onSelected,
+            darkTheme = darkTheme,
+        )
+    }
+}
+
+/** Inline filter sheet chrome for previews and screenshot sheets. */
+@Composable
+fun AlpineFilterSheetContainer(
+    title: String,
+    options: List<String>,
+    selectedIndex: Int,
+    onSelected: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+    darkTheme: Boolean = alpineDarkTheme(),
+) {
+    AlpineBottomSheetContainer(modifier = modifier, title = title, darkTheme = darkTheme) {
+        AlpinePeriodPicker(
+            items = options,
+            selectedIndex = selectedIndex,
+            onSelected = onSelected,
+            darkTheme = darkTheme,
+        )
+    }
+}
+
 /** Single select choice sheet used by dropdowns and settings. */
 @Composable
 fun AlpineChoiceSheet(
@@ -131,7 +212,7 @@ fun AlpineChoiceSheet(
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
     primaryActionText: String? = null,
     onPrimaryAction: (() -> Unit)? = null,
     showClose: Boolean = true,
@@ -155,7 +236,7 @@ fun AlpineChoiceSheet(
             Spacer(Modifier.height(12.dp))
         }
         if (options.isEmpty()) {
-            AlpineText("No options available", AlpineTypography.Default.bodyMedium, color = alpineColors(darkTheme).textMuted)
+            AlpineText(stringResource(R.string.alpine_dropdown_empty), AlpineTypography.Default.bodyMedium, color = alpineColors(darkTheme).textMuted)
         } else {
             Column(
                 Modifier
@@ -194,7 +275,7 @@ fun AlpineInputDialog(
     errorText: String? = null,
     supportingText: String? = null,
     confirmEnabled: Boolean = value.isNotBlank() && errorText.isNullOrBlank(),
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
     extraContent: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
     AlpineAlertDialog(
@@ -227,7 +308,7 @@ fun AlpinePopupMenu(
     expanded: Boolean,
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = alpineColors(darkTheme)
@@ -249,7 +330,7 @@ fun AlpinePopupMenuItem(
     icon: (@Composable (Color) -> Unit)? = null,
     destructive: Boolean = false,
     enabled: Boolean = true,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
 ) {
     val colors = alpineColors(darkTheme)
     val tint = when {
@@ -277,20 +358,41 @@ fun AlpinePopupMenuItem(
 @Composable
 fun AlpineSkeleton(
     modifier: Modifier = Modifier,
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    radius: Dp = 12.dp,
+    darkTheme: Boolean = alpineDarkTheme(),
+    radius: Dp = 6.dp,
 ) {
     val colors = alpineColors(darkTheme)
-    val pulse by rememberInfiniteTransition(label = "skeleton").animateFloat(
-        initialValue = 0.45f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(900, easing = LinearEasing), RepeatMode.Reverse),
-        label = "skeleton pulse",
-    )
+    val reduced = rememberAlpineReducedMotion()
+    val sweep = if (reduced) {
+        0f
+    } else {
+        rememberInfiniteTransition(label = "skeleton").animateFloat(
+            initialValue = 0f,
+            targetValue = 1f,
+            animationSpec = infiniteRepeatable(tween(1600, easing = LinearEasing), RepeatMode.Restart),
+            label = "skeleton sweep",
+        ).value
+    }
     Box(
         modifier
             .clip(RoundedCornerShape(radius))
-            .background(colors.surfaceElevated.copy(alpha = pulse)),
+            .background(colors.surface)
+            .drawBehind {
+                if (reduced) return@drawBehind
+                val band = size.width * 0.40f
+                val x = (size.width + band) * sweep - band
+                drawRect(
+                    brush = androidx.compose.ui.graphics.Brush.horizontalGradient(
+                        colors = listOf(
+                            Color.Transparent,
+                            colors.surface2.copy(alpha = 0.40f),
+                            Color.Transparent,
+                        ),
+                        startX = x,
+                        endX = x + band,
+                    ),
+                )
+            },
     )
 }
 
@@ -302,7 +404,7 @@ fun AlpineEmptyState(
     modifier: Modifier = Modifier,
     actionLabel: String? = null,
     onAction: (() -> Unit)? = null,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
     illustration: (@Composable () -> Unit)? = null,
 ) {
     val colors = alpineColors(darkTheme)
@@ -337,7 +439,7 @@ fun AlpineOnboardingShell(
     onSkip: () -> Unit,
     onNext: () -> Unit,
     modifier: Modifier = Modifier,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
     nextLabel: String = if (currentPage >= slides.lastIndex) "Start" else "Next",
     skipLabel: String = "Skip",
 ) {
@@ -397,5 +499,5 @@ fun AlpineOnboardingSlider(
     onSkip: () -> Unit,
     onNext: () -> Unit,
     modifier: Modifier = Modifier,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
 ) = AlpineOnboardingShell(slides, currentPage, onSkip, onNext, modifier, darkTheme)

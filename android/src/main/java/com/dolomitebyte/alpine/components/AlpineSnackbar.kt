@@ -1,11 +1,14 @@
 package com.dolomitebyte.alpine.components
 
+import com.dolomitebyte.alpine.components.theme.alpineDarkTheme
 import android.content.res.Configuration
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -36,6 +39,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -48,13 +52,15 @@ import androidx.compose.ui.unit.dp
 import com.dolomitebyte.alpine.components.theme.AlpineColorScheme
 import com.dolomitebyte.alpine.components.theme.AlpineTheme
 import com.dolomitebyte.alpine.components.theme.AlpineTypography
+import com.dolomitebyte.alpine.components.theme.AlpineMotion
 import com.dolomitebyte.alpine.components.theme.alpineColors
+import com.dolomitebyte.alpine.components.theme.rememberAlpineReducedMotion
 import kotlinx.coroutines.delay
 
 /** The visual tone of an [AlpineSnackbar]. */
 enum class AlpineSnackbarVariant { Default, Info, Warning, Success, Error, Undo }
 
-private val SnackbarShape = RoundedCornerShape(16.dp)
+private val SnackbarShape = RoundedCornerShape(12.dp)
 
 private data class SnackbarColors(
     val surface: Color,
@@ -64,20 +70,24 @@ private data class SnackbarColors(
     val action: Color,
 )
 
-private fun snackbarColors(variant: AlpineSnackbarVariant, colors: AlpineColorScheme): SnackbarColors = when (variant) {
+private fun snackbarColors(variant: AlpineSnackbarVariant, colors: AlpineColorScheme): SnackbarColors {
+    val inverseSurface = if (colors.dark) Color(0xFFF3F4F6) else Color(0xFF0B0C0E)
+    val inverseText = if (colors.dark) Color(0xFF0B0C0E) else Color(0xFFF3F4F6)
+    val inverseAction = colors.accent.primary
+    return when (variant) {
     AlpineSnackbarVariant.Default, AlpineSnackbarVariant.Undo -> SnackbarColors(
-        surface = colors.surfaceElevated,
-        text = colors.textPrimary,
-        icon = colors.accent.accentText,
-        border = colors.hairline,
-        action = colors.accent.accentText,
+        surface = inverseSurface,
+        text = inverseText,
+        icon = inverseAction,
+        border = Color.Transparent,
+        action = inverseAction,
     )
     AlpineSnackbarVariant.Info -> SnackbarColors(
-        surface = colors.surfaceElevated,
-        text = colors.textPrimary,
-        icon = colors.accent.accentText,
-        border = colors.hairline,
-        action = colors.accent.accentText,
+        surface = inverseSurface,
+        text = inverseText,
+        icon = inverseAction,
+        border = Color.Transparent,
+        action = inverseAction,
     )
     AlpineSnackbarVariant.Warning -> SnackbarColors(
         surface = colors.warning.bg,
@@ -100,6 +110,7 @@ private fun snackbarColors(variant: AlpineSnackbarVariant, colors: AlpineColorSc
         border = colors.error.border,
         action = colors.error.fg,
     )
+    }
 }
 
 /**
@@ -117,7 +128,7 @@ fun AlpineSnackbar(
     onAction: (() -> Unit)? = null,
     secondaryActionText: String? = null,
     onSecondaryAction: (() -> Unit)? = null,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
 ) {
     if (message.isBlank()) return
     require((actionText == null && onAction == null) || (!actionText.isNullOrBlank() && onAction != null)) {
@@ -135,11 +146,14 @@ fun AlpineSnackbar(
     BoxWithConstraints(
         modifier = modifier
             .widthIn(max = 560.dp)
-            .clip(SnackbarShape)
-            .background(colors.surface)
-            .border(1.dp, colors.border, SnackbarShape)
+            .alpineL3Surface(
+                scheme,
+                SnackbarShape,
+                fill = colors.surface,
+                border = if (colors.border == Color.Transparent) Color.Transparent else colors.border,
+            )
             .semantics { liveRegion = LiveRegionMode.Polite }
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = 16.dp, vertical = 13.dp),
     ) {
         val stacked = maxWidth < 340.dp && hasActions
         if (stacked) {
@@ -244,18 +258,25 @@ fun AlpineSnackbarOverlay(
     onAction: (() -> Unit)? = null,
     secondaryActionText: String? = null,
     onSecondaryAction: (() -> Unit)? = null,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
     alignment: Alignment = Alignment.BottomCenter,
     edgePadding: PaddingValues = PaddingValues(16.dp),
     offset: DpOffset = DpOffset.Zero,
     windowInsets: WindowInsets = WindowInsets.safeDrawing,
-    durationMillis: Long? = 4_000L,
+    durationMillis: Long? = null,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val dismiss by rememberUpdatedState(onDismissRequest)
-    LaunchedEffect(visible, message, durationMillis) {
-        if (visible && durationMillis != null) {
-            delay(durationMillis)
+    val reduced = rememberAlpineReducedMotion()
+    val hold = durationMillis ?: if (actionText.isNullOrBlank()) {
+        AlpineMotion.ToastHoldMs.toLong()
+    } else {
+        AlpineMotion.ToastActionHoldMs.toLong()
+    }
+    val motionMs = if (reduced) AlpineMotion.ReducedMotionMs else AlpineMotion.ToastMs
+    LaunchedEffect(visible, message, hold) {
+        if (visible) {
+            delay(hold)
             dismiss()
         }
     }
@@ -267,9 +288,19 @@ fun AlpineSnackbarOverlay(
                 .align(alignment)
                 .windowInsetsPadding(windowInsets)
                 .padding(edgePadding)
-                .offset(offset.x, offset.y),
-            enter = fadeIn() + slideInVertically { it / 4 },
-            exit = fadeOut() + slideOutVertically { it / 4 },
+                .offset(offset.x, offset.y)
+                .pointerInput(visible) {
+                    var dragged = 0f
+                    detectVerticalDragGestures(
+                        onDragStart = { dragged = 0f },
+                        onVerticalDrag = { _, dragAmount ->
+                            dragged += dragAmount
+                            if (dragged > 24.dp.toPx()) dismiss()
+                        },
+                    )
+                },
+            enter = fadeIn(tween(motionMs)) + slideInVertically(tween(motionMs)) { it },
+            exit = fadeOut(tween(motionMs)) + slideOutVertically(tween(motionMs)) { it },
         ) {
             AlpineSnackbar(
                 message = message,

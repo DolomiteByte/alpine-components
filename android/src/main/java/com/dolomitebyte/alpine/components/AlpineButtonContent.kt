@@ -17,10 +17,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.dolomitebyte.alpine.components.theme.AlpineManrope
 import com.dolomitebyte.alpine.components.theme.AlpineTypography
+import com.dolomitebyte.alpine.components.theme.rememberAlpineReducedMotion
 
 @Composable
 internal fun AlpineButtonContent(
@@ -30,6 +36,7 @@ internal fun AlpineButtonContent(
     trailingIcon: (@Composable (Color) -> Unit)?,
     loading: Boolean,
     defaultTrailingIcon: (@Composable () -> Unit)? = null,
+    textStyle: TextStyle = AlpineTypography.Default.labelLarge,
 ) {
     Row(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -42,7 +49,7 @@ internal fun AlpineButtonContent(
         }
         AlpineText(
             text = text,
-            style = AlpineTypography.Default.labelLarge.copy(textAlign = TextAlign.Center),
+            style = textStyle.copy(textAlign = TextAlign.Center),
             color = color,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
@@ -58,16 +65,45 @@ internal fun AlpineButtonContent(
 }
 
 @Composable
-internal fun AlpineButtonLoadingIndicator(color: Color) {
-    val rotation by rememberInfiniteTransition(label = "Alpine loading").animateFloat(
-        initialValue = 0f,
-        targetValue = 360f,
-        animationSpec = infiniteRepeatable(tween(durationMillis = 900, easing = LinearEasing)),
-        label = "Alpine loading rotation",
-    )
-    Canvas(Modifier.size(20.dp)) {
-        val stroke = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round)
-        drawArc(color.copy(alpha = 0.28f), 0f, 360f, false, style = stroke)
-        drawArc(color, rotation - 90f, 250f, false, style = stroke)
+internal fun AlpineButtonLoadingIndicator(
+    color: Color,
+    size: Dp = 18.dp,
+) {
+    val reduced = rememberAlpineReducedMotion()
+    val rotation = if (reduced) {
+        0f
+    } else {
+        rememberInfiniteTransition(label = "Alpine loading").animateFloat(
+            initialValue = 0f,
+            targetValue = 360f,
+            animationSpec = infiniteRepeatable(tween(durationMillis = 900, easing = LinearEasing)),
+            label = "Alpine loading rotation",
+        ).value
     }
+    Canvas(Modifier.size(size)) {
+        val stroke = Stroke(width = 2.4.dp.toPx(), cap = StrokeCap.Round)
+        drawArc(color.copy(alpha = 0.28f), 0f, 360f, false, style = stroke)
+        drawArc(color, rotation - 90f, 270f, false, style = stroke)
+    }
+}
+
+internal fun alpineButtonTextStyle(size: AlpineButtonSize): TextStyle = when (size) {
+    AlpineButtonSize.Sm -> TextStyle(
+        fontFamily = AlpineManrope,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 13.sp,
+        lineHeight = 18.sp,
+    )
+    AlpineButtonSize.Md -> TextStyle(
+        fontFamily = AlpineManrope,
+        fontWeight = FontWeight.Bold,
+        fontSize = 15.sp,
+        lineHeight = 20.sp,
+    )
+    AlpineButtonSize.Lg -> TextStyle(
+        fontFamily = AlpineManrope,
+        fontWeight = FontWeight.Bold,
+        fontSize = 15.sp,
+        lineHeight = 20.sp,
+    )
 }

@@ -1,14 +1,7 @@
 package com.dolomitebyte.alpine.components
 
+import com.dolomitebyte.alpine.components.theme.alpineDarkTheme
 import android.content.res.Configuration
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
@@ -21,9 +14,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -31,8 +21,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
@@ -41,11 +29,9 @@ import com.dolomitebyte.alpine.components.theme.AlpineTheme
 import com.dolomitebyte.alpine.components.theme.AlpineTypography
 import com.dolomitebyte.alpine.components.theme.alpineColors
 
-private val PremiumShape = RoundedCornerShape(16.dp)
-
 /**
- * Highlighted upgrade card. The entire card is one action.
- * [animateGradient] slowly shifts the accent gradient; pass false for a static surface.
+ * Flat premium tile. Transparent on canvas, 0 dp corners, cobalt hairline.
+ * [animateGradient] is kept for source compatibility and is ignored in v2-alpha.
  */
 @Composable
 fun AlpinePremiumCard(
@@ -58,7 +44,7 @@ fun AlpinePremiumCard(
     benefits: List<String> = emptyList(),
     icon: (@Composable (Color) -> Unit)? = null,
     enabled: Boolean = true,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
     animateGradient: Boolean = true,
 ) {
     require(title.isNotBlank()) { "AlpinePremiumCard needs a title" }
@@ -67,73 +53,45 @@ fun AlpinePremiumCard(
     val colors = alpineColors(darkTheme)
     val interactions = remember { MutableInteractionSource() }
     val focused by interactions.collectIsFocusedAsState()
-    val drift = if (animateGradient && enabled) {
-        rememberInfiniteTransition(label = "premium").animateFloat(
-            initialValue = 0f,
-            targetValue = 1f,
-            animationSpec = infiniteRepeatable(tween(40_000, easing = LinearEasing), RepeatMode.Reverse),
-            label = "premium drift",
-        ).value
-    } else {
-        0.35f
-    }
-    val brush = Brush.linearGradient(
-        colors = listOf(colors.accent.primary, colors.accent.primaryContainer, colors.accent.primary),
-        start = androidx.compose.ui.geometry.Offset(drift * 200f, 0f),
-        end = androidx.compose.ui.geometry.Offset(400f + drift * 80f, 280f),
-    )
+    @Suppress("UNUSED_VARIABLE")
+    val unusedMotion = animateGradient
 
     Column(
         modifier = modifier
             .fillMaxWidth()
             .alpha(if (enabled) 1f else 0.5f)
-            .alpineFocusRing(focused, colors.accent.focus, 16.dp, enabled)
-            .clip(PremiumShape)
-            .background(brush)
-            .border(1.dp, colors.hairline, PremiumShape)
+            .alpineFocusRing(focused, colors.accent.focus, 0.dp, enabled)
+            .alpineFlatTile(colors, border = colors.accent.primary.copy(alpha = if (colors.dark) 0.70f else 0.55f))
             .clickable(
                 interactionSource = interactions,
-                indication = ripple(color = Color.White),
+                indication = ripple(color = colors.accent.primary),
                 enabled = enabled,
                 role = Role.Button,
                 onClick = onClick,
             )
-            .padding(16.dp),
+            .padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Box(
-                Modifier
-                    .size(40.dp)
-                    .clip(CircleShape)
-                    .background(Color.White.copy(alpha = 0.18f)),
-                contentAlignment = Alignment.Center,
-            ) {
-                if (icon != null) icon(Color.White) else AlpineCheckIcon(Color.White)
+            if (icon != null) {
+                AlpineIconWell(tone = AlpineIconWellTone.Accent, darkTheme = darkTheme) { icon(it) }
             }
             Column(Modifier.weight(1f)) {
                 if (!eyebrow.isNullOrBlank()) {
-                    AlpineText(eyebrow, AlpineTypography.Default.caption, color = Color.White.copy(alpha = 0.86f))
+                    AlpineText(eyebrow.uppercase(), AlpineTypography.Default.caption, color = colors.accent.accentText)
                     Spacer(Modifier.height(4.dp))
                 }
-                AlpineText(title, AlpineTypography.Default.titleMedium, color = Color.White)
+                AlpineText(title, AlpineTypography.Default.titleLarge, color = colors.textPrimary)
             }
         }
-        AlpineText(description, AlpineTypography.Default.bodyMedium, color = Color.White.copy(alpha = 0.90f))
+        AlpineText(description, AlpineTypography.Default.bodyMedium, color = colors.textSecondary)
         benefits.filter { it.isNotBlank() }.forEach { benefit ->
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                AlpineCheckIcon(Color.White)
-                AlpineText(benefit, AlpineTypography.Default.bodyMedium, color = Color.White)
+                AlpineCheckIcon(colors.accent.accentText)
+                AlpineText(benefit, AlpineTypography.Default.bodyMedium, color = colors.textPrimary)
             }
         }
-        Box(
-            Modifier
-                .clip(RoundedCornerShape(12.dp))
-                .background(Color.White)
-                .padding(horizontal = 16.dp, vertical = 10.dp),
-        ) {
-            AlpineText(actionText, AlpineTypography.Default.labelLarge, color = colors.accent.primary)
-        }
+        AlpineText(actionText, AlpineTypography.Default.labelLarge, color = colors.accent.accentText)
     }
 }
 
@@ -145,12 +103,11 @@ private fun AlpinePremiumCardPreview() {
     AlpineTheme(darkTheme = dark) {
         Box(Modifier.padding(16.dp)) {
             AlpinePremiumCard(
-                title = "Premium freischalten",
-                description = "Ohne Werbung und mit unbegrenzten Dokumentfunktionen.",
+                title = "Unlock Unlimited History",
+                description = "Encrypted cloud backup, PDF reports and zero ads.",
                 actionText = "Premium ansehen",
                 onClick = {},
-                eyebrow = "7 Tage kostenlos",
-                benefits = listOf("Ruhige Nutzung ohne Werbung", "Unbegrenzte Dokumentfunktionen"),
+                eyebrow = "THERABUDDY PRO",
                 darkTheme = dark,
                 animateGradient = false,
             )

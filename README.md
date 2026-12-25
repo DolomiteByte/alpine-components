@@ -1,6 +1,6 @@
 # alpine-components
 
-Public DolomiteByte components for Web, Android, and iOS. Version 1.0.1 implements the Alpine v1.0 design system: shared Dark and Light tokens, five app accent presets, Space Grotesk and Manrope type, a 4 dp spacing grid, and the 54 generic Alpine Core components. Web components and iOS components will be added as separate installable packages.
+Public DolomiteByte components for Web, Android, and iOS. Version 2.0.0-alpha implements the Alpine v2-alpha design system: shared Dark and Light tokens, five app accent presets, Space Grotesk and Manrope type, a 4 dp spacing grid, flat 0 dp border tiles, and L3 overlays. Web components and iOS components will be added as separate installable packages.
 
 TheraBuddy domain patterns stay in the TheraBuddy app. This library remains generic and reusable.
 
@@ -38,7 +38,7 @@ Add the versioned Android module to your app's `build.gradle.kts`:
 
 ```kotlin
 dependencies {
-    implementation("com.github.DolomiteByte:alpine-components:1.0.1")
+    implementation("com.github.DolomiteByte:alpine-components:2.0.0-alpha")
 }
 ```
 
@@ -160,7 +160,7 @@ AlpineFabOverlay(
 
 ### Premium card
 
-`AlpinePremiumCard` is a highlighted upgrade card with the current accent gradient, white text, a benefit list, and a white action area. The background drifts gently over a 40-second round trip. Pass `animateGradient = false` for a static background. The full card is one accessible button with a bounded ripple; the action area is its visual call to action. It accepts custom copy, benefits, and an optional icon slot. The card uses a 16 dp radius and a uniform hairline.
+`AlpinePremiumCard` is a flat upgrade tile with a cobalt hairline, eyebrow, title, and supporting copy. The full card is one accessible button with a bounded ripple. It accepts custom copy, benefits, and an optional icon slot. The tile uses 0 dp corners, a transparent fill, and 0 dp elevation.
 
 ```kotlin
 import com.dolomitebyte.alpine.components.AlpinePremiumCard
@@ -208,7 +208,7 @@ The caller owns dialog visibility. The close button, outside tap, and Back call 
 
 ### Snackbars
 
-`AlpineSnackbar` stays only as wide as its content, up to 560 dp. Default, info, warning, success, error, and undo variants support an optional icon, a main action, a secondary action, or no actions. The surface uses `surfaceElevated` and a hairline. Long messages wrap, and action buttons move below the text on narrow screens.
+`AlpineSnackbar` and `AlpineToast` stay only as wide as their content, up to 560 dp. Default, info, warning, success, error, and undo variants support an optional icon, a main action, a secondary action, or no actions. The default toast uses inverse ink, a 12 dp radius, and L3 elevation. Long messages wrap, and action buttons move below the text on narrow screens.
 
 ```kotlin
 import com.dolomitebyte.alpine.components.AlpineSnackbar
@@ -392,7 +392,7 @@ All inputs are controlled: pass their current `value` and update it in `onValueC
 
 ### Bottom tabs
 
-`AlpineBottomTabs` follows TheraBuddy's expanding tab interaction: the selected tab grows into an Alpine blue pill with a white icon and Manrope label, while inactive tabs show only icons. The bar adapts to light and dark mode. Supply the selected index and handle navigation in `onTabSelected`. Three to five destinations are recommended for compact screens.
+`AlpineBottomTabs` shows an icon and label on every destination. The selected tab uses the accent color and a 24 x 2 dp top indicator. The bar adapts to light and dark mode. Supply the selected index and handle navigation in `onTabSelected`. Three to five destinations are recommended for compact screens.
 
 ```kotlin
 import androidx.compose.material.icons.Icons
@@ -496,7 +496,7 @@ The host app applies `darkMode` to its theme and passes it to the other Alpine c
 Build and publish the Android AAR to Maven Local:
 
 ```sh
-./gradlew :android:assembleRelease :android:publishReleasePublicationToMavenLocal
+./gradlew :android:assembleRelease :android:lintRelease :android:testDebugUnitTest :android:publishToMavenLocal
 ```
 
 Run unit tests, lint, and the Android assemble tasks:
@@ -511,7 +511,7 @@ Run the UI tests on an Android emulator:
 ./gradlew :android:connectedDebugAndroidTest
 ```
 
-See [CHANGELOG.md](CHANGELOG.md) for Alpine v1.0 additions and migration notes from 0.14.0. The bundled Manrope fonts are derived from [Google Fonts Manrope](https://github.com/google/fonts/tree/main/ofl/manrope) and retain their [SIL Open Font License](licenses/OFL-Manrope.txt). Space Grotesk is derived from [Google Fonts Space Grotesk](https://github.com/google/fonts/tree/main/ofl/spacegrotesk) and retains its [SIL Open Font License](licenses/OFL-SpaceGrotesk.txt).
+See [CHANGELOG.md](CHANGELOG.md) for Alpine v2-alpha additions and earlier release notes. The bundled Manrope fonts are derived from [Google Fonts Manrope](https://github.com/google/fonts/tree/main/ofl/manrope) and retain their [SIL Open Font License](licenses/OFL-Manrope.txt). Space Grotesk is derived from [Google Fonts Space Grotesk](https://github.com/google/fonts/tree/main/ofl/spacegrotesk) and retains its [SIL Open Font License](licenses/OFL-SpaceGrotesk.txt).
 
 ## License
 

@@ -144,7 +144,7 @@ class AlpineSnackbarTest {
                 offset = offset.value,
                 edgePadding = PaddingValues(0.dp),
                 windowInsets = WindowInsets(0, 0, 0, 0),
-                durationMillis = null,
+                durationMillis = 60_000L,
             ) {}
         }
 

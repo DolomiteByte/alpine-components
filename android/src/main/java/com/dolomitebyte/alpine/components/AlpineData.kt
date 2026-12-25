@@ -1,10 +1,10 @@
 package com.dolomitebyte.alpine.components
 
+import com.dolomitebyte.alpine.components.theme.alpineDarkTheme
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -50,7 +50,7 @@ data class AlpineDayMark(
 fun WeekStatusRow(
     days: List<AlpineDayMark>,
     modifier: Modifier = Modifier,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
     onDayClick: ((Int) -> Unit)? = null,
 ) {
     val colors = alpineColors(darkTheme)
@@ -89,7 +89,7 @@ fun MonthStatusGrid(
     modifier: Modifier = Modifier,
     selectedDay: Int? = null,
     marks: Map<Int, AlpineDayStatus> = emptyMap(),
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
     onSelectDay: (Int) -> Unit = {},
     onPreviousMonth: () -> Unit = {},
     onNextMonth: () -> Unit = {},
@@ -154,7 +154,7 @@ fun SymptomScale(
     valueRange: IntRange = 0..10,
     lowLabel: String = "Low",
     highLabel: String = "High",
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
 ) {
     val colors = alpineColors(darkTheme)
     val clamped = alpineScaleValue(value, valueRange)
@@ -193,7 +193,7 @@ fun NumberTileGrid(
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
     values: IntRange = 1..10,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
 ) {
     val colors = alpineColors(darkTheme)
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -229,7 +229,7 @@ fun MultiStepProgress(
     currentStep: Int,
     totalSteps: Int,
     modifier: Modifier = Modifier,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
 ) {
     val colors = alpineColors(darkTheme)
     val total = totalSteps.coerceAtLeast(1)
@@ -265,7 +265,7 @@ fun MultiStepProgress(
 fun MiniBarTrend(
     values: List<Long>,
     modifier: Modifier = Modifier,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
 ) {
     val colors = alpineColors(darkTheme)
     val max = (values.maxOrNull() ?: 1L).coerceAtLeast(1L).toFloat()
@@ -292,7 +292,7 @@ fun StepProgressRing(
     progress: Float,
     modifier: Modifier = Modifier,
     label: String = "",
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
 ) {
     val colors = alpineColors(darkTheme)
     val fraction = progress.coerceIn(0f, 1f)
@@ -314,7 +314,7 @@ fun StepProgressRing(
 fun AlpineLineChart(
     values: List<Float>,
     modifier: Modifier = Modifier,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
 ) {
     val colors = alpineColors(darkTheme)
     Canvas(modifier.fillMaxWidth().height(160.dp)) {
@@ -338,10 +338,10 @@ fun AlpineLineChart(
         }
         drawPath(
             fill,
-            Brush.verticalGradient(listOf(colors.accent.primary.copy(alpha = 0.28f), Color.Transparent)),
+            Brush.verticalGradient(listOf(colors.chartData.copy(alpha = 0.16f), Color.Transparent)),
         )
-        drawPath(line, colors.accent.primary, style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round))
-        points.forEach { drawCircle(colors.accent.primary, 3.dp.toPx(), it) }
+        drawPath(line, colors.chartData, style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round))
+        points.forEach { drawCircle(colors.chartData, 3.dp.toPx(), it) }
     }
 }
 
@@ -356,7 +356,7 @@ data class AlpineSleepPhase(
 fun SleepPhaseTimeline(
     phases: List<AlpineSleepPhase>,
     modifier: Modifier = Modifier,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
 ) {
     val colors = alpineColors(darkTheme)
     val total = phases.sumOf { it.minutes }.coerceAtLeast(1)
@@ -389,7 +389,7 @@ data class AlpineMoodCount(val level: Int, val count: Int)
 fun MoodDistribution(
     counts: List<AlpineMoodCount>,
     modifier: Modifier = Modifier,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
 ) {
     val colors = alpineColors(darkTheme)
     val scale = AlpineMoodScale.of(darkTheme)
@@ -423,7 +423,7 @@ fun MoodDistribution(
 fun ChartLegend(
     items: List<Pair<String, Color>>,
     modifier: Modifier = Modifier,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
 ) {
     val colors = alpineColors(darkTheme)
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {

@@ -1,5 +1,21 @@
 # Changelog
 
+## 2.0.0-alpha
+
+Alpine Components 2.0.0-alpha implements the Alpine v2-alpha design system.
+
+### Added
+- Flat 0 dp border tile architecture for cards, tiles, KPI, accordion, banners, charts, and document tiles
+- Unified `AlpineButton` with press scale, loading width lock, success checkmark, radii 8 / 12 / 999, and fit or full width
+- `AlpineTile`, `AlpineListView`, `AlpineChart`, `AlpineToast`, `AlpineModalDialog`, `AlpineDocumentTile`, `AlpineAdSlot`, `AlpineDateStrip`, `AlpineMoodScale`, `AlpineStepper`, `AlpineProgress`, `AlpineToggleRow`, and `AlpineRow`
+- Dark and Light parity, 130 percent font scale coverage, and Robolectric screenshot sheets
+
+### Changed
+- Primary Cobalt accent is `#0054FF` in Dark and Light
+- L3 overlays keep elevation: sheet 24 dp, dialog 16 dp, toast 12 dp
+- Bottom tabs show icon and label with a 24 x 2 dp indicator
+- Mood scale uses the blue range `#93C5FD` to `#0054FF`
+
 ## 1.0.1
 
 Patch release for input alignment and control polish.

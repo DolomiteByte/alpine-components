@@ -1,7 +1,7 @@
 package com.dolomitebyte.alpine.components
 
+import com.dolomitebyte.alpine.components.theme.alpineDarkTheme
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,7 +30,7 @@ fun AlpineDatePickerDialog(
     modifier: Modifier = Modifier,
     initialSelectedDateMillis: Long? = null,
     selectableDates: SelectableDates = object : SelectableDates {},
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
     confirmText: String = "Confirm",
     dismissText: String = "Cancel",
 ) {
@@ -71,7 +71,7 @@ fun AlpineTimePickerDialog(
     onConfirm: (Int, Int) -> Unit,
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
     confirmText: String = "Confirm",
     dismissText: String = "Cancel",
     is24Hour: Boolean = true,
@@ -110,7 +110,7 @@ fun AlpineDateSelectionField(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
 ) {
     Box(modifier) {
         AlpineTextField(
@@ -138,5 +138,5 @@ fun AlpineTimeSelectionField(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
 ) = AlpineDateSelectionField(label, value, onClick, modifier, enabled, darkTheme)

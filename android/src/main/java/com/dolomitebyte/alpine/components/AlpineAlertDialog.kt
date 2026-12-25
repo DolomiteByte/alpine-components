@@ -1,5 +1,6 @@
 package com.dolomitebyte.alpine.components
 
+import com.dolomitebyte.alpine.components.theme.alpineDarkTheme
 import android.content.res.Configuration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -51,7 +52,7 @@ import com.dolomitebyte.alpine.components.theme.AlpineTheme
 import com.dolomitebyte.alpine.components.theme.AlpineTypography
 import com.dolomitebyte.alpine.components.theme.alpineColors
 
-private val DialogShape = RoundedCornerShape(24.dp)
+private val DialogShape = RoundedCornerShape(16.dp)
 private val LocalDialogDarkTheme = staticCompositionLocalOf<Boolean?> { null }
 
 /**
@@ -72,7 +73,8 @@ fun AlpineAlertDialog(
     primaryActionLoading: Boolean = false,
     secondaryActionEnabled: Boolean = true,
     secondaryActionLoading: Boolean = false,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
+    destructive: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Dialog(onDismissRequest = onDismissRequest) {
@@ -89,10 +91,37 @@ fun AlpineAlertDialog(
             secondaryActionEnabled = secondaryActionEnabled,
             secondaryActionLoading = secondaryActionLoading,
             darkTheme = darkTheme,
+            destructive = destructive,
             content = content,
         )
     }
 }
+
+/** L3 modal dialog alias for Alpine v2-alpha. */
+@Composable
+fun AlpineModalDialog(
+    title: String,
+    primaryActionText: String,
+    onPrimaryAction: () -> Unit,
+    onDismissRequest: () -> Unit,
+    modifier: Modifier = Modifier,
+    secondaryActionText: String? = null,
+    onSecondaryAction: (() -> Unit)? = null,
+    darkTheme: Boolean = alpineDarkTheme(),
+    destructive: Boolean = false,
+    content: @Composable ColumnScope.() -> Unit,
+) = AlpineAlertDialog(
+    title = title,
+    primaryActionText = primaryActionText,
+    onPrimaryAction = onPrimaryAction,
+    onDismissRequest = onDismissRequest,
+    modifier = modifier,
+    secondaryActionText = secondaryActionText,
+    onSecondaryAction = onSecondaryAction,
+    darkTheme = darkTheme,
+    destructive = destructive,
+    content = content,
+)
 
 /** Alias matching the Alpine v1.0 catalog name. */
 @Composable
@@ -108,7 +137,8 @@ fun AlpineDialog(
     primaryActionLoading: Boolean = false,
     secondaryActionEnabled: Boolean = true,
     secondaryActionLoading: Boolean = false,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
+    destructive: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) = AlpineAlertDialog(
     title = title,
@@ -123,6 +153,7 @@ fun AlpineDialog(
     secondaryActionEnabled = secondaryActionEnabled,
     secondaryActionLoading = secondaryActionLoading,
     darkTheme = darkTheme,
+    destructive = destructive,
     content = content,
 )
 
@@ -140,7 +171,8 @@ fun AlpineAlertDialogContainer(
     primaryActionLoading: Boolean = false,
     secondaryActionEnabled: Boolean = true,
     secondaryActionLoading: Boolean = false,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
+    destructive: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     require(
@@ -161,9 +193,7 @@ fun AlpineAlertDialogContainer(
             .widthIn(max = 440.dp)
             .fillMaxWidth()
             .heightIn(max = maxHeight)
-            .clip(DialogShape)
-            .background(colors.surfaceRaised)
-            .border(1.dp, colors.hairline, DialogShape)
+            .alpineL3Surface(colors, DialogShape, fill = colors.sheetSurface, border = colors.borderStrong)
             .padding(24.dp),
     ) {
         Row(verticalAlignment = Alignment.Top) {
@@ -206,27 +236,49 @@ fun AlpineAlertDialogContainer(
                         loading = secondaryActionLoading,
                         darkTheme = darkTheme,
                     )
-                    AlpinePrimaryButton(
-                        text = primaryActionText,
-                        onClick = onPrimaryAction,
-                        modifier = Modifier.weight(1f),
-                        enabled = primaryActionEnabled,
-                        loading = primaryActionLoading,
-                        showDefaultArrow = false,
-                        darkTheme = darkTheme,
-                    )
+                    if (destructive) {
+                        AlpineDestructiveButton(
+                            text = primaryActionText,
+                            onClick = onPrimaryAction,
+                            modifier = Modifier.weight(1f),
+                            enabled = primaryActionEnabled,
+                            loading = primaryActionLoading,
+                            darkTheme = darkTheme,
+                        )
+                    } else {
+                        AlpinePrimaryButton(
+                            text = primaryActionText,
+                            onClick = onPrimaryAction,
+                            modifier = Modifier.weight(1f),
+                            enabled = primaryActionEnabled,
+                            loading = primaryActionLoading,
+                            showDefaultArrow = false,
+                            darkTheme = darkTheme,
+                        )
+                    }
                 }
             } else {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    AlpinePrimaryButton(
-                        text = primaryActionText,
-                        onClick = onPrimaryAction,
-                        modifier = Modifier.fillMaxWidth(),
-                        enabled = primaryActionEnabled,
-                        loading = primaryActionLoading,
-                        showDefaultArrow = false,
-                        darkTheme = darkTheme,
-                    )
+                    if (destructive) {
+                        AlpineDestructiveButton(
+                            text = primaryActionText,
+                            onClick = onPrimaryAction,
+                            modifier = Modifier.fillMaxWidth(),
+                            enabled = primaryActionEnabled,
+                            loading = primaryActionLoading,
+                            darkTheme = darkTheme,
+                        )
+                    } else {
+                        AlpinePrimaryButton(
+                            text = primaryActionText,
+                            onClick = onPrimaryAction,
+                            modifier = Modifier.fillMaxWidth(),
+                            enabled = primaryActionEnabled,
+                            loading = primaryActionLoading,
+                            showDefaultArrow = false,
+                            darkTheme = darkTheme,
+                        )
+                    }
                     if (secondaryActionText != null) {
                         AlpineSecondaryButton(
                             text = secondaryActionText,
@@ -296,7 +348,7 @@ private fun AlpineAlertDialogPreview() {
                 title = "Änderungen speichern?",
                 primaryActionText = "Speichern",
                 onPrimaryAction = {},
-                secondaryActionText = "Abbrechen",
+                secondaryActionText = stringResource(R.string.alpine_dialog_cancel),
                 onSecondaryAction = {},
                 onClose = {},
                 darkTheme = dark,

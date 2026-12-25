@@ -1,9 +1,9 @@
 package com.dolomitebyte.alpine.components
 
+import com.dolomitebyte.alpine.components.theme.alpineDarkTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -40,16 +40,14 @@ fun DocumentReaderControls(
     onZoomOut: () -> Unit,
     onResetZoom: () -> Unit,
     modifier: Modifier = Modifier,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
 ) {
     val colors = alpineColors(darkTheme)
     val page = currentPage.coerceIn(1, pageCount.coerceAtLeast(1))
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .background(colors.surface)
-            .border(1.dp, colors.hairline, RoundedCornerShape(16.dp))
+            .alpineFlatTile(colors)
             .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -87,7 +85,7 @@ fun MarkdownEditor(
     supportingText: String? = null,
     mode: AlpineMarkdownMode = AlpineMarkdownMode.Edit,
     onModeChange: (AlpineMarkdownMode) -> Unit = {},
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
 ) {
     val colors = alpineColors(darkTheme)
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -170,7 +168,7 @@ fun MarkdownToolbar(
     onHeading: () -> Unit,
     onList: () -> Unit,
     modifier: Modifier = Modifier,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
 ) {
     FlowRow(
         modifier = modifier.fillMaxWidth(),
@@ -192,7 +190,7 @@ fun AttachmentField(
     modifier: Modifier = Modifier,
     isError: Boolean = false,
     enabled: Boolean = true,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
     emptyLabel: String = "Choose file",
 ) {
     val colors = alpineColors(darkTheme)

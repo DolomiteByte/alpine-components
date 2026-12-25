@@ -13,6 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -27,7 +28,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.dolomitebyte.alpine.components.theme.AlpineColorScheme
+import com.dolomitebyte.alpine.components.theme.AlpineManrope
 import com.dolomitebyte.alpine.components.theme.alpineColors
+import com.dolomitebyte.alpine.components.theme.withAlpineMetrics
 
 @Composable
 internal fun AlpineText(
@@ -38,10 +41,14 @@ internal fun AlpineText(
     maxLines: Int = Int.MAX_VALUE,
     overflow: TextOverflow = TextOverflow.Clip,
 ) {
+    val resolved = (if (color == Color.Unspecified) style else style.copy(color = color)).let { current ->
+        val withFamily = if (current.fontFamily == null) current.copy(fontFamily = AlpineManrope) else current
+        withFamily.withAlpineMetrics()
+    }
     BasicText(
         text = text,
         modifier = modifier,
-        style = if (color == Color.Unspecified) style else style.copy(color = color),
+        style = resolved,
         maxLines = maxLines,
         overflow = overflow,
     )
@@ -74,6 +81,30 @@ internal fun Modifier.alpineHairlineSurface(
     fill: Color = colors.surface,
     border: Color = colors.hairline,
 ): Modifier = clip(shape).background(fill).border(1.dp, border, shape)
+
+/** Flat 0 dp tile: transparent fill, 1 dp hairline, no elevation. */
+internal fun Modifier.alpineFlatTile(
+    colors: AlpineColorScheme,
+    border: Color = colors.hairline,
+    fill: Color = Color.Transparent,
+): Modifier = background(fill).border(1.dp, border, RoundedCornerShape(0.dp))
+
+/** L3 overlay surface with modal shadow. Regular tiles must not use this. */
+internal fun Modifier.alpineL3Surface(
+    colors: AlpineColorScheme,
+    shape: RoundedCornerShape,
+    fill: Color = colors.sheetSurface,
+    border: Color = colors.borderStrong,
+): Modifier = this
+    .shadow(
+        elevation = 16.dp,
+        shape = shape,
+        ambientColor = Color.Black.copy(alpha = if (colors.dark) 0.55f else 0.22f),
+        spotColor = Color.Black.copy(alpha = if (colors.dark) 0.55f else 0.22f),
+    )
+    .clip(shape)
+    .background(fill)
+    .border(1.dp, border, shape)
 
 @Composable
 internal fun AlpineChevron(
@@ -156,6 +187,17 @@ internal fun AlpineSearchIcon(tint: Color, modifier: Modifier = Modifier) {
             1.75.dp.toPx(),
             StrokeCap.Round,
         )
+    }
+}
+
+@Composable
+internal fun AlpineClockIcon(tint: Color, modifier: Modifier = Modifier) {
+    Canvas(Modifier.size(26.dp).then(modifier).clearAndSetSemantics {}) {
+        val stroke = Stroke(width = 1.75.dp.toPx(), cap = StrokeCap.Round)
+        val center = Offset(size.width / 2f, size.height / 2f)
+        drawCircle(tint, radius = size.minDimension * 0.38f, center = center, style = stroke)
+        drawLine(tint, center, Offset(center.x, center.y - size.height * 0.18f), 1.75.dp.toPx(), StrokeCap.Round)
+        drawLine(tint, center, Offset(center.x + size.width * 0.14f, center.y), 1.75.dp.toPx(), StrokeCap.Round)
     }
 }
 

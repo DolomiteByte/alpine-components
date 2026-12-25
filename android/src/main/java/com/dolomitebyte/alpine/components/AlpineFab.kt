@@ -1,5 +1,6 @@
 package com.dolomitebyte.alpine.components
 
+import com.dolomitebyte.alpine.components.theme.alpineDarkTheme
 import android.content.res.Configuration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -56,7 +57,7 @@ fun AlpineFab(
     contentDescription: String? = null,
     enabled: Boolean = true,
     loading: Boolean = false,
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = alpineDarkTheme(),
 ) {
     val label = text?.takeIf { it.isNotBlank() }
     require(label != null || icon != null) { "AlpineFab needs text or an icon" }
@@ -65,7 +66,7 @@ fun AlpineFab(
 
     val colors = alpineColors(darkTheme)
     val compact = label == null
-    val shape = if (compact) CircleShape else RoundedCornerShape(16.dp)
+    val shape = RoundedCornerShape(16.dp)
     val interactive = enabled && !loading
     val interactions = remember { MutableInteractionSource() }
     val pressed by interactions.collectIsPressedAsState()
@@ -82,7 +83,7 @@ fun AlpineFab(
         modifier = modifier
             .defaultMinSize(minWidth = if (compact) 56.dp else 0.dp, minHeight = 56.dp)
             .heightIn(min = 56.dp)
-            .alpineFocusRing(focused, colors.accent.focus, if (compact) 28.dp else 16.dp, interactive)
+            .alpineFocusRing(focused, colors.accent.focus, 16.dp, interactive)
             .clip(shape)
             .background(fill)
             .semantics(mergeDescendants = true) {

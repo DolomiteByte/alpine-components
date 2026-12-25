@@ -7,7 +7,7 @@ plugins {
 }
 
 group = "com.github.DolomiteByte"
-version = "1.0.1"
+version = "2.0.0-alpha"
 
 android {
     namespace = "com.dolomitebyte.alpine.components"
@@ -23,6 +23,12 @@ android {
     testOptions {
         unitTests.isIncludeAndroidResources = true
         unitTests.isReturnDefaultValues = true
+        unitTests.all {
+            val screenshotDir = System.getProperty("alpine.screenshotDir")
+            if (!screenshotDir.isNullOrBlank()) {
+                it.systemProperty("alpine.screenshotDir", screenshotDir)
+            }
+        }
     }
 
     publishing {
