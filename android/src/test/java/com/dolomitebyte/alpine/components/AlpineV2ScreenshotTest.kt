@@ -279,7 +279,7 @@ private fun OverlaySheet(darkTheme: Boolean, modifier: Modifier = Modifier) {
             ),
             selectedId = "home",
             onItemSelected = {},
-            modifier = Modifier.height(360.dp),
+            modifier = Modifier.height(420.dp),
             darkTheme = darkTheme,
             header = {
                 AlpineDrawerHeader(
@@ -294,6 +294,8 @@ private fun OverlaySheet(darkTheme: Boolean, modifier: Modifier = Modifier) {
                 AlpineDrawerFooter(
                     versionLabel = "v2.0.0-alpha",
                     darkTheme = darkTheme,
+                    moreAppsLabel = if (darkTheme) "More apps" else "Weitere Apps",
+                    onMoreAppsClick = {},
                 )
             },
         )

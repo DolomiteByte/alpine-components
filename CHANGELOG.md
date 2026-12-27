@@ -7,6 +7,7 @@ Alpine Components 2.0.0-alpha implements the Alpine v2-alpha design system.
 ### Added
 - `AlpineDrawerHeader` matching the Pubdash side menu: brand mark, title, subtitle, and close button
 - `AlpineDrawerFooter` with an optional promo slot, DolomiteByte mountain mark, brand label, and version
+- Optional `AlpineDrawerFooter` More apps row with a grid icon, localized label, trailing chevron, and a 1 dp hairline above the brand line
 - `AlpineDolomiteByteMark` vector mountain mark
 - Flat 0 dp border tile architecture for cards, tiles, KPI, accordion, banners, charts, and document tiles
 - Unified `AlpineButton` with press scale, loading width lock, success checkmark, radii 8 / 12 / 999, and fit or full width

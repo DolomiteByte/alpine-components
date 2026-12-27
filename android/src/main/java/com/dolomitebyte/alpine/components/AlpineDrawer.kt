@@ -1,11 +1,17 @@
 package com.dolomitebyte.alpine.components
 
+import android.content.res.Configuration
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -13,11 +19,17 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.dolomitebyte.alpine.components.theme.AlpineTheme
 import com.dolomitebyte.alpine.components.theme.AlpineTypography
 import com.dolomitebyte.alpine.components.theme.alpineColors
 import com.dolomitebyte.alpine.components.theme.alpineDarkTheme
@@ -98,8 +110,11 @@ fun AlpineDrawerUtilitySection(
 }
 
 /**
- * Standard side menu footer: optional promo slot, then a DolomiteByte mark,
- * brand label, and app version.
+ * Standard side menu footer: optional promo slot, optional More apps row, then a
+ * DolomiteByte mark, brand label, and app version.
+ *
+ * Pass [onMoreAppsClick] to show the standardized More apps action. [moreAppsLabel]
+ * overrides the localized default (`More apps` / `Weitere Apps`).
  */
 @Composable
 fun AlpineDrawerFooter(
@@ -108,8 +123,12 @@ fun AlpineDrawerFooter(
     brand: String = "DolomiteByte",
     darkTheme: Boolean = alpineDarkTheme(),
     promoContent: (@Composable ColumnScope.() -> Unit)? = null,
+    moreAppsLabel: String? = null,
+    onMoreAppsClick: (() -> Unit)? = null,
 ) {
     val colors = alpineColors(darkTheme)
+    val resolvedMoreAppsLabel = moreAppsLabel?.trim()?.takeIf { it.isNotEmpty() }
+        ?: stringResource(R.string.alpine_drawer_more_apps)
     Column(modifier = modifier.fillMaxWidth()) {
         AlpineDivider(darkTheme = darkTheme)
         if (promoContent != null) {
@@ -119,6 +138,14 @@ fun AlpineDrawerFooter(
                     .padding(horizontal = 20.dp, vertical = 16.dp),
                 content = promoContent,
             )
+        }
+        if (onMoreAppsClick != null) {
+            AlpineDrawerMoreAppsRow(
+                label = resolvedMoreAppsLabel,
+                onClick = onMoreAppsClick,
+                darkTheme = darkTheme,
+            )
+            AlpineDivider(darkTheme = darkTheme)
         }
         Row(
             modifier = Modifier
@@ -145,6 +172,65 @@ fun AlpineDrawerFooter(
                 AlpineTypography.Default.caption,
                 color = colors.textMuted,
                 maxLines = 1,
+            )
+        }
+    }
+}
+
+@Composable
+private fun AlpineDrawerMoreAppsRow(
+    label: String,
+    onClick: () -> Unit,
+    darkTheme: Boolean,
+) {
+    val colors = alpineColors(darkTheme)
+    val interactions = remember { MutableInteractionSource() }
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .clickable(
+                interactionSource = interactions,
+                indication = ripple(color = colors.textPrimary),
+                role = Role.Button,
+                onClick = onClick,
+            )
+            .padding(horizontal = 20.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        AlpineAppsGridIcon(colors.textMuted)
+        Spacer(Modifier.width(12.dp))
+        AlpineText(
+            label,
+            AlpineTypography.Default.bodyMedium,
+            Modifier.weight(1f),
+            colors.textSecondary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        AlpineChevron(colors.textMuted)
+    }
+}
+
+@Preview(name = "Drawer footer light", showBackground = true, backgroundColor = 0xFFFFFFFF)
+@Preview(name = "Drawer footer dark", uiMode = Configuration.UI_MODE_NIGHT_YES, showBackground = true, backgroundColor = 0xFF0B0C0E)
+@Composable
+private fun AlpineDrawerFooterPreview() {
+    val dark = isSystemInDarkTheme()
+    AlpineTheme(darkTheme = dark) {
+        Column(Modifier.background(alpineColors(dark).sheetSurface).padding(vertical = 16.dp)) {
+            AlpineDrawerFooter(
+                versionLabel = "v2.0.0-alpha",
+                darkTheme = dark,
+                moreAppsLabel = if (dark) "More apps" else "Weitere Apps",
+                onMoreAppsClick = {},
+                promoContent = {
+                    AlpineText(
+                        "Upgrade to Pro",
+                        AlpineTypography.Default.titleMedium,
+                        color = alpineColors(dark).textPrimary,
+                    )
+                },
             )
         }
     }

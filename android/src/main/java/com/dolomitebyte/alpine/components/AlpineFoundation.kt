@@ -183,6 +183,29 @@ internal fun AlpineMinusIcon(tint: Color, modifier: Modifier = Modifier) {
 }
 
 @Composable
+internal fun AlpineAppsGridIcon(tint: Color, modifier: Modifier = Modifier) {
+    Canvas(Modifier.size(20.dp).then(modifier).clearAndSetSemantics {}) {
+        val stroke = Stroke(width = 1.75.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
+        val cell = size.minDimension * 0.30f
+        val gap = size.minDimension * 0.14f
+        val originX = (size.width - (cell * 2f + gap)) / 2f
+        val originY = (size.height - (cell * 2f + gap)) / 2f
+        val radius = CornerRadius(cell * 0.22f)
+        for (row in 0..1) {
+            for (col in 0..1) {
+                drawRoundRect(
+                    color = tint,
+                    topLeft = Offset(originX + col * (cell + gap), originY + row * (cell + gap)),
+                    size = Size(cell, cell),
+                    cornerRadius = radius,
+                    style = stroke,
+                )
+            }
+        }
+    }
+}
+
+@Composable
 internal fun AlpineSearchIcon(tint: Color, modifier: Modifier = Modifier) {
     Canvas(Modifier.size(18.dp).then(modifier).clearAndSetSemantics {}) {
         val stroke = Stroke(width = 1.75.dp.toPx(), cap = StrokeCap.Round)

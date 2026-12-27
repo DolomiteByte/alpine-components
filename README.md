@@ -392,7 +392,7 @@ All inputs are controlled: pass their current `value` and update it in `onValueC
 
 ### Side menu header and footer
 
-`AlpineDrawerHeader` is the Pubdash side menu header: a brand mark, title, optional subtitle, and a 40 dp close button. Apps pass a personalized `brandMark`. `AlpineDrawerFooter` draws a top divider, an optional promo slot for a free-tier upgrade, then the DolomiteByte mountain mark, `DolomiteByte`, and the app version.
+`AlpineDrawerHeader` is the Pubdash side menu header: a brand mark, title, optional subtitle, and a 40 dp close button. Apps pass a personalized `brandMark`. `AlpineDrawerFooter` draws a top divider, an optional promo slot for a free-tier upgrade, an optional More apps row, then the DolomiteByte mountain mark, `DolomiteByte`, and the app version. Pass `onMoreAppsClick` to show the standardized row with a grid icon, label, and trailing chevron. Omit `moreAppsLabel` to use the localized default `More apps` or `Weitere Apps`. A 1 dp hairline separates that row from the brand line.
 
 ```kotlin
 import com.dolomitebyte.alpine.components.AlpineDrawerFooter
@@ -420,6 +420,8 @@ AlpineNavigationDrawer(
             } else {
                 null
             },
+            moreAppsLabel = "Weitere Apps",
+            onMoreAppsClick = ::openMoreApps,
         )
     },
 )

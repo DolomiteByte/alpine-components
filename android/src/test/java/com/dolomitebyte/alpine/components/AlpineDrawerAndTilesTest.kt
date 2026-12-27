@@ -20,6 +20,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.height
 import com.dolomitebyte.alpine.components.theme.AlpineColorScheme
 import com.dolomitebyte.alpine.components.theme.AlpineTheme
 import com.dolomitebyte.alpine.components.theme.AlpineTypography
@@ -81,6 +82,92 @@ class AlpineDrawerAndTilesTest {
         composeRule.onNodeWithText("DolomiteByte").assertIsDisplayed()
         composeRule.onNodeWithText("v2.0.0-alpha").assertIsDisplayed()
         composeRule.onNodeWithText("Upgrade to Pro").assertIsDisplayed()
+        composeRule.onNodeWithText("More apps").assertDoesNotExist()
+        composeRule.onNodeWithText("Weitere Apps").assertDoesNotExist()
+    }
+
+    @Test
+    fun drawerFooterHidesMoreAppsUntilClickHandlerIsProvided() {
+        composeRule.setContent {
+            AlpineTheme(darkTheme = false) {
+                AlpineDrawerFooter(
+                    versionLabel = "v2.0.0-alpha",
+                    darkTheme = false,
+                    moreAppsLabel = "Weitere Apps",
+                )
+            }
+        }
+        composeRule.onNodeWithText("Weitere Apps").assertDoesNotExist()
+        composeRule.onNodeWithText("DolomiteByte").assertIsDisplayed()
+    }
+
+    @Test
+    fun drawerFooterShowsMoreAppsBelowPromoAndHandlesClick() {
+        var opened = 0
+        composeRule.setContent {
+            AlpineTheme(darkTheme = true) {
+                AlpineDrawerFooter(
+                    versionLabel = "v2.0.0-alpha",
+                    darkTheme = true,
+                    moreAppsLabel = "Weitere Apps",
+                    onMoreAppsClick = { opened += 1 },
+                    promoContent = {
+                        AlpineText(
+                            "Upgrade to Pro",
+                            AlpineTypography.Default.titleMedium,
+                            color = alpineColors(true).textPrimary,
+                        )
+                    },
+                )
+            }
+        }
+        composeRule.onNodeWithText("Upgrade to Pro").assertIsDisplayed()
+        composeRule.onNodeWithText("Weitere Apps").assertIsDisplayed().performClick()
+        composeRule.onNodeWithText("DolomiteByte").assertIsDisplayed()
+        composeRule.onNodeWithText("v2.0.0-alpha").assertIsDisplayed()
+        composeRule.runOnIdle { assertEquals(1, opened) }
+
+        val promo = composeRule.onNodeWithText("Upgrade to Pro").getUnclippedBoundsInRoot()
+        val moreApps = composeRule.onNodeWithText("Weitere Apps").getUnclippedBoundsInRoot()
+        val brand = composeRule.onNodeWithText("DolomiteByte").getUnclippedBoundsInRoot()
+        assertTrue("More apps should sit below the promo slot", moreApps.top >= promo.bottom)
+        assertTrue("Brand line should sit below More apps", brand.top >= moreApps.bottom)
+        assertTrue("More apps row height ${moreApps.height}", moreApps.height >= 48.dp)
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "en-w411dp-h891dp")
+    fun drawerFooterUsesEnglishMoreAppsLabelByDefault() {
+        composeRule.setContent {
+            AlpineTheme(darkTheme = false) {
+                AlpineDrawerFooter(
+                    versionLabel = "v2.0.0-alpha",
+                    darkTheme = false,
+                    onMoreAppsClick = {},
+                )
+            }
+        }
+        composeRule.onNodeWithText("More apps").assertIsDisplayed()
+        val bounds = composeRule.onNodeWithText("More apps").getUnclippedBoundsInRoot()
+        assertTrue("More apps row height ${bounds.height}", bounds.height >= 48.dp)
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "de-w411dp-h891dp")
+    fun drawerFooterUsesGermanMoreAppsLabelByDefault() {
+        composeRule.setContent {
+            AlpineTheme(darkTheme = false) {
+                AlpineDrawerFooter(
+                    versionLabel = "v2.0.0-alpha",
+                    darkTheme = false,
+                    moreAppsLabel = "  ",
+                    onMoreAppsClick = {},
+                )
+            }
+        }
+        composeRule.onNodeWithText("Weitere Apps").assertIsDisplayed()
+        val bounds = composeRule.onNodeWithText("Weitere Apps").getUnclippedBoundsInRoot()
+        assertTrue("More apps row height ${bounds.height}", bounds.height >= 48.dp)
     }
 
     @Test
