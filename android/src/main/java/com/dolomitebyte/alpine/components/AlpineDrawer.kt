@@ -35,13 +35,15 @@ import com.dolomitebyte.alpine.components.theme.alpineColors
 import com.dolomitebyte.alpine.components.theme.alpineDarkTheme
 
 /**
- * Pubdash-standard side menu header: brand mark, title, optional subtitle, and a
- * 40 dp close button. Apps supply a personalized [brandMark].
+ * Standard side menu header: brand mark, title, and a 40 dp close button.
+ * Apps supply a personalized [brandMark]. [subtitle] is ignored so existing
+ * callers keep compiling while the header never draws a second line.
  */
 @Composable
 fun AlpineDrawerHeader(
     brandMark: @Composable () -> Unit,
     title: String,
+    @Suppress("UNUSED_PARAMETER")
     subtitle: String? = null,
     onClose: () -> Unit,
     closeContentDescription: String = "Close",
@@ -65,15 +67,6 @@ fun AlpineDrawerHeader(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            if (!subtitle.isNullOrBlank()) {
-                AlpineText(
-                    subtitle,
-                    AlpineTypography.Default.bodyMedium,
-                    color = colors.textMuted,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
         }
         IconButton(onClick = onClose, modifier = Modifier.size(40.dp)) {
             Icon(
@@ -114,7 +107,9 @@ fun AlpineDrawerUtilitySection(
  * DolomiteByte mark, brand label, and app version.
  *
  * Pass [onMoreAppsClick] to show the standardized More apps action. [moreAppsLabel]
- * overrides the localized default (`More apps` / `Weitere Apps`).
+ * overrides the localized default (`More apps` / `Weitere Apps`). When a promo
+ * slot is present, a 1 dp hairline sits directly above that row. The existing
+ * top divider already sits above More apps when [promoContent] is null.
  */
 @Composable
 fun AlpineDrawerFooter(
@@ -140,6 +135,9 @@ fun AlpineDrawerFooter(
             )
         }
         if (onMoreAppsClick != null) {
+            if (promoContent != null) {
+                AlpineDivider(darkTheme = darkTheme)
+            }
             AlpineDrawerMoreAppsRow(
                 label = resolvedMoreAppsLabel,
                 onClick = onMoreAppsClick,
@@ -218,7 +216,7 @@ private fun AlpineDrawerMoreAppsRow(
 private fun AlpineDrawerFooterPreview() {
     val dark = isSystemInDarkTheme()
     AlpineTheme(darkTheme = dark) {
-        Column(Modifier.background(alpineColors(dark).sheetSurface).padding(vertical = 16.dp)) {
+        Column(Modifier.background(AlpineDrawerDefaults.containerColor(dark)).padding(vertical = 16.dp)) {
             AlpineDrawerFooter(
                 versionLabel = "v2.0.0-alpha",
                 darkTheme = dark,

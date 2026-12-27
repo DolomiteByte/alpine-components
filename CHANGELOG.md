@@ -15,6 +15,9 @@ Alpine Components 2.0.0-alpha implements the Alpine v2-alpha design system.
 - Dark and Light parity, 130 percent font scale coverage, and Robolectric screenshot sheets
 
 ### Changed
+- Side menu drawers use the canvas background `#0B0C0E` in Dark and `#FFFFFF` in Light, with a shared `AlpineDrawerDefaults` width of 304 dp
+- `AlpineDrawerHeader` shows the brand mark, title, and close button only
+- `AlpineDrawerFooter` draws a 1 dp hairline directly above More apps when a promo slot is present
 - `AlpineTileGrid`, `AlpineStatStrip`, and flat rectangular tiles always draw a 1 dp top hairline with the other edges
 - Primary Cobalt accent is `#0054FF` in Dark and Light
 - L3 overlays keep elevation: sheet 24 dp, dialog 16 dp, toast 12 dp
