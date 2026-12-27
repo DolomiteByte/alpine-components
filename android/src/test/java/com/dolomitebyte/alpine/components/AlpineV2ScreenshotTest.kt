@@ -281,7 +281,21 @@ private fun OverlaySheet(darkTheme: Boolean, modifier: Modifier = Modifier) {
             onItemSelected = {},
             modifier = Modifier.height(360.dp),
             darkTheme = darkTheme,
-            header = { AlpineDrawerHeader("Pubdash", subtitle = "Alpine", darkTheme = darkTheme) },
+            header = {
+                AlpineDrawerHeader(
+                    brandMark = { AlpineDolomiteByteMark(size = 32.dp, darkTheme = darkTheme) },
+                    title = "Pubdash",
+                    subtitle = "Alpine",
+                    onClose = {},
+                    darkTheme = darkTheme,
+                )
+            },
+            footer = {
+                AlpineDrawerFooter(
+                    versionLabel = "v2.0.0-alpha",
+                    darkTheme = darkTheme,
+                )
+            },
         )
         AlpinePaywall(
             title = "Alpine Pro",

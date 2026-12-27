@@ -5,12 +5,16 @@
 Alpine Components 2.0.0-alpha implements the Alpine v2-alpha design system.
 
 ### Added
+- `AlpineDrawerHeader` matching the Pubdash side menu: brand mark, title, subtitle, and close button
+- `AlpineDrawerFooter` with an optional promo slot, DolomiteByte mountain mark, brand label, and version
+- `AlpineDolomiteByteMark` vector mountain mark
 - Flat 0 dp border tile architecture for cards, tiles, KPI, accordion, banners, charts, and document tiles
 - Unified `AlpineButton` with press scale, loading width lock, success checkmark, radii 8 / 12 / 999, and fit or full width
 - `AlpineTile`, `AlpineListView`, `AlpineChart`, `AlpineToast`, `AlpineModalDialog`, `AlpineDocumentTile`, `AlpineAdSlot`, `AlpineDateStrip`, `AlpineMoodScale`, `AlpineStepper`, `AlpineProgress`, `AlpineToggleRow`, and `AlpineRow`
 - Dark and Light parity, 130 percent font scale coverage, and Robolectric screenshot sheets
 
 ### Changed
+- `AlpineTileGrid`, `AlpineStatStrip`, and flat rectangular tiles always draw a 1 dp top hairline with the other edges
 - Primary Cobalt accent is `#0054FF` in Dark and Light
 - L3 overlays keep elevation: sheet 24 dp, dialog 16 dp, toast 12 dp
 - Bottom tabs show icon and label with a 24 x 2 dp indicator
