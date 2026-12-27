@@ -149,11 +149,53 @@ class AlpineDrawerAndTilesTest {
                 )
             }
         }
+        composeRule.onNodeWithContentDescription("DolomiteByte").assertIsDisplayed()
         composeRule.onNodeWithText("DolomiteByte").assertIsDisplayed()
         composeRule.onNodeWithText("v2.0.0-alpha").assertIsDisplayed()
         composeRule.onNodeWithText("Upgrade to Pro").assertIsDisplayed()
         composeRule.onNodeWithText("More apps").assertDoesNotExist()
         composeRule.onNodeWithText("Weitere Apps").assertDoesNotExist()
+    }
+
+    @Test
+    fun drawerFooterBrandRowMatchesPubdashInDarkTheme() {
+        assertDrawerFooterBrandRow(darkTheme = true)
+    }
+
+    @Test
+    fun drawerFooterBrandRowMatchesPubdashInLightTheme() {
+        assertDrawerFooterBrandRow(darkTheme = false)
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "w240dp-h400dp")
+    fun drawerFooterKeepsBrandAndVersionApartOnNarrowWidth() {
+        composeRule.setContent {
+            AlpineTheme(darkTheme = true) {
+                Column(
+                    Modifier
+                        .width(240.dp)
+                        .background(alpineColors(true).bg),
+                ) {
+                    AlpineDrawerFooter(
+                        versionLabel = "v2.0.0-alpha",
+                        brand = "DolomiteByte",
+                        darkTheme = true,
+                    )
+                }
+            }
+        }
+        val logo = composeRule.onNodeWithContentDescription("DolomiteByte").getUnclippedBoundsInRoot()
+        val brand = composeRule.onNodeWithText("DolomiteByte").getUnclippedBoundsInRoot()
+        val version = composeRule.onNodeWithText("v2.0.0-alpha").getUnclippedBoundsInRoot()
+        assertEquals(20.dp, logo.width)
+        assertEquals(20.dp, logo.height)
+        assertTrue("Brand should sit to the right of the logo", brand.left >= logo.right)
+        assertTrue(
+            "Brand and version should keep an 8 dp gap, brand.right=${brand.right} version.left=${version.left}",
+            version.left >= brand.right + 8.dp,
+        )
+        assertTrue("Version should stay on the far right of the brand", version.left > brand.left)
     }
 
     @Test
@@ -168,6 +210,7 @@ class AlpineDrawerAndTilesTest {
             }
         }
         composeRule.onNodeWithText("Weitere Apps").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("DolomiteByte").assertIsDisplayed()
         composeRule.onNodeWithText("DolomiteByte").assertIsDisplayed()
     }
 
@@ -195,6 +238,7 @@ class AlpineDrawerAndTilesTest {
         }
         composeRule.onNodeWithText("Upgrade to Pro").assertIsDisplayed()
         composeRule.onNodeWithText("Weitere Apps").assertIsDisplayed().performClick()
+        composeRule.onNodeWithContentDescription("DolomiteByte").assertIsDisplayed()
         composeRule.onNodeWithText("DolomiteByte").assertIsDisplayed()
         composeRule.onNodeWithText("v2.0.0-alpha").assertIsDisplayed()
         composeRule.runOnIdle { assertEquals(1, opened) }
@@ -314,6 +358,68 @@ class AlpineDrawerAndTilesTest {
         composeRule.onNodeWithText("Saldo").assertIsDisplayed()
         composeRule.onNodeWithText("Proposals").assertIsDisplayed()
         composeRule.onNodeWithText("Kachel").assertIsDisplayed()
+    }
+
+    private fun assertDrawerFooterBrandRow(darkTheme: Boolean) {
+        composeRule.setContent {
+            AlpineTheme(darkTheme = darkTheme) {
+                Column(
+                    Modifier
+                        .width(304.dp)
+                        .background(alpineColors(darkTheme).bg)
+                        .testTag("drawer-footer"),
+                ) {
+                    AlpineDrawerFooter(
+                        versionLabel = "v2.0.0-alpha",
+                        darkTheme = darkTheme,
+                    )
+                }
+            }
+        }
+        composeRule.onNodeWithContentDescription("DolomiteByte").assertIsDisplayed()
+        composeRule.onNodeWithText("DolomiteByte").assertIsDisplayed()
+        composeRule.onNodeWithText("v2.0.0-alpha").assertIsDisplayed()
+
+        val footer = composeRule.onNodeWithTag("drawer-footer").getUnclippedBoundsInRoot()
+        val logo = composeRule.onNodeWithContentDescription("DolomiteByte").getUnclippedBoundsInRoot()
+        val brand = composeRule.onNodeWithText("DolomiteByte").getUnclippedBoundsInRoot()
+        val version = composeRule.onNodeWithText("v2.0.0-alpha").getUnclippedBoundsInRoot()
+        assertEquals(20.dp, logo.width)
+        assertEquals(20.dp, logo.height)
+        assertTrue("Logo should sit on the left of the brand row", logo.left >= footer.left + 20.dp)
+        assertTrue("Brand should sit 8 dp after the logo", brand.left >= logo.right + 8.dp)
+        assertTrue(
+            "Brand and version should keep an 8 dp gap, brand.right=${brand.right} version.left=${version.left}",
+            version.left >= brand.right + 8.dp,
+        )
+        assertTrue(
+            "Version should sit on the far right, version.right=${version.right} footer.right=${footer.right}",
+            footer.right - version.right <= 21.dp,
+        )
+        assertLogoUsesThemeAsset(logo, darkTheme)
+    }
+
+    private fun assertLogoUsesThemeAsset(
+        logo: androidx.compose.ui.unit.DpRect,
+        darkTheme: Boolean,
+    ) {
+        composeRule.waitForIdle()
+        val bitmap = captureRoot()
+        val density = composeRule.activity.resources.displayMetrics.density
+        val x = (((logo.left.value + logo.right.value) / 2f) * density).toInt().coerceIn(0, bitmap.width - 1)
+        val y = ((logo.top.value + 3f) * density).toInt().coerceIn(0, bitmap.height - 1)
+        val pixel = Color(bitmap.getPixel(x, y))
+        if (darkTheme) {
+            assertTrue(
+                "Dark footer logo center $pixel should be the light round mark",
+                pixel.red > 0.7f && pixel.green > 0.7f && pixel.blue > 0.7f,
+            )
+        } else {
+            assertTrue(
+                "Light footer logo center $pixel should be the dark round mark",
+                pixel.red < 0.35f && pixel.green < 0.35f && pixel.blue < 0.35f,
+            )
+        }
     }
 
     private fun assertInteriorPixel(tag: String, expected: Color) {
