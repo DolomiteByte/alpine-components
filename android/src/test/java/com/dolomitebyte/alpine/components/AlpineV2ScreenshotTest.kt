@@ -74,6 +74,46 @@ class AlpineV2ScreenshotTest {
     }
 
     @Test
+    fun renderDarkDrawerFooterBrandRow() {
+        render("qa-v2-alpha-dark-drawer-footer.png") {
+            AlpineTheme(darkTheme = true) {
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .background(alpineColors(true).bg),
+                ) {
+                    AlpineDrawerFooter(
+                        versionLabel = "v2.0.0-alpha",
+                        darkTheme = true,
+                        moreAppsLabel = "More apps",
+                        onMoreAppsClick = {},
+                    )
+                }
+            }
+        }
+    }
+
+    @Test
+    fun renderLightDrawerFooterBrandRow() {
+        render("qa-v2-alpha-light-drawer-footer.png") {
+            AlpineTheme(darkTheme = false) {
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .background(alpineColors(false).bg),
+                ) {
+                    AlpineDrawerFooter(
+                        versionLabel = "v2.0.0-alpha",
+                        darkTheme = false,
+                        moreAppsLabel = "Weitere Apps",
+                        onMoreAppsClick = {},
+                    )
+                }
+            }
+        }
+    }
+
+    @Test
     fun renderFontScale130Sheet() {
         render("qa-v2-alpha-fontscale-130.png") {
             val density = LocalDensity.current

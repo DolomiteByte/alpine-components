@@ -1,6 +1,7 @@
 package com.dolomitebyte.alpine.components
 
 import android.content.res.Configuration
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -24,6 +25,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
@@ -104,7 +107,7 @@ fun AlpineDrawerUtilitySection(
 
 /**
  * Standard side menu footer: optional promo slot, optional More apps row, then a
- * DolomiteByte mark, brand label, and app version.
+ * round DolomiteByte logo, brand label, and app version.
  *
  * Pass [onMoreAppsClick] to show the standardized More apps action. [moreAppsLabel]
  * overrides the localized default (`More apps` / `Weitere Apps`). When a promo
@@ -151,20 +154,25 @@ fun AlpineDrawerFooter(
                 .padding(horizontal = 20.dp, vertical = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            AlpineDolomiteByteMark(
-                size = 20.dp,
-                tint = colors.textMuted,
-                darkTheme = darkTheme,
+            Image(
+                painter = painterResource(
+                    if (darkTheme) R.drawable.dolomitebyte_logo_on_dark
+                    else R.drawable.dolomitebyte_logo_on_light,
+                ),
+                contentDescription = brand,
+                modifier = Modifier.size(20.dp),
+                contentScale = ContentScale.Fit,
             )
             Spacer(Modifier.width(8.dp))
             AlpineText(
                 brand,
-                AlpineTypography.Default.caption,
+                AlpineTypography.Default.labelMedium,
                 Modifier.weight(1f),
-                colors.textMuted,
+                colors.textPrimary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
+            Spacer(Modifier.width(8.dp))
             AlpineText(
                 versionLabel,
                 AlpineTypography.Default.caption,
