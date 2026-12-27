@@ -27,9 +27,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
@@ -178,21 +180,16 @@ fun AlpineTileGrid(
     tiles: List<AlpineTileGridItem>,
     modifier: Modifier = Modifier,
     darkTheme: Boolean = alpineDarkTheme(),
-    topBorder: Boolean = true,
+    @Suppress("UNUSED_PARAMETER") topBorder: Boolean = true,
 ) {
     val colors = alpineColors(darkTheme)
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .then(
-                if (topBorder) {
-                    Modifier.drawBehind {
-                        drawRect(colors.hairline, Offset.Zero, Size(size.width, 1.dp.toPx()))
-                    }
-                } else {
-                    Modifier
-                },
-            ),
+            .drawWithContent {
+                drawContent()
+                drawAlpineHairlineTop(colors.hairline)
+            },
     ) {
         tiles.chunked(2).forEach { pair ->
             Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
@@ -203,18 +200,11 @@ fun AlpineTileGrid(
                             .heightIn(min = 92.dp)
                             .fillMaxHeight()
                             .then(tile.onClick?.let { Modifier.clickable(onClick = it) } ?: Modifier)
-                            .drawBehind {
-                                drawRect(
-                                    colors.hairline,
-                                    Offset(0f, size.height - 1.dp.toPx()),
-                                    Size(size.width, 1.dp.toPx()),
-                                )
-                                if (index == 0) {
-                                    drawRect(
-                                        colors.hairline,
-                                        Offset(size.width - 1.dp.toPx(), 0f),
-                                        Size(1.dp.toPx(), size.height),
-                                    )
+                            .drawWithContent {
+                                drawContent()
+                                drawAlpineHairlineBottom(colors.hairline)
+                                if (index == 0 && pair.size > 1) {
+                                    drawAlpineHairlineEnd(colors.hairline)
                                 }
                             }
                             .padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 14.dp),
@@ -265,13 +255,10 @@ fun AlpineStatStrip(
         modifier = modifier
             .fillMaxWidth()
             .height(IntrinsicSize.Min)
-            .drawBehind {
-                drawRect(colors.hairline, Offset.Zero, Size(size.width, 1.dp.toPx()))
-                drawRect(
-                    colors.hairline,
-                    Offset(0f, size.height - 1.dp.toPx()),
-                    Size(size.width, 1.dp.toPx()),
-                )
+            .drawWithContent {
+                drawContent()
+                drawAlpineHairlineTop(colors.hairline)
+                drawAlpineHairlineBottom(colors.hairline)
             },
     ) {
         items.forEachIndexed { index, (label, value) ->
@@ -281,8 +268,9 @@ fun AlpineStatStrip(
                     .fillMaxHeight()
                     .then(
                         if (index > 0) {
-                            Modifier.drawBehind {
-                                drawRect(colors.hairline, Offset.Zero, Size(1.dp.toPx(), size.height))
+                            Modifier.drawWithContent {
+                                drawContent()
+                                drawAlpineHairlineStart(colors.hairline)
                             }
                         } else {
                             Modifier
@@ -311,4 +299,24 @@ fun AlpineStatStrip(
             }
         }
     }
+}
+
+internal fun DrawScope.drawAlpineHairlineTop(color: Color) {
+    val stroke = 1.dp.toPx().coerceAtLeast(1f)
+    drawRect(color, Offset.Zero, Size(size.width, stroke))
+}
+
+internal fun DrawScope.drawAlpineHairlineBottom(color: Color) {
+    val stroke = 1.dp.toPx().coerceAtLeast(1f)
+    drawRect(color, Offset(0f, size.height - stroke), Size(size.width, stroke))
+}
+
+internal fun DrawScope.drawAlpineHairlineStart(color: Color) {
+    val stroke = 1.dp.toPx().coerceAtLeast(1f)
+    drawRect(color, Offset.Zero, Size(stroke, size.height))
+}
+
+internal fun DrawScope.drawAlpineHairlineEnd(color: Color) {
+    val stroke = 1.dp.toPx().coerceAtLeast(1f)
+    drawRect(color, Offset(size.width - stroke, 0f), Size(stroke, size.height))
 }

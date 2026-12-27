@@ -390,6 +390,41 @@ AlpineTextField(
 
 All inputs are controlled: pass their current `value` and update it in `onValueChange`. Use `enabled = false` for a disabled field and `readOnly = true` for a non-editable value. The host app decides when a field is invalid and passes `isError = true`; `errorMessage` is shown below the underline and announced to accessibility services. An error without a message receives a localized generic announcement. Every input accepts decorative `leadingIcon` and `trailingIcon` slots that receive the current tint. The password eye remains on the right even when a trailing icon is supplied; it toggles between stars and clear text, with localized accessibility labels. The number field filters edits to digits and optionally one `.` or `,` separator and a leading minus sign, while keeping the value as a `String` so partially entered numbers remain editable. The email field requests an email keyboard, the text field accepts custom `keyboardOptions`, and the message area accepts `minLines`.
 
+### Side menu header and footer
+
+`AlpineDrawerHeader` is the Pubdash side menu header: a brand mark, title, optional subtitle, and a 40 dp close button. Apps pass a personalized `brandMark`. `AlpineDrawerFooter` draws a top divider, an optional promo slot for a free-tier upgrade, then the DolomiteByte mountain mark, `DolomiteByte`, and the app version.
+
+```kotlin
+import com.dolomitebyte.alpine.components.AlpineDrawerFooter
+import com.dolomitebyte.alpine.components.AlpineDrawerHeader
+import com.dolomitebyte.alpine.components.AlpineDrawerItem
+import com.dolomitebyte.alpine.components.AlpineNavigationDrawer
+
+AlpineNavigationDrawer(
+    items = items,
+    selectedId = selectedId,
+    onItemSelected = onItemSelected,
+    header = {
+        AlpineDrawerHeader(
+            brandMark = { AppBrandMark() },
+            title = "Pubdash",
+            subtitle = "Publisher dashboard",
+            onClose = ::closeDrawer,
+        )
+    },
+    footer = {
+        AlpineDrawerFooter(
+            versionLabel = "v2.0.0-alpha",
+            promoContent = if (freeTier) {
+                { /* Pro upgrade copy and action */ }
+            } else {
+                null
+            },
+        )
+    },
+)
+```
+
 ### Bottom tabs
 
 `AlpineBottomTabs` shows an icon and label on every destination. The selected tab uses the accent color and a 24 x 2 dp top indicator. The bar adapts to light and dark mode. Supply the selected index and handle navigation in `onTabSelected`. Three to five destinations are recommended for compact screens.

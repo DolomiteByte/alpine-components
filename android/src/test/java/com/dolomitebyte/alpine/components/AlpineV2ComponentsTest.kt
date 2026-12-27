@@ -280,8 +280,15 @@ class AlpineV2ComponentsTest {
                         selectedId = "home",
                         onItemSelected = {},
                         modifier = Modifier.height(240.dp),
-                        header = { AlpineDrawerHeader("DolomiteByte", subtitle = "Alpine") },
-                        footer = { AlpineDrawerFooter() },
+                        header = {
+                            AlpineDrawerHeader(
+                                brandMark = { AlpineDolomiteByteMark(size = 32.dp) },
+                                title = "DolomiteByte",
+                                subtitle = "Alpine",
+                                onClose = {},
+                            )
+                        },
+                        footer = { AlpineDrawerFooter(versionLabel = "v2.0.0-alpha") },
                     )
                     AlpinePlanOption(
                         plan = AlpinePlan("year", "Jährlich", "49,99 €", "pro Jahr", savings = "Spare 30 %"),

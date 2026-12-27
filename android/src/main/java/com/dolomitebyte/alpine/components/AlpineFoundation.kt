@@ -82,12 +82,19 @@ internal fun Modifier.alpineHairlineSurface(
     border: Color = colors.hairline,
 ): Modifier = clip(shape).background(fill).border(1.dp, border, shape)
 
-/** Flat 0 dp tile: transparent fill, 1 dp hairline, no elevation. */
+/** Flat 0 dp tile: transparent fill, 1 dp hairline on every edge, no elevation. */
 internal fun Modifier.alpineFlatTile(
     colors: AlpineColorScheme,
     border: Color = colors.hairline,
     fill: Color = Color.Transparent,
-): Modifier = background(fill).border(1.dp, border, RoundedCornerShape(0.dp))
+): Modifier = background(fill).drawWithContent {
+    drawContent()
+    val stroke = 1.dp.toPx().coerceAtLeast(1f)
+    drawRect(border, Offset.Zero, Size(size.width, stroke))
+    drawRect(border, Offset(0f, size.height - stroke), Size(size.width, stroke))
+    drawRect(border, Offset.Zero, Size(stroke, size.height))
+    drawRect(border, Offset(size.width - stroke, 0f), Size(stroke, size.height))
+}
 
 /** L3 overlay surface with modal shadow. Regular tiles must not use this. */
 internal fun Modifier.alpineL3Surface(
