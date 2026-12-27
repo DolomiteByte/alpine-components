@@ -21,11 +21,13 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
+import androidx.compose.ui.unit.width
 import com.dolomitebyte.alpine.components.theme.AlpineColorScheme
 import com.dolomitebyte.alpine.components.theme.AlpineTheme
 import com.dolomitebyte.alpine.components.theme.AlpineTypography
 import com.dolomitebyte.alpine.components.theme.alpineColors
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -42,7 +44,41 @@ class AlpineDrawerAndTilesTest {
     val composeRule = createAndroidComposeRule<ComponentActivity>()
 
     @Test
-    fun drawerHeaderShowsBrandTitleSubtitleAndCloses() {
+    fun drawerDefaultsUseStandardWidthAndCanvasBackground() {
+        assertEquals(304.dp, AlpineDrawerDefaults.Width)
+        assertEquals(Color(0xFF0B0C0E), AlpineColorScheme.dark().bg)
+        assertEquals(Color(0xFFFFFFFF), AlpineColorScheme.light().bg)
+
+        var darkContainer: Color? = null
+        var lightContainer: Color? = null
+        composeRule.setContent {
+            AlpineTheme(darkTheme = true) {
+                darkContainer = AlpineDrawerDefaults.containerColor(darkTheme = true)
+                lightContainer = AlpineDrawerDefaults.containerColor(darkTheme = false)
+                AlpineNavigationDrawer(
+                    items = listOf(
+                        AlpineDrawerItem("home", "Start", icon = { AlpinePlusIcon(it) }),
+                    ),
+                    selectedId = "home",
+                    onItemSelected = {},
+                    darkTheme = true,
+                    modifier = Modifier
+                        .height(240.dp)
+                        .testTag("drawer"),
+                )
+            }
+        }
+        composeRule.runOnIdle {
+            assertEquals(Color(0xFF0B0C0E), darkContainer)
+            assertEquals(Color(0xFFFFFFFF), lightContainer)
+        }
+        val drawer = composeRule.onNodeWithTag("drawer").getUnclippedBoundsInRoot()
+        assertEquals(304.dp, drawer.width)
+        assertInteriorPixel("drawer", AlpineColorScheme.dark().bg)
+    }
+
+    @Test
+    fun drawerHeaderShowsBrandTitleAndClosesWithoutSubtitle() {
         var closed = 0
         composeRule.setContent {
             AlpineTheme(darkTheme = false) {
@@ -57,9 +93,43 @@ class AlpineDrawerAndTilesTest {
             }
         }
         composeRule.onNodeWithText("Pubdash").assertIsDisplayed()
-        composeRule.onNodeWithText("Publisher dashboard").assertIsDisplayed()
+        composeRule.onNodeWithText("Publisher dashboard").assertDoesNotExist()
         composeRule.onNodeWithContentDescription("Close").assertIsDisplayed().performClick()
         composeRule.runOnIdle { assertEquals(1, closed) }
+    }
+
+    @Test
+    fun drawerItemsRenderPubdashIconTitleSubtitleAndBadge() {
+        composeRule.setContent {
+            AlpineTheme(darkTheme = true) {
+                AlpineNavigationDrawer(
+                    items = listOf(
+                        AlpineDrawerItem(
+                            id = "home",
+                            label = "Start",
+                            icon = { AlpinePlusIcon(it) },
+                            subtitle = "Übersicht",
+                        ),
+                        AlpineDrawerItem(
+                            id = "stats",
+                            label = "Statistik",
+                            icon = { AlpineSearchIcon(it) },
+                            badge = "3",
+                            subtitle = "Letzte 30 Tage",
+                        ),
+                    ),
+                    selectedId = "home",
+                    onItemSelected = {},
+                    darkTheme = true,
+                    modifier = Modifier.height(320.dp),
+                )
+            }
+        }
+        composeRule.onNodeWithText("Start").assertIsDisplayed()
+        composeRule.onNodeWithText("Übersicht").assertIsDisplayed()
+        composeRule.onNodeWithText("Statistik").assertIsDisplayed()
+        composeRule.onNodeWithText("Letzte 30 Tage").assertIsDisplayed()
+        composeRule.onNodeWithText("3").assertIsDisplayed()
     }
 
     @Test
@@ -106,19 +176,21 @@ class AlpineDrawerAndTilesTest {
         var opened = 0
         composeRule.setContent {
             AlpineTheme(darkTheme = true) {
-                AlpineDrawerFooter(
-                    versionLabel = "v2.0.0-alpha",
-                    darkTheme = true,
-                    moreAppsLabel = "Weitere Apps",
-                    onMoreAppsClick = { opened += 1 },
-                    promoContent = {
-                        AlpineText(
-                            "Upgrade to Pro",
-                            AlpineTypography.Default.titleMedium,
-                            color = alpineColors(true).textPrimary,
-                        )
-                    },
-                )
+                Column(Modifier.background(alpineColors(true).bg)) {
+                    AlpineDrawerFooter(
+                        versionLabel = "v2.0.0-alpha",
+                        darkTheme = true,
+                        moreAppsLabel = "Weitere Apps",
+                        onMoreAppsClick = { opened += 1 },
+                        promoContent = {
+                            AlpineText(
+                                "Upgrade to Pro",
+                                AlpineTypography.Default.titleMedium,
+                                color = alpineColors(true).textPrimary,
+                            )
+                        },
+                    )
+                }
             }
         }
         composeRule.onNodeWithText("Upgrade to Pro").assertIsDisplayed()
@@ -133,6 +205,31 @@ class AlpineDrawerAndTilesTest {
         assertTrue("More apps should sit below the promo slot", moreApps.top >= promo.bottom)
         assertTrue("Brand line should sit below More apps", brand.top >= moreApps.bottom)
         assertTrue("More apps row height ${moreApps.height}", moreApps.height >= 48.dp)
+        assertHairlineBetween(promo.bottom, moreApps.top, AlpineColorScheme.dark().hairline)
+    }
+
+    @Test
+    fun drawerFooterKeepsSingleDividerAboveMoreAppsWithoutPromo() {
+        composeRule.setContent {
+            AlpineTheme(darkTheme = true) {
+                Column(Modifier.background(alpineColors(true).bg)) {
+                    AlpineDrawerFooter(
+                        versionLabel = "v2.0.0-alpha",
+                        darkTheme = true,
+                        moreAppsLabel = "Weitere Apps",
+                        onMoreAppsClick = {},
+                        modifier = Modifier.testTag("drawer-footer"),
+                    )
+                }
+            }
+        }
+        composeRule.onNodeWithText("Weitere Apps").assertIsDisplayed()
+        val footer = composeRule.onNodeWithTag("drawer-footer").getUnclippedBoundsInRoot()
+        val moreApps = composeRule.onNodeWithText("Weitere Apps").getUnclippedBoundsInRoot()
+        val gap = moreApps.top - footer.top
+        assertTrue("More apps should sit just below one hairline, gap=$gap", gap <= 2.dp)
+        assertHairlineAt(footer.top, footer.left, AlpineColorScheme.dark().hairline)
+        assertNoHairlineJustBelow(footer.top, footer.left, AlpineColorScheme.dark().hairline)
     }
 
     @Test
@@ -217,6 +314,81 @@ class AlpineDrawerAndTilesTest {
         composeRule.onNodeWithText("Saldo").assertIsDisplayed()
         composeRule.onNodeWithText("Proposals").assertIsDisplayed()
         composeRule.onNodeWithText("Kachel").assertIsDisplayed()
+    }
+
+    private fun assertInteriorPixel(tag: String, expected: Color) {
+        composeRule.waitForIdle()
+        val bounds = composeRule.onNodeWithTag(tag).getUnclippedBoundsInRoot()
+        val bitmap = captureRoot()
+        val density = composeRule.activity.resources.displayMetrics.density
+        val x = ((bounds.left.value + 24f) * density).toInt().coerceIn(0, bitmap.width - 1)
+        val y = ((bounds.bottom.value - 24f) * density).toInt().coerceIn(0, bitmap.height - 1)
+        val pixel = Color(bitmap.getPixel(x, y))
+        assertTrue(
+            "$tag interior pixel $pixel should match $expected",
+            colorsClose(pixel, expected),
+        )
+    }
+
+    private fun assertHairlineBetween(
+        top: androidx.compose.ui.unit.Dp,
+        bottom: androidx.compose.ui.unit.Dp,
+        hairline: Color,
+    ) {
+        composeRule.waitForIdle()
+        val bitmap = captureRoot()
+        val density = composeRule.activity.resources.displayMetrics.density
+        val y = ((bottom.value - 0.5f) * density).toInt().coerceIn(0, bitmap.height - 1)
+        val x = (24f * density).toInt().coerceIn(0, bitmap.width - 1)
+        val pixel = Color(bitmap.getPixel(x, y))
+        assertTrue(
+            "pixel $pixel just above More apps (promo ends at $top) should match hairline $hairline",
+            colorsClose(pixel, hairline),
+        )
+    }
+
+    private fun assertHairlineAt(
+        top: androidx.compose.ui.unit.Dp,
+        left: androidx.compose.ui.unit.Dp,
+        hairline: Color,
+    ) {
+        composeRule.waitForIdle()
+        val bitmap = captureRoot()
+        val density = composeRule.activity.resources.displayMetrics.density
+        val x = ((left.value + 24f) * density).toInt().coerceIn(0, bitmap.width - 1)
+        val y = (top.value * density).toInt().coerceIn(0, bitmap.height - 1)
+        val pixel = Color(bitmap.getPixel(x, y))
+        assertTrue("pixel $pixel at footer top should match hairline $hairline", colorsClose(pixel, hairline))
+    }
+
+    private fun assertNoHairlineJustBelow(
+        top: androidx.compose.ui.unit.Dp,
+        left: androidx.compose.ui.unit.Dp,
+        hairline: Color,
+    ) {
+        composeRule.waitForIdle()
+        val bitmap = captureRoot()
+        val density = composeRule.activity.resources.displayMetrics.density
+        val x = ((left.value + 24f) * density).toInt().coerceIn(0, bitmap.width - 1)
+        val y = ((top.value + 3f) * density).toInt().coerceIn(0, bitmap.height - 1)
+        val pixel = Color(bitmap.getPixel(x, y))
+        assertFalse(
+            "pixel $pixel just below the footer top should not be a second hairline $hairline",
+            colorsClose(pixel, hairline),
+        )
+    }
+
+    private fun captureRoot(): Bitmap {
+        return composeRule.runOnUiThread {
+            val view = composeRule.activity.window.decorView
+            Bitmap.createBitmap(
+                view.width.coerceAtLeast(1),
+                view.height.coerceAtLeast(1),
+                Bitmap.Config.ARGB_8888,
+            ).also { output ->
+                view.draw(Canvas(output))
+            }
+        }
     }
 
     private fun assertTopHairline(tag: String, hairline: Color) {

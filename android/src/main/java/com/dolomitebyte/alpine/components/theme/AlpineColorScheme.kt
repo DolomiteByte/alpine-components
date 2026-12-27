@@ -54,6 +54,8 @@ data class AlpineColorScheme(
     val positive: Color,
     val negative: Color,
 ) {
+    /** App canvas background. Dark `#0B0C0E`, light `#FFFFFF`. */
+    val bg: Color get() = canvas
     /** DB Metrics `surface1`. */
     val surface1: Color get() = surface
     /** DB Metrics `surface2`. */

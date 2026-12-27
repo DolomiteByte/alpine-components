@@ -39,7 +39,20 @@ data class AlpineDrawerItem(
     val subtitle: String? = null,
 )
 
-/** L3 side menu drawer with a 304 dp sheet surface and active accent bar. */
+/**
+ * Shared side menu drawer metrics and colors.
+ *
+ * Host apps that wrap `ModalDrawerSheet` can use [Width] and [containerColor]
+ * so every DolomiteByte app uses the same 304 dp sheet and canvas background.
+ */
+object AlpineDrawerDefaults {
+    val Width = 304.dp
+
+    @Composable
+    fun containerColor(darkTheme: Boolean): Color = alpineColors(darkTheme).bg
+}
+
+/** L3 side menu drawer with a 304 dp canvas background and active accent bar. */
 @Composable
 fun AlpineNavigationDrawer(
     items: List<AlpineDrawerItem>,
@@ -55,7 +68,7 @@ fun AlpineNavigationDrawer(
     val shadowAlpha = if (colors.dark) 0.55f else 0.22f
     Column(
         modifier = modifier
-            .width(304.dp)
+            .width(AlpineDrawerDefaults.Width)
             .fillMaxHeight()
             .shadow(
                 elevation = 16.dp,
@@ -63,7 +76,7 @@ fun AlpineNavigationDrawer(
                 ambientColor = Color.Black.copy(alpha = shadowAlpha),
                 spotColor = Color.Black.copy(alpha = shadowAlpha),
             )
-            .background(colors.sheetSurface)
+            .background(AlpineDrawerDefaults.containerColor(darkTheme))
             .drawBehind {
                 val stroke = 1.dp.toPx()
                 drawLine(

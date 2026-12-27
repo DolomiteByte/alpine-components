@@ -18,6 +18,7 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.dolomitebyte.alpine.components.theme.AlpineTheme
+import com.dolomitebyte.alpine.components.theme.AlpineTypography
 import com.dolomitebyte.alpine.components.theme.alpineColors
 import org.junit.Rule
 import org.junit.Test
@@ -285,7 +286,6 @@ private fun OverlaySheet(darkTheme: Boolean, modifier: Modifier = Modifier) {
                 AlpineDrawerHeader(
                     brandMark = { AlpineDolomiteByteMark(size = 32.dp, darkTheme = darkTheme) },
                     title = "Pubdash",
-                    subtitle = "Alpine",
                     onClose = {},
                     darkTheme = darkTheme,
                 )
@@ -296,6 +296,13 @@ private fun OverlaySheet(darkTheme: Boolean, modifier: Modifier = Modifier) {
                     darkTheme = darkTheme,
                     moreAppsLabel = if (darkTheme) "More apps" else "Weitere Apps",
                     onMoreAppsClick = {},
+                    promoContent = {
+                        AlpineText(
+                            "Upgrade to Pro",
+                            AlpineTypography.Default.titleMedium,
+                            color = alpineColors(darkTheme).textPrimary,
+                        )
+                    },
                 )
             },
         )
