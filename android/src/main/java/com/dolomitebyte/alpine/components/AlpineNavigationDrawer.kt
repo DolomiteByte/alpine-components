@@ -21,7 +21,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
@@ -108,6 +110,18 @@ fun AlpineNavigationDrawer(
                     .heightIn(min = 52.dp)
                     .clip(RoundedCornerShape(10.dp))
                     .background(if (selected) colors.surface2 else Color.Transparent)
+                    .drawBehind {
+                        if (selected) {
+                            val barWidth = 3.dp.toPx()
+                            val barHeight = 28.dp.toPx()
+                            drawRoundRect(
+                                color = Color(0xFF0054FF),
+                                topLeft = Offset(0f, (size.height - barHeight) / 2f),
+                                size = Size(barWidth, barHeight),
+                                cornerRadius = CornerRadius(1.5.dp.toPx()),
+                            )
+                        }
+                    }
                     .clickable(role = Role.Button) {
                         haptics.tick()
                         onItemSelected(item.id)
@@ -115,18 +129,10 @@ fun AlpineNavigationDrawer(
                     .padding(horizontal = 14.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Box(
-                    Modifier
-                        .width(3.dp)
-                        .height(28.dp)
-                        .clip(RoundedCornerShape(2.dp))
-                        .background(if (selected) Color(0xFF0054FF) else Color.Transparent),
-                )
-                Spacer(Modifier.width(11.dp))
                 Box(Modifier.size(18.dp), contentAlignment = Alignment.Center) {
                     item.icon(
                         item.iconTint
-                            ?: if (selected) colors.accent.primary else colors.textSecondary,
+                            ?: if (selected) Color(0xFF0054FF) else colors.textSecondary,
                     )
                 }
                 Spacer(Modifier.width(12.dp))
