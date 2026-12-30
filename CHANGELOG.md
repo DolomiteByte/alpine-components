@@ -6,7 +6,8 @@ Alpine Components 2.0.0-alpha implements the Alpine v2-alpha design system.
 
 ### Added
 - DB Metrics chart motion: count-up numbers (900 ms easeOutQuart after 150 ms), line draw-in, area fade from 70 percent, and bar growth
-- `AlpineCountUpNumber` and `AlpineCountUpText` with tabular figures, end-value accessibility, and reduced-motion snap
+- `AlpineCountUp` (Hero, KPI, Row) with Space Grotesk tabular figures, end-value accessibility, and reduced-motion snap
+- KPI tiles enter with fade, 12 dp rise, 280 ms decelerate, and 40 ms stagger
 - `AlpineDrawerHeader` matching the Pubdash side menu: brand mark, title, subtitle, and close button
 - `AlpineDrawerFooter` with an optional promo slot, DolomiteByte mountain mark, brand label, and version
 - Optional `AlpineDrawerFooter` More apps row with a grid icon, localized label, trailing chevron, and a 1 dp hairline above the brand line

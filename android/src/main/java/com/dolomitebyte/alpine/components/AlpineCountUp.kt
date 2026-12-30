@@ -7,15 +7,26 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.dolomitebyte.alpine.components.theme.AlpineMotion
+import com.dolomitebyte.alpine.components.theme.AlpineSpaceGrotesk
+import com.dolomitebyte.alpine.components.theme.AlpineTypography
+import com.dolomitebyte.alpine.components.theme.alpineColors
+import com.dolomitebyte.alpine.components.theme.alpineDarkTheme
 import com.dolomitebyte.alpine.components.theme.rememberAlpineReducedMotion
 import com.dolomitebyte.alpine.components.theme.withTabularNumbers
 import kotlinx.coroutines.delay
 import kotlin.math.abs
 import kotlin.math.roundToInt
+
+enum class AlpineCountUpSize { Hero, Kpi, Row }
 
 /**
  * Count-up progress for DB Metrics numbers. Runs once on first appearance:
@@ -40,6 +51,32 @@ fun rememberAlpineCountUpProgress(
     return anim.value
 }
 
+/**
+ * AlpineCountUp (Figma 147:139). Space Grotesk tabular figures.
+ * Hero 52/56, KPI 24/28, Row 16/20. Counts up on first appearance only.
+ */
+@Composable
+fun AlpineCountUp(
+    value: String,
+    modifier: Modifier = Modifier,
+    size: AlpineCountUpSize = AlpineCountUpSize.Hero,
+    darkTheme: Boolean = alpineDarkTheme(),
+    countUp: Boolean = true,
+    style: TextStyle? = null,
+    maxLines: Int = 1,
+) {
+    val colors = alpineColors(darkTheme)
+    val progress = rememberAlpineCountUpProgress(value, countUp)
+    val shown = if (progress >= 1f) value else alpineCountUpDisplay(value, progress)
+    AlpineText(
+        text = shown,
+        modifier = modifier.semantics { contentDescription = value },
+        style = (style ?: alpineCountUpStyle(size)).withTabularNumbers(),
+        color = colors.textPrimary,
+        maxLines = maxLines,
+    )
+}
+
 /** Formats [value] times the count-up progress with [format], and exposes the end value to accessibility. */
 @Composable
 fun AlpineCountUpNumber(
@@ -47,8 +84,9 @@ fun AlpineCountUpNumber(
     format: (Double) -> String,
     modifier: Modifier = Modifier,
     countUp: Boolean = true,
-    style: TextStyle,
+    style: TextStyle = AlpineTypography.Default.heroNumber,
     color: Color = Color.Unspecified,
+    darkTheme: Boolean = alpineDarkTheme(),
 ) {
     val progress = rememberAlpineCountUpProgress(value, countUp)
     val shown = if (progress >= 1f) value else value * progress
@@ -57,31 +95,43 @@ fun AlpineCountUpNumber(
         text = format(shown),
         modifier = modifier.semantics { contentDescription = end },
         style = style.withTabularNumbers(),
-        color = color,
+        color = if (color == Color.Unspecified) alpineColors(darkTheme).textPrimary else color,
     )
 }
 
-/**
- * Counts a formatted metric string up on first appearance. Non-numeric strings stay unchanged.
- * The visible text keeps the end value's prefix, suffix, and separators.
- */
+/** Fade plus 12 dp rise, 280 ms decelerate, 40 ms stagger, capped at index 8. */
 @Composable
-fun AlpineCountUpText(
-    text: String,
-    style: TextStyle,
-    modifier: Modifier = Modifier,
-    color: Color = Color.Unspecified,
-    countUp: Boolean = true,
-    maxLines: Int = Int.MAX_VALUE,
-) {
-    val progress = rememberAlpineCountUpProgress(text, countUp)
-    val shown = if (progress >= 1f) text else alpineCountUpDisplay(text, progress)
-    AlpineText(
-        text = shown,
-        modifier = modifier.semantics { contentDescription = text },
-        style = style.withTabularNumbers(),
-        color = color,
-        maxLines = maxLines,
+fun Modifier.alpineEnter(index: Int): Modifier {
+    if (rememberAlpineReducedMotion()) return this
+    val progress = remember { Animatable(0f) }
+    LaunchedEffect(Unit) {
+        delay(index.coerceIn(0, 8) * AlpineMotion.ListStaggerMs.toLong())
+        progress.animateTo(1f, tween(AlpineMotion.ListEnterMs, easing = AlpineMotion.ListEnterEasing))
+    }
+    val rise = with(LocalDensity.current) { 12.dp.toPx() }
+    return this.graphicsLayer {
+        alpha = progress.value
+        translationY = (1f - progress.value) * rise
+    }
+}
+
+internal fun alpineCountUpStyle(size: AlpineCountUpSize): TextStyle = when (size) {
+    AlpineCountUpSize.Hero -> AlpineTypography.Default.heroNumber
+    AlpineCountUpSize.Kpi -> TextStyle(
+        fontFamily = AlpineSpaceGrotesk,
+        fontWeight = FontWeight.Medium,
+        fontSize = 24.sp,
+        lineHeight = 28.sp,
+        letterSpacing = (-0.72).sp,
+        fontFeatureSettings = "tnum",
+    )
+    AlpineCountUpSize.Row -> TextStyle(
+        fontFamily = AlpineSpaceGrotesk,
+        fontWeight = FontWeight.Medium,
+        fontSize = 16.sp,
+        lineHeight = 20.sp,
+        letterSpacing = (-0.16).sp,
+        fontFeatureSettings = "tnum",
     )
 }
 

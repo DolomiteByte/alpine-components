@@ -106,11 +106,12 @@ fun AlpineChart(
         if (scrubIndex in points.indices) {
             AlpineText(shown, AlpineTypography.Default.headline.withTabularNumbers(), color = colors.textPrimary)
         } else {
-            AlpineCountUpText(
-                text = value,
-                style = AlpineTypography.Default.headline,
-                color = colors.textPrimary,
+            AlpineCountUp(
+                value = value,
+                size = AlpineCountUpSize.Hero,
+                darkTheme = darkTheme,
                 countUp = countUp,
+                style = AlpineTypography.Default.headline,
             )
         }
         if (!supportingText.isNullOrBlank() && scrubIndex < 0) {

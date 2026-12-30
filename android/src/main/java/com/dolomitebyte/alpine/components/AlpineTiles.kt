@@ -191,12 +191,13 @@ fun AlpineTileGrid(
                 drawAlpineHairlineTop(colors.hairline)
             },
     ) {
-        tiles.chunked(2).forEach { pair ->
+        tiles.chunked(2).forEachIndexed { rowIndex, pair ->
             Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
                 pair.forEachIndexed { index, tile ->
                     Column(
                         Modifier
                             .weight(1f)
+                            .alpineEnter(rowIndex * 2 + index)
                             .heightIn(min = 92.dp)
                             .fillMaxHeight()
                             .then(tile.onClick?.let { Modifier.clickable(onClick = it) } ?: Modifier)
@@ -220,12 +221,12 @@ fun AlpineTileGrid(
                             color = colors.textSecondary,
                             maxLines = 1,
                         )
-                        AlpineText(
-                            tile.value,
-                            AlpineTypography.Default.tileNumber,
-                            Modifier.padding(top = 6.dp),
-                            colors.textPrimary,
-                            maxLines = 1,
+                        AlpineCountUp(
+                            value = tile.value,
+                            modifier = Modifier.padding(top = 6.dp),
+                            size = AlpineCountUpSize.Kpi,
+                            darkTheme = darkTheme,
+                            style = AlpineTypography.Default.tileNumber,
                         )
                         AlpineText(
                             tile.hint,
@@ -289,12 +290,12 @@ fun AlpineStatStrip(
                     color = colors.textSecondary,
                     maxLines = 1,
                 )
-                AlpineCountUpText(
-                    text = value,
-                    style = AlpineTypography.Default.stripValue,
+                AlpineCountUp(
+                    value = value,
                     modifier = Modifier.padding(top = 2.dp),
-                    color = colors.textPrimary,
-                    maxLines = 1,
+                    size = AlpineCountUpSize.Row,
+                    darkTheme = darkTheme,
+                    style = AlpineTypography.Default.stripValue,
                 )
             }
         }
