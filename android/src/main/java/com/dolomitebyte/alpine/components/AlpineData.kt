@@ -325,9 +325,9 @@ fun StepProgressRing(
             drawArc(colors.accent.primary, -90f, 360f * shownFraction, false, style = stroke)
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            AlpineCountUpText(
+            AlpineText(
                 "${(fraction * 100).roundToInt()}%",
-                AlpineTypography.Default.titleLarge,
+                AlpineTypography.Default.titleLarge.withTabularNumbers(),
                 color = colors.textPrimary,
             )
             if (label.isNotBlank()) AlpineText(label, AlpineTypography.Default.caption, color = colors.textMuted)
@@ -341,12 +341,18 @@ fun AlpineLineChart(
     values: List<Float>,
     modifier: Modifier = Modifier,
     darkTheme: Boolean = alpineDarkTheme(),
+    animateKey: Any? = Unit,
 ) {
     val colors = alpineColors(darkTheme)
     val reduced = rememberAlpineReducedMotion()
-    val draw = remember { Animatable(if (reduced) 1f else 0f) }
-    LaunchedEffect(reduced) {
-        if (reduced) draw.snapTo(1f) else draw.animateTo(1f, tween(AlpineMotion.ChartDrawMs, easing = AlpineMotion.StandardEasing))
+    val draw = remember(animateKey) { Animatable(if (reduced) 1f else 0f) }
+    LaunchedEffect(animateKey, reduced) {
+        if (reduced) {
+            draw.snapTo(1f)
+        } else {
+            draw.snapTo(0f)
+            draw.animateTo(1f, tween(AlpineMotion.ChartDrawMs, easing = AlpineMotion.StandardEasing))
+        }
     }
     val progress = draw.value
     Canvas(modifier.fillMaxWidth().height(160.dp)) {

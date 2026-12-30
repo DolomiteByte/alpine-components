@@ -239,19 +239,20 @@ fun AlpineKpiCard(
     trend: (@Composable () -> Unit)? = null,
     onClick: (() -> Unit)? = null,
     large: Boolean = false,
+    enterIndex: Int = 0,
 ) {
     val colors = alpineColors(darkTheme)
-    AlpineCard(modifier = modifier, darkTheme = darkTheme, onClick = onClick) {
+    AlpineCard(modifier = modifier.alpineEnter(enterIndex), darkTheme = darkTheme, onClick = onClick) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (icon != null) icon()
             AlpineText(label.uppercase(), AlpineTypography.Default.caption, color = colors.textMuted)
             Spacer(Modifier.weight(1f))
             if (trend != null) trend()
         }
-        AlpineCountUpText(
-            text = value,
-            style = AlpineTypography.Default.headline,
-            color = colors.textPrimary,
+        AlpineCountUp(
+            value = value,
+            size = AlpineCountUpSize.Kpi,
+            darkTheme = darkTheme,
         )
         if (!supportingText.isNullOrBlank()) {
             AlpineText(
