@@ -15,13 +15,10 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -59,7 +56,7 @@ object AlpineDrawerDefaults {
     fun containerColor(darkTheme: Boolean): Color = alpineColors(darkTheme).bg
 }
 
-/** L3 side menu drawer with a 304 dp canvas background and active accent bar. */
+/** L3 side menu drawer with a 304 dp canvas background and a full width active row. */
 @Composable
 fun AlpineNavigationDrawer(
     items: List<AlpineDrawerItem>,
@@ -100,25 +97,20 @@ fun AlpineNavigationDrawer(
     ) {
         header()
         Spacer(Modifier.height(12.dp))
-        items.forEach { item ->
+        items.forEachIndexed { index, item ->
             val selected = item.id == selectedId
             val twoLine = !item.subtitle.isNullOrBlank()
             Row(
                 modifier = Modifier
-                    .padding(horizontal = 20.dp)
                     .fillMaxWidth()
-                    .heightIn(min = 52.dp)
-                    .clip(RoundedCornerShape(10.dp))
+                    .heightIn(min = 54.dp)
                     .background(if (selected) colors.surface2 else Color.Transparent)
                     .drawBehind {
                         if (selected) {
-                            val barWidth = 3.dp.toPx()
-                            val barHeight = 28.dp.toPx()
-                            drawRoundRect(
+                            drawRect(
                                 color = Color(0xFF0054FF),
-                                topLeft = Offset(0f, (size.height - barHeight) / 2f),
-                                size = Size(barWidth, barHeight),
-                                cornerRadius = CornerRadius(1.5.dp.toPx()),
+                                topLeft = Offset.Zero,
+                                size = Size(3.dp.toPx(), size.height),
                             )
                         }
                     }
@@ -126,7 +118,7 @@ fun AlpineNavigationDrawer(
                         haptics.tick()
                         onItemSelected(item.id)
                     }
-                    .padding(horizontal = 14.dp, vertical = 8.dp),
+                    .padding(horizontal = 20.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box(Modifier.size(18.dp), contentAlignment = Alignment.Center) {
@@ -171,7 +163,9 @@ fun AlpineNavigationDrawer(
                     AlpineStatusBadge(item.badge, darkTheme = darkTheme, size = AlpineBadgeSize.Sm)
                 }
             }
-            Spacer(Modifier.height(4.dp))
+            if (index != items.lastIndex) {
+                Spacer(Modifier.height(2.dp))
+            }
         }
         Spacer(Modifier.weight(1f))
         footer()
