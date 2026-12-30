@@ -60,6 +60,7 @@ private val LocalDialogDarkTheme = staticCompositionLocalOf<Boolean?> { null }
  * Action buttons stack vertically when the font scale is 130% or higher, or when the
  * dialog is narrower than 340 dp.
  */
+@Deprecated("Use AlpineAlert. AlpineAlertDialog follows the retired 6:42 dialog.")
 @Composable
 fun AlpineAlertDialog(
     title: String,
@@ -77,27 +78,26 @@ fun AlpineAlertDialog(
     destructive: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Dialog(onDismissRequest = onDismissRequest) {
-        AlpineAlertDialogContainer(
-            title = title,
-            primaryActionText = primaryActionText,
-            onPrimaryAction = onPrimaryAction,
-            onClose = onDismissRequest,
-            modifier = modifier,
-            secondaryActionText = secondaryActionText,
-            onSecondaryAction = onSecondaryAction,
-            primaryActionEnabled = primaryActionEnabled,
-            primaryActionLoading = primaryActionLoading,
-            secondaryActionEnabled = secondaryActionEnabled,
-            secondaryActionLoading = secondaryActionLoading,
-            darkTheme = darkTheme,
-            destructive = destructive,
-            content = content,
-        )
-    }
+    AlpineAlert(
+        title = title,
+        body = null,
+        primaryLabel = primaryActionText,
+        onPrimary = onPrimaryAction,
+        onDismissRequest = onDismissRequest,
+        modifier = modifier,
+        secondaryLabel = secondaryActionText,
+        onSecondary = onSecondaryAction,
+        actions = if (secondaryActionText == null) AlpineAlertActions.One else AlpineAlertActions.Stacked,
+        tone = if (destructive) AlpineAlertTone.Destructive else AlpineAlertTone.Default,
+        close = true,
+        darkTheme = darkTheme,
+        primaryEnabled = primaryActionEnabled && !primaryActionLoading,
+        content = content,
+    )
 }
 
 /** L3 modal dialog alias for Alpine v2-alpha. */
+@Deprecated("Use AlpineAlert. AlpineModalDialog follows the retired 88:367 dialog.")
 @Composable
 fun AlpineModalDialog(
     title: String,
@@ -124,6 +124,7 @@ fun AlpineModalDialog(
 )
 
 /** Alias matching the Alpine v1.0 catalog name. */
+@Deprecated("Use AlpineAlert.")
 @Composable
 fun AlpineDialog(
     title: String,

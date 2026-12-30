@@ -178,9 +178,11 @@ AlpinePremiumCard(
 
 Set `enabled = false` to block interaction. The default star can be replaced with `icon = { tint -> ... }`; decorative icons inside that slot should have no content description.
 
-### Alert dialog
+### Alert
 
-`AlpineAlertDialog` shows a modal Alpine panel with a title, a 48 dp icon-only close target without a background or border, a scrollable Compose content area, and primary and optional secondary actions. The actions reuse `AlpinePrimaryButton` and `AlpineSecondaryButton`. They sit beside each other when space allows and stack vertically at 130% font scale or on narrow screens. Long content scrolls while the header and actions remain visible. Dialogs apply status bar, navigation bar, and IME insets.
+`AlpineAlert` is the L3 modal. The card is 312 dp wide, with a 16 dp radius, 24 dp padding, a 1 dp hairline, and no shadow. The scrim is 60% black in dark mode and 40% `#0B0C0E` in light mode. Actions are one button, two buttons, or stacked. Tone is default, warning, or destructive. Icon and close are optional. Buttons are 48 dp high with a 12 dp radius.
+
+`AlpineAlertDialog`, `AlpineModalDialog`, and `AlpineDialog` remain as deprecated wrappers around `AlpineAlert`.
 
 ```kotlin
 import com.dolomitebyte.alpine.components.AlpineAlertDialog
