@@ -248,9 +248,9 @@ fun AlpineKpiCard(
             Spacer(Modifier.weight(1f))
             if (trend != null) trend()
         }
-        AlpineText(
-            value,
-            AlpineTypography.Default.headline.withTabularNumbers(),
+        AlpineCountUpText(
+            text = value,
+            style = AlpineTypography.Default.headline,
             color = colors.textPrimary,
         )
         if (!supportingText.isNullOrBlank()) {

@@ -1,6 +1,8 @@
 package com.dolomitebyte.alpine.components
 
 import com.dolomitebyte.alpine.components.theme.alpineDarkTheme
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -20,6 +22,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -28,13 +32,19 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathMeasure
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
 import com.dolomitebyte.alpine.components.theme.AlpineMoodScale
+import com.dolomitebyte.alpine.components.theme.AlpineMotion
 import com.dolomitebyte.alpine.components.theme.AlpineTypography
 import com.dolomitebyte.alpine.components.theme.alpineColors
+import com.dolomitebyte.alpine.components.theme.rememberAlpineReducedMotion
 import com.dolomitebyte.alpine.components.theme.withTabularNumbers
+import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.roundToInt
 
 enum class AlpineDayStatus { Complete, Partial, Missed, Pending, Future }
@@ -268,18 +278,23 @@ fun MiniBarTrend(
     darkTheme: Boolean = alpineDarkTheme(),
 ) {
     val colors = alpineColors(darkTheme)
+    val reduced = rememberAlpineReducedMotion()
+    val grow = remember { Animatable(if (reduced) 1f else 0f) }
+    LaunchedEffect(reduced) {
+        if (reduced) grow.snapTo(1f) else grow.animateTo(1f, tween(AlpineMotion.ChartDrawMs, easing = AlpineMotion.StandardEasing))
+    }
     val max = (values.maxOrNull() ?: 1L).coerceAtLeast(1L).toFloat()
     Canvas(modifier.height(48.dp).fillMaxWidth()) {
         if (values.isEmpty()) return@Canvas
         val gap = 4.dp.toPx()
         val barWidth = ((size.width - gap * (values.size - 1)) / values.size).coerceAtLeast(2f)
         values.forEachIndexed { index, value ->
-            val h = (value / max) * size.height
+            val h = ((value / max) * size.height * grow.value).coerceAtLeast(if (grow.value > 0f) 2f else 0f)
             val x = index * (barWidth + gap)
             drawRoundRect(
                 color = if (index == values.lastIndex) colors.accent.primary else colors.accent.primaryContainer,
                 topLeft = Offset(x, size.height - h),
-                size = Size(barWidth, h.coerceAtLeast(2f)),
+                size = Size(barWidth, h),
                 cornerRadius = androidx.compose.ui.geometry.CornerRadius(4.dp.toPx()),
             )
         }
@@ -295,15 +310,26 @@ fun StepProgressRing(
     darkTheme: Boolean = alpineDarkTheme(),
 ) {
     val colors = alpineColors(darkTheme)
+    val reduced = rememberAlpineReducedMotion()
     val fraction = progress.coerceIn(0f, 1f)
+    val sweep = remember { Animatable(if (reduced) 1f else 0f) }
+    LaunchedEffect(reduced) {
+        if (reduced) sweep.snapTo(1f)
+        else sweep.animateTo(1f, tween(AlpineMotion.ChartDrawMs, easing = AlpineMotion.StandardEasing))
+    }
+    val shownFraction = fraction * sweep.value
     Box(modifier.size(120.dp), contentAlignment = Alignment.Center) {
         Canvas(Modifier.size(120.dp)) {
             val stroke = Stroke(width = 10.dp.toPx(), cap = StrokeCap.Round)
             drawArc(colors.surfaceElevated, -90f, 360f, false, style = stroke)
-            drawArc(colors.accent.primary, -90f, 360f * fraction, false, style = stroke)
+            drawArc(colors.accent.primary, -90f, 360f * shownFraction, false, style = stroke)
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            AlpineText("${(fraction * 100).roundToInt()}%", AlpineTypography.Default.titleLarge.withTabularNumbers(), color = colors.textPrimary)
+            AlpineCountUpText(
+                "${(fraction * 100).roundToInt()}%",
+                AlpineTypography.Default.titleLarge,
+                color = colors.textPrimary,
+            )
             if (label.isNotBlank()) AlpineText(label, AlpineTypography.Default.caption, color = colors.textMuted)
         }
     }
@@ -317,32 +343,73 @@ fun AlpineLineChart(
     darkTheme: Boolean = alpineDarkTheme(),
 ) {
     val colors = alpineColors(darkTheme)
+    val reduced = rememberAlpineReducedMotion()
+    val draw = remember { Animatable(if (reduced) 1f else 0f) }
+    LaunchedEffect(reduced) {
+        if (reduced) draw.snapTo(1f) else draw.animateTo(1f, tween(AlpineMotion.ChartDrawMs, easing = AlpineMotion.StandardEasing))
+    }
+    val progress = draw.value
     Canvas(modifier.fillMaxWidth().height(160.dp)) {
         if (values.size < 2) return@Canvas
-        val max = (values.maxOrNull() ?: 1f).coerceAtLeast(0.01f)
-        val min = values.minOrNull() ?: 0f
-        val span = (max - min).coerceAtLeast(0.01f)
+        val maxValue = (values.maxOrNull() ?: 1f).coerceAtLeast(0.01f)
+        val minValue = values.minOrNull() ?: 0f
+        val span = (maxValue - minValue).coerceAtLeast(0.01f)
         val stepX = size.width / (values.size - 1)
         val points = values.mapIndexed { index, value ->
-            Offset(index * stepX, size.height - ((value - min) / span) * size.height)
+            Offset(index * stepX, size.height - ((value - minValue) / span) * size.height)
         }
-        val line = Path().apply {
-            moveTo(points.first().x, points.first().y)
-            points.drop(1).forEach { lineTo(it.x, it.y) }
-        }
+        val line = alpineSmoothPath(points)
         val fill = Path().apply {
             addPath(line)
             lineTo(points.last().x, size.height)
             lineTo(points.first().x, size.height)
             close()
         }
-        drawPath(
-            fill,
-            Brush.verticalGradient(listOf(colors.chartData.copy(alpha = 0.16f), Color.Transparent)),
-        )
-        drawPath(line, colors.chartData, style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round))
-        points.forEach { drawCircle(colors.chartData, 3.dp.toPx(), it) }
+        val areaAlpha = ((progress - 0.7f) / 0.3f).coerceIn(0f, 1f)
+        if (areaAlpha > 0f) {
+            val bounds = fill.getBounds()
+            drawPath(
+                fill,
+                Brush.verticalGradient(
+                    listOf(colors.chartData.copy(alpha = 0.16f), Color.Transparent),
+                    startY = bounds.top,
+                    endY = bounds.bottom,
+                ),
+                alpha = areaAlpha,
+            )
+        }
+        val stroke = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
+        if (progress >= 1f) {
+            drawPath(line, colors.chartData, style = stroke)
+            val end = points.last()
+            drawCircle(colors.chartData.copy(alpha = 0.18f), 7.dp.toPx(), end)
+            drawCircle(colors.chartData, 3.5.dp.toPx(), end)
+        } else {
+            val measure = PathMeasure()
+            measure.setPath(line, false)
+            val segment = Path()
+            measure.getSegment(0f, measure.length * progress.coerceIn(0f, 1f), segment, true)
+            drawPath(segment, colors.chartData, style = stroke)
+        }
     }
+}
+
+private fun alpineSmoothPath(points: List<Offset>): Path {
+    val path = Path()
+    if (points.isEmpty()) return path
+    path.moveTo(points.first().x, points.first().y)
+    for (i in 0 until points.lastIndex) {
+        val p0 = points[(i - 1).coerceAtLeast(0)]
+        val p1 = points[i]
+        val p2 = points[i + 1]
+        val p3 = points[(i + 2).coerceAtMost(points.lastIndex)]
+        val lo = min(p1.y, p2.y)
+        val hi = max(p1.y, p2.y)
+        val c1 = Offset(p1.x + (p2.x - p0.x) / 6f, (p1.y + (p2.y - p0.y) / 6f).coerceIn(lo, hi))
+        val c2 = Offset(p2.x - (p3.x - p1.x) / 6f, (p2.y - (p3.y - p1.y) / 6f).coerceIn(lo, hi))
+        path.cubicTo(c1.x, c1.y, c2.x, c2.y, p2.x, p2.y)
+    }
+    return path
 }
 
 data class AlpineSleepPhase(

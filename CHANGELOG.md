@@ -5,6 +5,8 @@
 Alpine Components 2.0.0-alpha implements the Alpine v2-alpha design system.
 
 ### Added
+- DB Metrics chart motion: count-up numbers (900 ms easeOutQuart after 150 ms), line draw-in, area fade from 70 percent, and bar growth
+- `AlpineCountUpNumber` and `AlpineCountUpText` with tabular figures, end-value accessibility, and reduced-motion snap
 - `AlpineDrawerHeader` matching the Pubdash side menu: brand mark, title, subtitle, and close button
 - `AlpineDrawerFooter` with an optional promo slot, DolomiteByte mountain mark, brand label, and version
 - Optional `AlpineDrawerFooter` More apps row with a grid icon, localized label, trailing chevron, and a 1 dp hairline above the brand line
@@ -15,6 +17,9 @@ Alpine Components 2.0.0-alpha implements the Alpine v2-alpha design system.
 - Dark and Light parity, 130 percent font scale coverage, and Robolectric screenshot sheets
 
 ### Changed
+- `AlpineChart` fades the full area instead of clipping it, restarts draw-in only when `animateKey` changes, and clamps spline control points to each segment
+- `AlpineLineChart`, `MiniBarTrend`, and `StepProgressRing` animate on first appearance
+- `AlpineKpiCard`, `AlpineStatCard`, and `AlpineStatStrip` count numeric values up on first appearance
 - Side menu drawers use the canvas background `#0B0C0E` in Dark and `#FFFFFF` in Light, with a shared `AlpineDrawerDefaults` width of 304 dp
 - `AlpineDrawerHeader` shows the brand mark, title, and close button only
 - `AlpineDrawerFooter` draws a 1 dp hairline directly above More apps when a promo slot is present

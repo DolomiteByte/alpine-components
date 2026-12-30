@@ -289,11 +289,11 @@ fun AlpineStatStrip(
                     color = colors.textSecondary,
                     maxLines = 1,
                 )
-                AlpineText(
-                    value,
-                    AlpineTypography.Default.stripValue,
-                    Modifier.padding(top = 2.dp),
-                    colors.textPrimary,
+                AlpineCountUpText(
+                    text = value,
+                    style = AlpineTypography.Default.stripValue,
+                    modifier = Modifier.padding(top = 2.dp),
+                    color = colors.textPrimary,
                     maxLines = 1,
                 )
             }
