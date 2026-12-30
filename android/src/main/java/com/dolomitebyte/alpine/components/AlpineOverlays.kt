@@ -278,15 +278,16 @@ fun AlpineInputDialog(
     darkTheme: Boolean = alpineDarkTheme(),
     extraContent: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
-    AlpineAlertDialog(
+    AlpineAlert(
         title = title,
-        primaryActionText = confirmText,
-        onPrimaryAction = onConfirm,
+        primaryLabel = confirmText,
+        onPrimary = onConfirm,
         onDismissRequest = onDismissRequest,
         modifier = modifier,
-        secondaryActionText = dismissText,
-        onSecondaryAction = onDismissRequest,
-        primaryActionEnabled = confirmEnabled,
+        secondaryLabel = dismissText,
+        onSecondary = onDismissRequest,
+        actions = AlpineAlertActions.Two,
+        primaryEnabled = confirmEnabled,
         darkTheme = darkTheme,
     ) {
         AlpineTextField(
