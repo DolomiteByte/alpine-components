@@ -39,7 +39,8 @@ import com.dolomitebyte.alpine.components.theme.alpineDarkTheme
 
 /**
  * Opaque bottom banner slot. Sits on the canvas above the bottom tabs,
- * with a 1 dp top hairline, a 48 dp label row, and no overlap with content.
+ * with a 1 dp top hairline, 8 dp above and below the banner, and 20 dp side insets.
+ * The label and premium action parameters stay for source compatibility and are not drawn.
  */
 @Composable
 fun AlpineAdBannerSlot(
@@ -68,41 +69,8 @@ fun AlpineAdBannerSlot(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = horizontalInset, end = horizontalInset, top = 6.dp, bottom = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+                .padding(start = horizontalInset, end = horizontalInset, top = 8.dp, bottom = 8.dp),
         ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 48.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                AlpineText(
-                    label,
-                    AlpineTypography.Default.bodyMedium.copy(fontSize = 10.5.sp),
-                    Modifier.weight(1f),
-                    colors.textMuted,
-                    maxLines = 1,
-                )
-                Box(
-                    modifier = Modifier
-                        .heightIn(min = 48.dp)
-                        .clickable(role = Role.Button, onClick = onAction)
-                        .padding(horizontal = 4.dp)
-                        .testTag("alpine_ad_banner_action"),
-                    contentAlignment = Alignment.CenterEnd,
-                ) {
-                    AlpineText(
-                        actionLabel,
-                        AlpineTypography.Default.labelMedium.copy(
-                            fontWeight = FontWeight.SemiBold,
-                            fontSize = 10.5.sp,
-                        ),
-                        color = colors.accent.accentText,
-                        maxLines = 1,
-                    )
-                }
-            }
             content()
         }
     }

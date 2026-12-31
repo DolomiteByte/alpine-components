@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.10
+
+### Changed
+- The banner slot no longer draws the Werbung label row
+- Vertical spacing around the banner is 8 dp above and 8 dp below, with the 1 dp top hairline and 20 dp side insets kept
+
 ## 1.0.9
 
 TookAction task and habit components.
