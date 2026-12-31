@@ -9,6 +9,8 @@ Drawer standard for the side menu, plus the account wording without an app count
 - Active row uses a 3 dp `#0054FF` bar and a 12 percent dark or 8 percent light fill
 
 ### Changed
+- Drawer item icons use an 18 dp slot and a 13 dp gap so the title starts at the SOLL text column
+- The Weitere Apps grid icon is 18 dp and the row chevron is 12 dp
 - `AlpineDrawerHeader` is 74 dp, padding 18/12/16/16, title 17 sp, and a 48 dp close target
 - The header never draws a subtitle
 - More apps row is 48 dp with hairlines above and below

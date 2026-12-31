@@ -332,7 +332,7 @@ private fun AlpineDrawerMoreAppsRow(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
-        AlpineChevron(colors.textMuted, iconSize = 14.dp, strokeWidth = 1.5.dp)
+        AlpineChevron(colors.textMuted, iconSize = 12.dp, strokeWidth = 1.5.dp)
     }
 }
 
