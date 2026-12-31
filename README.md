@@ -1,6 +1,6 @@
 # alpine-components
 
-Public DolomiteByte components for Web, Android, and iOS. Version 2.0.0-alpha implements the Alpine v2-alpha design system: shared Dark and Light tokens, five app accent presets, Space Grotesk and Manrope type, a 4 dp spacing grid, flat 0 dp border tiles, and L3 overlays. Web components and iOS components will be added as separate installable packages.
+Public DolomiteByte components for Web, Android, and iOS. The current release is v1.0.6. It implements the Alpine v2-alpha design system: shared Dark and Light tokens, five app accent presets, Space Grotesk and Manrope type, a 4 dp spacing grid, flat 0 dp border tiles, and L3 overlays. Web components and iOS components will be added as separate installable packages.
 
 TheraBuddy domain patterns stay in the TheraBuddy app. This library remains generic and reusable.
 
@@ -38,7 +38,7 @@ Add the versioned Android module to your app's `build.gradle.kts`:
 
 ```kotlin
 dependencies {
-    implementation("com.github.DolomiteByte:alpine-components:2.0.0-alpha")
+    implementation("com.github.DolomiteByte:alpine-components:v1.0.6")
 }
 ```
 
@@ -549,7 +549,7 @@ Run the UI tests on an Android emulator:
 ./gradlew :android:connectedDebugAndroidTest
 ```
 
-See [CHANGELOG.md](CHANGELOG.md) for Alpine v2-alpha additions and earlier release notes. The bundled Manrope fonts are derived from [Google Fonts Manrope](https://github.com/google/fonts/tree/main/ofl/manrope) and retain their [SIL Open Font License](licenses/OFL-Manrope.txt). Space Grotesk is derived from [Google Fonts Space Grotesk](https://github.com/google/fonts/tree/main/ofl/spacegrotesk) and retains its [SIL Open Font License](licenses/OFL-SpaceGrotesk.txt).
+See the [GitHub Releases](https://github.com/DolomiteByte/alpine-components/releases) for the changelog. [CHANGELOG.md](CHANGELOG.md) keeps the earlier Alpine v2 alpha notes. The bundled Manrope fonts are derived from [Google Fonts Manrope](https://github.com/google/fonts/tree/main/ofl/manrope) and retain their [SIL Open Font License](licenses/OFL-Manrope.txt). Space Grotesk is derived from [Google Fonts Space Grotesk](https://github.com/google/fonts/tree/main/ofl/spacegrotesk) and retains its [SIL Open Font License](licenses/OFL-SpaceGrotesk.txt).
 
 ## License
 
