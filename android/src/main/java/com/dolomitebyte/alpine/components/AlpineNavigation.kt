@@ -116,6 +116,7 @@ fun AlpineSubTopBar(
     showDivider: Boolean = true,
     darkTheme: Boolean = alpineDarkTheme(),
     subtitle: String? = null,
+    centeredTitle: Boolean = true,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     val colors = alpineColors(darkTheme)
@@ -145,14 +146,19 @@ fun AlpineSubTopBar(
             }
             Column(
                 modifier = Modifier
-                    .align(Alignment.Center)
-                    .padding(horizontal = 56.dp)
+                    .align(if (centeredTitle) Alignment.Center else Alignment.CenterStart)
+                    .padding(
+                        start = if (centeredTitle) 56.dp else 56.dp,
+                        end = 56.dp,
+                    )
                     .semantics { heading() },
-                horizontalAlignment = Alignment.CenterHorizontally,
+                horizontalAlignment = if (centeredTitle) Alignment.CenterHorizontally else Alignment.Start,
             ) {
                 AlpineText(
                     text = title,
-                    style = AlpineTypography.Default.appBarTitle.copy(textAlign = TextAlign.Center),
+                    style = AlpineTypography.Default.appBarTitle.copy(
+                        textAlign = if (centeredTitle) TextAlign.Center else TextAlign.Start,
+                    ),
                     color = colors.textPrimary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -176,6 +182,48 @@ fun AlpineSubTopBar(
                 verticalAlignment = Alignment.CenterVertically,
                 content = actions,
             )
+        }
+        if (showDivider) Box(Modifier.fillMaxWidth().height(1.dp).background(colors.hairline))
+    }
+}
+
+/**
+ * 56 dp secondary bar for screens that already own their back button and title slot.
+ * Title sits beside the 48 dp navigation control, matching the TheraBuddy Soll frames.
+ */
+@Composable
+fun AlpineSubTopBar(
+    title: @Composable () -> Unit,
+    navigationIcon: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+    showDivider: Boolean = true,
+    darkTheme: Boolean = alpineDarkTheme(),
+    actions: @Composable RowScope.() -> Unit = {},
+) {
+    val colors = alpineColors(darkTheme)
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(colors.canvas)
+            .windowInsetsPadding(WindowInsets.statusBars),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 56.dp)
+                .padding(horizontal = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            navigationIcon()
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(horizontal = 4.dp)
+                    .semantics { heading() },
+            ) {
+                title()
+            }
+            Row(verticalAlignment = Alignment.CenterVertically, content = actions)
         }
         if (showDivider) Box(Modifier.fillMaxWidth().height(1.dp).background(colors.hairline))
     }
