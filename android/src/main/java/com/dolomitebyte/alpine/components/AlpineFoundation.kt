@@ -186,7 +186,7 @@ internal fun AlpineMinusIcon(tint: Color, modifier: Modifier = Modifier) {
 
 @Composable
 internal fun AlpineAppsGridIcon(tint: Color, modifier: Modifier = Modifier) {
-    Canvas(Modifier.size(18.dp).then(modifier).clearAndSetSemantics {}) {
+    Canvas(Modifier.size(17.dp).then(modifier).clearAndSetSemantics {}) {
         val stroke = Stroke(width = 1.5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
         val cell = size.minDimension * 0.30f
         val gap = size.minDimension * 0.14f
