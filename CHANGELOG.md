@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.0.7
+
+Drawer standard for the side menu, plus the account wording without an app count.
+
+### Added
+- Generic `AlpineDrawerItem` with Default and Active states
+- Active row uses a 3 dp `#0054FF` bar and a 12 percent dark or 8 percent light fill
+
+### Changed
+- `AlpineDrawerHeader` is 74 dp, padding 18/12/16/16, title 17 sp, and a 48 dp close target
+- The header never draws a subtitle
+- More apps row is 48 dp with hairlines above and below
+- Brand row is 56 dp, logo 20 dp, version 11 sp tabular figures
+- Account preview text is `1 Konto für alle DolomiteByte Apps`
+
+### Deprecated
+- `AlpineDrawerFooter` `promoContent` is ignored. The Pro teaser belongs in the account header
+
 ## 2.0.0-alpha
 
 Alpine Components 2.0.0-alpha implements the Alpine v2-alpha design system.

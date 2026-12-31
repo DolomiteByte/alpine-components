@@ -197,7 +197,7 @@ class AlpineDrawerAndTilesTest {
     }
 
     @Test
-    fun drawerFooterShowsBrandVersionAndPromoSlot() {
+    fun drawerFooterShowsBrandVersionAndIgnoresDeprecatedPromoSlot() {
         composeRule.setContent {
             AlpineTheme(darkTheme = true) {
                 AlpineDrawerFooter(
@@ -216,9 +216,32 @@ class AlpineDrawerAndTilesTest {
         composeRule.onNodeWithContentDescription("DolomiteByte").assertIsDisplayed()
         composeRule.onNodeWithText("DolomiteByte").assertIsDisplayed()
         composeRule.onNodeWithText("v2.0.0-alpha").assertIsDisplayed()
-        composeRule.onNodeWithText("Upgrade to Pro").assertIsDisplayed()
+        composeRule.onNodeWithText("Upgrade to Pro").assertDoesNotExist()
         composeRule.onNodeWithText("More apps").assertDoesNotExist()
         composeRule.onNodeWithText("Weitere Apps").assertDoesNotExist()
+    }
+
+    @Test
+    fun drawerHeaderIs74DpWithA48DpCloseTarget() {
+        composeRule.setContent {
+            AlpineTheme(darkTheme = false) {
+                AlpineDrawerHeader(
+                    brandMark = { AlpineDolomiteByteMark(size = 36.dp) },
+                    title = "Pubdash",
+                    subtitle = "Lokal zuerst",
+                    onClose = {},
+                    closeContentDescription = "Close",
+                    darkTheme = false,
+                    modifier = Modifier.testTag("drawer-header"),
+                )
+            }
+        }
+        composeRule.onNodeWithText("Lokal zuerst").assertDoesNotExist()
+        val header = composeRule.onNodeWithTag("drawer-header").getUnclippedBoundsInRoot()
+        val close = composeRule.onNodeWithTag("alpine_drawer_close").getUnclippedBoundsInRoot()
+        assertEquals(74.dp, header.height)
+        assertEquals(48.dp, close.width)
+        assertEquals(48.dp, close.height)
     }
 
     @Test
@@ -279,7 +302,7 @@ class AlpineDrawerAndTilesTest {
     }
 
     @Test
-    fun drawerFooterShowsMoreAppsBelowPromoAndHandlesClick() {
+    fun drawerFooterShowsMoreAppsAndHandlesClick() {
         var opened = 0
         composeRule.setContent {
             AlpineTheme(darkTheme = true) {
@@ -289,31 +312,21 @@ class AlpineDrawerAndTilesTest {
                         darkTheme = true,
                         moreAppsLabel = "Weitere Apps",
                         onMoreAppsClick = { opened += 1 },
-                        promoContent = {
-                            AlpineText(
-                                "Upgrade to Pro",
-                                AlpineTypography.Default.titleMedium,
-                                color = alpineColors(true).textPrimary,
-                            )
-                        },
                     )
                 }
             }
         }
-        composeRule.onNodeWithText("Upgrade to Pro").assertIsDisplayed()
         composeRule.onNodeWithText("Weitere Apps").assertIsDisplayed().performClick()
         composeRule.onNodeWithContentDescription("DolomiteByte").assertIsDisplayed()
         composeRule.onNodeWithText("DolomiteByte").assertIsDisplayed()
         composeRule.onNodeWithText("v2.0.0-alpha").assertIsDisplayed()
         composeRule.runOnIdle { assertEquals(1, opened) }
 
-        val promo = composeRule.onNodeWithText("Upgrade to Pro").getUnclippedBoundsInRoot()
-        val moreApps = composeRule.onNodeWithText("Weitere Apps").getUnclippedBoundsInRoot()
-        val brand = composeRule.onNodeWithText("DolomiteByte").getUnclippedBoundsInRoot()
-        assertTrue("More apps should sit below the promo slot", moreApps.top >= promo.bottom)
+        val moreApps = composeRule.onNodeWithTag("alpine_drawer_more_apps").getUnclippedBoundsInRoot()
+        val brand = composeRule.onNodeWithTag("alpine_drawer_brand_row").getUnclippedBoundsInRoot()
         assertTrue("Brand line should sit below More apps", brand.top >= moreApps.bottom)
-        assertTrue("More apps row height ${moreApps.height}", moreApps.height >= 48.dp)
-        assertHairlineBetween(promo.bottom, moreApps.top, AlpineColorScheme.dark().hairline)
+        assertEquals(48.dp, moreApps.height)
+        assertEquals(56.dp, brand.height)
     }
 
     @Test
@@ -450,7 +463,7 @@ class AlpineDrawerAndTilesTest {
         val version = composeRule.onNodeWithText("v2.0.0-alpha").getUnclippedBoundsInRoot()
         assertEquals(20.dp, logo.width)
         assertEquals(20.dp, logo.height)
-        assertTrue("Logo should sit on the left of the brand row", logo.left >= footer.left + 20.dp)
+        assertTrue("Logo should sit on the left of the brand row", logo.left >= footer.left + 16.dp)
         assertTrue("Brand should sit 8 dp after the logo", brand.left >= logo.right + 8.dp)
         assertTrue(
             "Brand and version should keep an 8 dp gap, brand.right=${brand.right} version.left=${version.left}",
@@ -458,7 +471,7 @@ class AlpineDrawerAndTilesTest {
         )
         assertTrue(
             "Version should sit on the far right, version.right=${version.right} footer.right=${footer.right}",
-            footer.right - version.right <= 21.dp,
+            footer.right - version.right <= 17.dp,
         )
         assertLogoUsesThemeAsset(logo, darkTheme)
     }
