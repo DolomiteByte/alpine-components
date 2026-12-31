@@ -1,10 +1,9 @@
 package com.dolomitebyte.alpine.components
 
 import com.dolomitebyte.alpine.components.theme.alpineDarkTheme
-import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -38,9 +37,13 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathMeasure
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
+import kotlin.math.max
+import kotlin.math.min
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
@@ -74,22 +77,25 @@ fun AlpineChart(
     state: AlpineChartState = AlpineChartState.Ready,
     darkTheme: Boolean = alpineDarkTheme(),
     bars: List<AlpineWeeklyBar> = emptyList(),
+    animateKey: Any? = range,
+    countUp: Boolean = true,
 ) {
     val colors = alpineColors(darkTheme)
     val reduced = rememberAlpineReducedMotion()
     val haptics = rememberAlpineHaptics()
     var scrubIndex by remember { mutableIntStateOf(-1) }
-    val draw = remember { Animatable(if (reduced) 1f else 0f) }
+    val draw = remember(animateKey) { Animatable(if (reduced) 1f else 0f) }
     var selectedBar by remember { mutableIntStateOf(bars.indexOfFirst { it.current }.coerceAtLeast(-1)) }
-    LaunchedEffect(points, range, state, reduced) {
+    LaunchedEffect(animateKey, reduced) {
         scrubIndex = -1
-        if (state != AlpineChartState.Ready || reduced) {
-            draw.snapTo(if (state == AlpineChartState.Ready) 1f else 0f)
+        if (reduced) {
+            draw.snapTo(1f)
         } else {
             draw.snapTo(0f)
             draw.animateTo(1f, tween(AlpineMotion.ChartDrawMs, easing = AlpineMotion.StandardEasing))
         }
     }
+    LaunchedEffect(points, state) { scrubIndex = -1 }
     val drawProgress = draw.value
     Column(
         modifier = modifier.fillMaxWidth().alpineFlatTile(colors).padding(16.dp),
@@ -97,7 +103,17 @@ fun AlpineChart(
     ) {
         AlpineText(title, AlpineTypography.Default.bodyMedium, color = colors.textSecondary)
         val shown = if (scrubIndex in points.indices) points[scrubIndex].value.roundToInt().toString() else value
-        AlpineText(shown, AlpineTypography.Default.headline.withTabularNumbers(), color = colors.textPrimary)
+        if (scrubIndex in points.indices) {
+            AlpineText(shown, AlpineTypography.Default.headline.withTabularNumbers(), color = colors.textPrimary)
+        } else {
+            AlpineCountUp(
+                value = value,
+                size = AlpineCountUpSize.Hero,
+                darkTheme = darkTheme,
+                countUp = countUp,
+                style = AlpineTypography.Default.headline,
+            )
+        }
         if (!supportingText.isNullOrBlank() && scrubIndex < 0) {
             AlpineText(supportingText, AlpineTypography.Default.caption, color = colors.success.fg)
         }
@@ -107,22 +123,31 @@ fun AlpineChart(
             }
             AlpineChartState.Empty -> AlpineEmptyChart("Noch keine Daten für diesen Zeitraum", darkTheme = darkTheme)
             AlpineChartState.Ready -> {
-                if (bars.isNotEmpty()) {
-                    AlpineWeeklyBars(bars, darkTheme, selectedBar) { index ->
-                        selectedBar = index
-                        haptics.tick()
+                val snapshots = remember { mutableMapOf<Any?, Pair<List<AlpineChartPoint>, List<AlpineWeeklyBar>>>() }
+                snapshots[animateKey] = points to bars
+                Crossfade(
+                    targetState = animateKey,
+                    animationSpec = tween(if (reduced) 0 else AlpineMotion.ChartCrossfadeMs),
+                    label = "chart period",
+                ) { key ->
+                    val (shownPoints, shownBars) = snapshots[key] ?: (points to bars)
+                    if (shownBars.isNotEmpty()) {
+                        AlpineWeeklyBars(shownBars, darkTheme, selectedBar) { index ->
+                            selectedBar = index
+                            haptics.tick()
+                        }
+                    } else {
+                        AlpineChartCanvas(
+                            points = shownPoints,
+                            progress = drawProgress,
+                            scrubIndex = scrubIndex,
+                            darkTheme = darkTheme,
+                            onScrub = {
+                                if (it != scrubIndex) haptics.longPress()
+                                scrubIndex = it
+                            },
+                        )
                     }
-                } else {
-                    AlpineChartCanvas(
-                        points = points,
-                        progress = drawProgress,
-                        scrubIndex = scrubIndex,
-                        darkTheme = darkTheme,
-                        onScrub = {
-                            if (it != scrubIndex) haptics.longPress()
-                            scrubIndex = it
-                        },
-                    )
                 }
             }
         }
@@ -225,34 +250,42 @@ private fun AlpineChartCanvas(
             Offset(index * stepX, size.height - ((point.value - min) / span) * (size.height - 1.dp.toPx()))
         }
         val path = catmullRom(mapped)
-        val measure = androidx.compose.ui.graphics.PathMeasure()
-        measure.setPath(path, false)
-        val drawn = Path()
-        measure.getSegment(0f, measure.length * progress.coerceIn(0f, 1f), drawn, true)
-        val fill = Path().apply {
-            addPath(drawn)
-            if (mapped.isNotEmpty()) {
-                lineTo(mapped.last().x * progress, size.height)
-                lineTo(mapped.first().x, size.height)
-                close()
-            }
+        val p = progress.coerceIn(0f, 1f)
+        val area = Path().apply {
+            addPath(path)
+            lineTo(mapped.last().x, size.height)
+            lineTo(mapped.first().x, size.height)
+            close()
         }
-        drawPath(
-            fill,
-            Brush.verticalGradient(
-                listOf(colors.chartData.copy(alpha = 0.16f * ((progress - 0.7f) / 0.3f).coerceIn(0f, 1f)), Color.Transparent),
-            ),
-        )
+        val areaAlpha = ((p - 0.7f) / 0.3f).coerceIn(0f, 1f)
+        if (areaAlpha > 0f) {
+            val bounds = area.getBounds()
+            drawPath(
+                area,
+                Brush.verticalGradient(
+                    listOf(colors.chartData.copy(alpha = 0.16f), Color.Transparent),
+                    startY = bounds.top,
+                    endY = bounds.bottom,
+                ),
+                alpha = areaAlpha,
+            )
+        }
+        val stroke = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
+        val drawn = if (p >= 1f) path else {
+            val measure = PathMeasure()
+            measure.setPath(path, false)
+            Path().also { measure.getSegment(0f, measure.length * p, it, true) }
+        }
         if (scrubIndex in mapped.indices) {
             val split = mapped[scrubIndex].x
             clipRect(right = split) {
-                drawPath(drawn, colors.chartData, style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round))
+                drawPath(path, colors.chartData, style = stroke)
             }
             clipRect(left = split) {
-                drawPath(drawn, colors.chartData.copy(alpha = 0.35f), style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round))
+                drawPath(path, colors.chartData.copy(alpha = 0.35f), style = stroke)
             }
         } else {
-            drawPath(drawn, colors.chartData, style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round))
+            drawPath(drawn, colors.chartData, style = stroke)
         }
         if (progress >= 1f) {
             val end = mapped.last()
@@ -279,7 +312,7 @@ private fun AlpineWeeklyBars(
     val reduced = rememberAlpineReducedMotion()
     val max = (bars.maxOfOrNull { it.value } ?: 1f).coerceAtLeast(1f)
     var grown by remember { mutableFloatStateOf(if (reduced) 1f else 0f) }
-    LaunchedEffect(bars, reduced) { grown = 1f }
+    LaunchedEffect(reduced) { grown = 1f }
     val progress by animateFloatAsState(
         grown,
         tween(if (reduced) 0 else AlpineMotion.ChartDrawMs, easing = AlpineMotion.StandardEasing),
@@ -328,8 +361,10 @@ private fun catmullRom(points: List<Offset>): Path {
         val p1 = points[i]
         val p2 = points[i + 1]
         val p3 = points[(i + 2).coerceAtMost(points.lastIndex)]
-        val c1 = Offset(p1.x + (p2.x - p0.x) / 6f, p1.y + (p2.y - p0.y) / 6f)
-        val c2 = Offset(p2.x - (p3.x - p1.x) / 6f, p2.y - (p3.y - p1.y) / 6f)
+        val lo = min(p1.y, p2.y)
+        val hi = max(p1.y, p2.y)
+        val c1 = Offset(p1.x + (p2.x - p0.x) / 6f, (p1.y + (p2.y - p0.y) / 6f).coerceIn(lo, hi))
+        val c2 = Offset(p2.x - (p3.x - p1.x) / 6f, (p2.y - (p3.y - p1.y) / 6f).coerceIn(lo, hi))
         path.cubicTo(c1.x, c1.y, c2.x, c2.y, p2.x, p2.y)
     }
     return path

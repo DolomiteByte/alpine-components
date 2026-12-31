@@ -85,6 +85,9 @@ object AlpineMotion {
     const val ListStaggerMs: Int = 40
     const val ListEnterMs: Int = 280
     const val ChartDrawMs: Int = 700
+    const val ChartCrossfadeMs: Int = 180
+    const val CountUpMs: Int = 900
+    const val CountUpDelayMs: Int = 150
     const val ChartMorphMs: Int = 280
     const val SkeletonMs: Int = 1600
     const val SheetOpenMs: Int = 380
@@ -97,6 +100,11 @@ object AlpineMotion {
     const val PressScale: Float = 0.97f
 
     val StandardEasing: Easing = CubicBezierEasing(0.2f, 0.0f, 0.0f, 1.0f)
+    /** easeOutQuart, matching DB Metrics count-up. */
+    val CountUpEasing: Easing = Easing { t ->
+        val inverse = 1f - t
+        1f - inverse * inverse * inverse * inverse
+    }
     val DecelerateEasing: Easing = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1.0f)
     val AccelerateEasing: Easing = CubicBezierEasing(0.3f, 0.0f, 1.0f, 1.0f)
     val ListEnterEasing: Easing = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1.0f)
