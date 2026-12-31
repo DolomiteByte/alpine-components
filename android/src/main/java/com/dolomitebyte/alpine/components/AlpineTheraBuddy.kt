@@ -48,6 +48,7 @@ fun AlpineAdBannerSlot(
     onAction: () -> Unit,
     modifier: Modifier = Modifier,
     darkTheme: Boolean = alpineDarkTheme(),
+    horizontalInset: androidx.compose.ui.unit.Dp = 20.dp,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = alpineColors(darkTheme)
@@ -67,7 +68,7 @@ fun AlpineAdBannerSlot(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 8.dp),
+                .padding(start = horizontalInset, end = horizontalInset, top = 6.dp, bottom = 8.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Row(
