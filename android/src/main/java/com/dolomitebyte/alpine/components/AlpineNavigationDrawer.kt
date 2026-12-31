@@ -155,7 +155,7 @@ fun AlpineDrawerItem(
         if (selected) {
             Spacer(Modifier.width(3.dp))
         }
-        Box(Modifier.size(18.dp), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(22.dp), contentAlignment = Alignment.Center) {
             item.icon(
                 item.iconTint
                     ?: if (selected) colors.accent.accentText else colors.textSecondary,
