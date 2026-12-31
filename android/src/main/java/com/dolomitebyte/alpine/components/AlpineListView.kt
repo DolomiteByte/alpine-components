@@ -184,10 +184,15 @@ fun AlpineListView(
 }
 
 @Composable
-private fun AlpineListEmptyState(title: String, body: String, darkTheme: Boolean) {
+fun AlpineListEmptyState(
+    title: String,
+    body: String,
+    darkTheme: Boolean = alpineDarkTheme(),
+    modifier: Modifier = Modifier,
+) {
     val colors = alpineColors(darkTheme)
     Column(
-        Modifier
+        modifier
             .fillMaxWidth()
             .heightIn(min = 150.dp)
             .dashedBorder(colors.borderStrong, 0.dp)
