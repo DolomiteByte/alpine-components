@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.8
+## 1.0.9
 
 TookAction task and habit components.
 
@@ -8,6 +8,11 @@ TookAction task and habit components.
 - `AlpineTaskRow` with a 64 dp row, 48 dp check target, and 22 dp checkbox
 - `AlpineHabitTile` with a 76 dp row and a 48 dp check control
 - Public `AlpineListEmptyState` for the rectangular empty list surface
+
+## 1.0.8
+
+### Fixed
+- The drawer draws its 1 dp right edge in `hairline` above the menu rows
 
 ## 1.0.7
 
