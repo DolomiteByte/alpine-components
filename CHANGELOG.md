@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.8
+
+TookAction task and habit components.
+
+### Added
+- `AlpineTaskRow` with a 64 dp row, 48 dp check target, and 22 dp checkbox
+- `AlpineHabitTile` with a 76 dp row and a 48 dp check control
+- Public `AlpineListEmptyState` for the rectangular empty list surface
+
 ## 1.0.7
 
 Drawer standard for the side menu, plus the account wording without an app count.
