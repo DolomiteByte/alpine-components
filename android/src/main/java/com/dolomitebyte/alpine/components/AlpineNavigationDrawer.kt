@@ -69,17 +69,6 @@ fun AlpineNavigationDrawer(
 ) {
     val colors = alpineColors(darkTheme)
     val haptics = rememberAlpineHaptics()
-    val titleStyle = TextStyle(
-        fontFamily = AlpineManrope,
-        fontSize = 14.sp,
-        lineHeight = 20.sp,
-    )
-    val subtitleStyle = TextStyle(
-        fontFamily = AlpineManrope,
-        fontWeight = FontWeight.Medium,
-        fontSize = 12.sp,
-        lineHeight = 16.sp,
-    )
     Column(
         modifier = modifier
             .width(AlpineDrawerDefaults.Width)
@@ -96,78 +85,114 @@ fun AlpineNavigationDrawer(
             },
     ) {
         header()
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(8.dp))
         items.forEachIndexed { index, item ->
-            val selected = item.id == selectedId
-            val twoLine = !item.subtitle.isNullOrBlank()
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 54.dp)
-                    .background(if (selected) colors.surface2 else Color.Transparent)
-                    .drawBehind {
-                        if (selected) {
-                            drawRect(
-                                color = Color(0xFF0054FF),
-                                topLeft = Offset.Zero,
-                                size = Size(3.dp.toPx(), size.height),
-                            )
-                        }
-                    }
-                    .clickable(role = Role.Button) {
-                        haptics.tick()
-                        onItemSelected(item.id)
-                    }
-                    .padding(horizontal = 20.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Box(Modifier.size(18.dp), contentAlignment = Alignment.Center) {
-                    item.icon(
-                        item.iconTint
-                            ?: if (selected) Color(0xFF0054FF) else colors.textSecondary,
-                    )
-                }
-                Spacer(Modifier.width(12.dp))
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.Center,
-                ) {
-                    AlpineText(
-                        item.label,
-                        titleStyle.copy(
-                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-                        ),
-                        color = if (selected) colors.textPrimary else colors.textSecondary,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    if (twoLine) {
-                        Row(
-                            modifier = Modifier.padding(top = 2.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        ) {
-                            item.subtitleLeading?.invoke()
-                            AlpineText(
-                                item.subtitle.orEmpty(),
-                                subtitleStyle,
-                                Modifier.weight(1f, fill = false),
-                                colors.ink3,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
-                    }
-                }
-                if (!item.badge.isNullOrBlank()) {
-                    AlpineStatusBadge(item.badge, darkTheme = darkTheme, size = AlpineBadgeSize.Sm)
-                }
-            }
+            AlpineDrawerItem(
+                item = item,
+                selected = item.id == selectedId,
+                onClick = {
+                    haptics.tick()
+                    onItemSelected(item.id)
+                },
+                darkTheme = darkTheme,
+            )
             if (index != items.lastIndex) {
                 Spacer(Modifier.height(2.dp))
             }
         }
+        Spacer(Modifier.height(8.dp))
         Spacer(Modifier.weight(1f))
         footer()
+    }
+}
+
+/**
+ * Generic drawer row. Default has no fill. Active draws a 3 dp accent bar,
+ * a 12 percent dark or 8 percent light fill, and an ink title.
+ */
+@Composable
+fun AlpineDrawerItem(
+    item: AlpineDrawerItem,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    darkTheme: Boolean = alpineDarkTheme(),
+) {
+    val colors = alpineColors(darkTheme)
+    val twoLine = !item.subtitle.isNullOrBlank()
+    val titleStyle = TextStyle(
+        fontFamily = AlpineManrope,
+        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+        fontSize = 13.5.sp,
+        lineHeight = 18.sp,
+    )
+    val subtitleStyle = TextStyle(
+        fontFamily = AlpineManrope,
+        fontWeight = FontWeight.Medium,
+        fontSize = 11.5.sp,
+        lineHeight = 16.sp,
+    )
+    val activeFill = Color(0xFF0054FF).copy(alpha = if (darkTheme) 0.12f else 0.08f)
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .heightIn(min = 54.dp)
+            .background(if (selected) activeFill else Color.Transparent)
+            .drawBehind {
+                if (selected) {
+                    drawRect(
+                        color = Color(0xFF0054FF),
+                        topLeft = Offset.Zero,
+                        size = Size(3.dp.toPx(), size.height),
+                    )
+                }
+            }
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(start = if (selected) 13.dp else 16.dp, end = 16.dp)
+            .then(Modifier),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (selected) {
+            Spacer(Modifier.width(3.dp))
+        }
+        Box(Modifier.size(18.dp), contentAlignment = Alignment.Center) {
+            item.icon(
+                item.iconTint
+                    ?: if (selected) colors.accent.accentText else colors.textSecondary,
+            )
+        }
+        Spacer(Modifier.width(12.dp))
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.Center,
+        ) {
+            AlpineText(
+                item.label,
+                titleStyle,
+                color = colors.textPrimary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (twoLine) {
+                Row(
+                    modifier = Modifier.padding(top = 2.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    item.subtitleLeading?.invoke()
+                    AlpineText(
+                        item.subtitle.orEmpty(),
+                        subtitleStyle,
+                        Modifier.weight(1f, fill = false),
+                        colors.ink3,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+        }
+        if (!item.badge.isNullOrBlank()) {
+            AlpineStatusBadge(item.badge, darkTheme = darkTheme, size = AlpineBadgeSize.Sm)
+        }
     }
 }

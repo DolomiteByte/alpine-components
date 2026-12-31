@@ -1,6 +1,6 @@
 # alpine-components
 
-Public DolomiteByte components for Web, Android, and iOS. The current release is v1.0.6. It implements the Alpine v2-alpha design system: shared Dark and Light tokens, five app accent presets, Space Grotesk and Manrope type, a 4 dp spacing grid, flat 0 dp border tiles, and L3 overlays. Web components and iOS components will be added as separate installable packages.
+Public DolomiteByte components for Web, Android, and iOS. The current release is v1.0.7. It implements the Alpine v2-alpha design system: shared Dark and Light tokens, five app accent presets, Space Grotesk and Manrope type, a 4 dp spacing grid, flat 0 dp border tiles, and L3 overlays. Web components and iOS components will be added as separate installable packages.
 
 TheraBuddy domain patterns stay in the TheraBuddy app. This library remains generic and reusable.
 
@@ -38,7 +38,7 @@ Add the versioned Android module to your app's `build.gradle.kts`:
 
 ```kotlin
 dependencies {
-    implementation("com.github.DolomiteByte:alpine-components:v1.0.6")
+    implementation("com.github.DolomiteByte:alpine-components:v1.0.7")
 }
 ```
 
@@ -394,7 +394,7 @@ All inputs are controlled: pass their current `value` and update it in `onValueC
 
 ### Side menu header and footer
 
-`AlpineNavigationDrawer` uses `AlpineDrawerDefaults.Width` (304 dp) and `AlpineDrawerDefaults.containerColor`, which is the canvas background `#0B0C0E` in Dark and `#FFFFFF` in Light. Host apps that wrap `ModalDrawerSheet` can use the same defaults. `AlpineDrawerHeader` is the side menu header: a brand mark, title, and a 40 dp close button. Apps pass a personalized `brandMark`. The header shows the title only. `AlpineDrawerFooter` draws a top divider, an optional promo slot for a free-tier upgrade, an optional More apps row, then the round DolomiteByte logo, `DolomiteByte`, and the app version. The logo uses the white round mark in Dark and the dark round mark in Light. Pass `onMoreAppsClick` to show the standardized row with a grid icon, label, and trailing chevron. Omit `moreAppsLabel` to use the localized default `More apps` or `Weitere Apps`. When a promo slot is present, a 1 dp hairline sits directly above More apps. A 1 dp hairline separates that row from the brand line.
+`AlpineNavigationDrawer` uses `AlpineDrawerDefaults.Width` (304 dp) and `AlpineDrawerDefaults.containerColor`, which is the canvas background `#0B0C0E` in Dark and `#FFFFFF` in Light. Host apps that wrap `ModalDrawerSheet` can use the same defaults. `AlpineDrawerHeader` is the side menu header: a brand mark, a 17 sp title, and a 48 dp close button. Apps pass a personalized `brandMark`. The header is 74 dp and shows the title only. `AlpineDrawerItem` draws the default and active navigation rows. `AlpineDrawerFooter` draws an optional More apps row with a hairline above and below, then the round DolomiteByte logo, `DolomiteByte`, and the app version without a build number. The logo uses the white round mark in Dark and the dark round mark in Light. Pass `onMoreAppsClick` to show the standardized row with a grid icon, label, and trailing chevron. Omit `moreAppsLabel` to use the localized default `More apps` or `Weitere Apps`. `promoContent` is deprecated and ignored. The Pro teaser belongs in the account header.
 
 ```kotlin
 import com.dolomitebyte.alpine.components.AlpineDrawerFooter
@@ -415,12 +415,7 @@ AlpineNavigationDrawer(
     },
     footer = {
         AlpineDrawerFooter(
-            versionLabel = "v2.0.0-alpha",
-            promoContent = if (freeTier) {
-                { /* Pro upgrade copy and action */ }
-            } else {
-                null
-            },
+            versionLabel = "v1.0.7",
             moreAppsLabel = "Weitere Apps",
             onMoreAppsClick = ::openMoreApps,
         )

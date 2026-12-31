@@ -39,6 +39,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.dolomitebyte.alpine.components.theme.AlpineManrope
 import com.dolomitebyte.alpine.components.theme.AlpineSpaceGrotesk
 import com.dolomitebyte.alpine.components.theme.AlpineTheme
 import com.dolomitebyte.alpine.components.theme.AlpineTypography
@@ -46,7 +47,7 @@ import com.dolomitebyte.alpine.components.theme.alpineColors
 import com.dolomitebyte.alpine.components.theme.alpineDarkTheme
 
 /**
- * Standard side menu header: brand mark, title, and a 40 dp close button.
+ * Standard side menu header: brand mark, title, and a 48 dp close button.
  * Apps supply a personalized [brandMark]. [subtitle] is ignored so existing
  * callers keep compiling while the header never draws a second line.
  */
@@ -66,33 +67,48 @@ fun AlpineDrawerHeader(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = 72.dp)
-                .padding(start = 20.dp, top = 20.dp, end = 16.dp, bottom = 16.dp),
+                .height(74.dp)
+                .padding(start = 16.dp, end = 12.dp)
+                .testTag("alpine_drawer_header"),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            brandMark()
-            Column(Modifier.weight(1f)) {
+            Box(Modifier.padding(top = 18.dp, bottom = 16.dp)) {
+                brandMark()
+            }
+            Column(
+                Modifier
+                    .weight(1f)
+                    .padding(top = 18.dp, bottom = 16.dp),
+            ) {
                 AlpineText(
                     title,
                     TextStyle(
                         fontFamily = AlpineSpaceGrotesk,
                         fontWeight = FontWeight.Bold,
-                        fontSize = 18.sp,
+                        fontSize = 17.sp,
                         lineHeight = 22.sp,
+                        letterSpacing = (-0.3).sp,
                     ),
                     color = colors.textPrimary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            IconButton(onClick = onClose, modifier = Modifier.size(38.dp)) {
-                Icon(
-                    imageVector = Icons.Rounded.Close,
-                    contentDescription = closeContentDescription,
-                    tint = colors.textSecondary,
-                    modifier = Modifier.size(18.dp),
-                )
+            Box(
+                modifier = Modifier
+                    .size(48.dp)
+                    .testTag("alpine_drawer_close"),
+                contentAlignment = Alignment.Center,
+            ) {
+                IconButton(onClick = onClose, modifier = Modifier.size(48.dp)) {
+                    Icon(
+                        imageVector = Icons.Rounded.Close,
+                        contentDescription = closeContentDescription,
+                        tint = colors.textSecondary,
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
             }
         }
     }
@@ -163,7 +179,7 @@ private fun AlpineDrawerAccountHeaderPreview() {
                     color = alpineColors(dark).textPrimary,
                 )
                 AlpineText(
-                    "1 Konto für alle 4 Apps",
+                    "1 Konto für alle DolomiteByte Apps",
                     AlpineTypography.Default.bodyMedium,
                     color = alpineColors(dark).textSecondary,
                 )
@@ -197,18 +213,19 @@ fun AlpineDrawerUtilitySection(
 }
 
 /**
- * Standard side menu footer: optional promo slot, optional More apps row, then a
- * round DolomiteByte logo, brand label, and app version.
+ * Standard side menu footer: optional More apps row, then a round DolomiteByte
+ * logo, brand label, and app version without a build number.
  *
  * Pass [onMoreAppsClick] to show the standardized More apps action. [moreAppsLabel]
- * overrides the localized default (`More apps` / `Weitere Apps`). When a promo
- * slot is present, a 1 dp hairline sits directly above that row. The existing
- * top divider already sits above More apps when [promoContent] is null.
+ * overrides the localized default (`More apps` / `Weitere Apps`). The More apps
+ * row is 48 dp with a 1 dp hairline above and below. The brand row is 56 dp.
+ *
+ * [promoContent] is deprecated. The Pro teaser belongs in the account header.
  */
 @Composable
 fun AlpineDrawerFooter(
     modifier: Modifier = Modifier,
-    versionLabel: String = "v2.0.0-alpha",
+    versionLabel: String = "v1.0.7",
     brand: String = "DolomiteByte",
     darkTheme: Boolean = alpineDarkTheme(),
     promoContent: (@Composable ColumnScope.() -> Unit)? = null,
@@ -218,31 +235,24 @@ fun AlpineDrawerFooter(
     val colors = alpineColors(darkTheme)
     val resolvedMoreAppsLabel = moreAppsLabel?.trim()?.takeIf { it.isNotEmpty() }
         ?: stringResource(R.string.alpine_drawer_more_apps)
+    @Suppress("UNUSED_VARIABLE", "UNUSED_PARAMETER")
+    val ignoredPromo = promoContent
     Column(modifier = modifier.fillMaxWidth()) {
-        AlpineDivider(darkTheme = darkTheme)
-        if (promoContent != null) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 16.dp),
-                content = promoContent,
-            )
-        }
         if (onMoreAppsClick != null) {
-            if (promoContent != null) {
-                AlpineDivider(darkTheme = darkTheme)
-            }
+            AlpineDivider(darkTheme = darkTheme)
             AlpineDrawerMoreAppsRow(
                 label = resolvedMoreAppsLabel,
                 onClick = onMoreAppsClick,
                 darkTheme = darkTheme,
             )
-            AlpineDivider(darkTheme = darkTheme)
         }
+        AlpineDivider(darkTheme = darkTheme)
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 16.dp),
+                .height(56.dp)
+                .padding(horizontal = 16.dp)
+                .testTag("alpine_drawer_brand_row"),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Image(
@@ -254,19 +264,30 @@ fun AlpineDrawerFooter(
                 modifier = Modifier.size(20.dp),
                 contentScale = ContentScale.Fit,
             )
-            Spacer(Modifier.width(8.dp))
+            Spacer(Modifier.width(10.dp))
             AlpineText(
                 brand,
-                AlpineTypography.Default.labelMedium,
+                TextStyle(
+                    fontFamily = AlpineManrope,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 12.sp,
+                    lineHeight = 16.sp,
+                ),
                 Modifier.weight(1f),
-                colors.textPrimary,
+                colors.textSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             Spacer(Modifier.width(8.dp))
             AlpineText(
                 versionLabel,
-                AlpineTypography.Default.caption,
+                TextStyle(
+                    fontFamily = AlpineManrope,
+                    fontWeight = FontWeight.Medium,
+                    fontSize = 11.sp,
+                    lineHeight = 15.sp,
+                    fontFeatureSettings = "tnum",
+                ),
                 color = colors.textMuted,
                 maxLines = 1,
             )
@@ -285,21 +306,27 @@ private fun AlpineDrawerMoreAppsRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 48.dp)
+            .height(48.dp)
             .clickable(
                 interactionSource = interactions,
                 indication = ripple(color = colors.textPrimary),
                 role = Role.Button,
                 onClick = onClick,
             )
-            .padding(horizontal = 20.dp, vertical = 14.dp),
+            .padding(horizontal = 16.dp)
+            .testTag("alpine_drawer_more_apps"),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         AlpineAppsGridIcon(colors.textMuted)
         Spacer(Modifier.width(12.dp))
         AlpineText(
             label,
-            AlpineTypography.Default.bodyMedium,
+            TextStyle(
+                fontFamily = AlpineManrope,
+                fontWeight = FontWeight.Medium,
+                fontSize = 13.sp,
+                lineHeight = 17.sp,
+            ),
             Modifier.weight(1f),
             colors.textSecondary,
             maxLines = 1,
@@ -317,17 +344,10 @@ private fun AlpineDrawerFooterPreview() {
     AlpineTheme(darkTheme = dark) {
         Column(Modifier.background(AlpineDrawerDefaults.containerColor(dark)).padding(vertical = 16.dp)) {
             AlpineDrawerFooter(
-                versionLabel = "v2.0.0-alpha",
+                versionLabel = "v1.0.7",
                 darkTheme = dark,
                 moreAppsLabel = if (dark) "More apps" else "Weitere Apps",
                 onMoreAppsClick = {},
-                promoContent = {
-                    AlpineText(
-                        "Upgrade to Pro",
-                        AlpineTypography.Default.titleMedium,
-                        color = alpineColors(dark).textPrimary,
-                    )
-                },
             )
         }
     }
