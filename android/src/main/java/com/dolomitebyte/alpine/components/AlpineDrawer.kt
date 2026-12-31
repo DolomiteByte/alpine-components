@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -26,7 +27,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -89,6 +92,80 @@ fun AlpineDrawerHeader(
                     contentDescription = closeContentDescription,
                     tint = colors.textSecondary,
                     modifier = Modifier.size(18.dp),
+                )
+            }
+        }
+    }
+}
+
+/**
+ * AlpineDrawerAccountHeader Plan=SignedOut.
+ *
+ * Sits directly under the app row at the full 304 dp drawer width.
+ * Top and bottom hairlines are 1 dp, Dark #24272C / Light #E6E8EB,
+ * matching the Free and Pro account headers (border 1/0/1/0).
+ */
+@Composable
+fun AlpineDrawerAccountHeader(
+    modifier: Modifier = Modifier,
+    darkTheme: Boolean = alpineDarkTheme(),
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val colors = alpineColors(darkTheme)
+    val hairline = if (darkTheme) Color(0xFF24272C) else Color(0xFFE6E8EB)
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(colors.bg)
+            .testTag("alpine_drawer_account_header"),
+    ) {
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(1.dp)
+                .background(hairline)
+                .testTag("alpine_drawer_account_top_hairline"),
+        )
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+            content = content,
+        )
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(1.dp)
+                .background(hairline)
+                .testTag("alpine_drawer_account_bottom_hairline"),
+        )
+    }
+}
+
+@Preview(name = "Drawer account signed out dark", showBackground = true, backgroundColor = 0xFF0B0C0E, widthDp = 304)
+@Preview(name = "Drawer account signed out light", showBackground = true, backgroundColor = 0xFFFFFFFF, widthDp = 304)
+@Composable
+private fun AlpineDrawerAccountHeaderPreview() {
+    val dark = isSystemInDarkTheme()
+    AlpineTheme(darkTheme = dark) {
+        Column(Modifier.background(AlpineDrawerDefaults.containerColor(dark))) {
+            AlpineDrawerHeader(
+                brandMark = { AlpineDolomiteByteMark(size = 32.dp) },
+                title = "Pubdash",
+                onClose = {},
+                darkTheme = dark,
+            )
+            AlpineDrawerAccountHeader(darkTheme = dark) {
+                AlpineText(
+                    "DolomiteByte Konto",
+                    AlpineTypography.Default.titleMedium,
+                    color = alpineColors(dark).textPrimary,
+                )
+                AlpineText(
+                    "1 Konto für alle 4 Apps",
+                    AlpineTypography.Default.bodyMedium,
+                    color = alpineColors(dark).textSecondary,
                 )
             }
         }
