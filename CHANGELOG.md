@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.8
+
+### Fixed
+- The drawer draws its 1 dp right edge in `hairline` above the menu rows
+
 ## 1.0.7
 
 Drawer standard for the side menu, plus the account wording without an app count.

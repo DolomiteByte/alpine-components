@@ -19,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -74,13 +75,13 @@ fun AlpineNavigationDrawer(
             .width(AlpineDrawerDefaults.Width)
             .fillMaxHeight()
             .background(AlpineDrawerDefaults.containerColor(darkTheme))
-            .drawBehind {
+            .drawWithContent {
+                drawContent()
                 val stroke = 1.dp.toPx()
-                drawLine(
+                drawRect(
                     color = colors.hairline,
-                    start = Offset(size.width - stroke / 2f, 0f),
-                    end = Offset(size.width - stroke / 2f, size.height),
-                    strokeWidth = stroke,
+                    topLeft = Offset(size.width - stroke, 0f),
+                    size = Size(stroke, size.height),
                 )
             },
     ) {
