@@ -1,6 +1,6 @@
 # alpine-components
 
-Public DolomiteByte components for Web, Android, and iOS. The current release is v1.0.9. It implements the Alpine v2-alpha design system: shared Dark and Light tokens, five app accent presets, Space Grotesk and Manrope type, a 4 dp spacing grid, flat 0 dp border tiles, and L3 overlays. Web components and iOS components will be added as separate installable packages.
+Public DolomiteByte components for Web, Android, and iOS. The current release is v1.0.10. It implements the Alpine v2-alpha design system: shared Dark and Light tokens, five app accent presets, Space Grotesk and Manrope type, a 4 dp spacing grid, flat 0 dp border tiles, and L3 overlays. Web components and iOS components will be added as separate installable packages.
 
 TheraBuddy domain patterns stay in the TheraBuddy app. This library remains generic and reusable.
 
@@ -38,7 +38,7 @@ Add the versioned Android module to your app's `build.gradle.kts`:
 
 ```kotlin
 dependencies {
-    implementation("com.github.DolomiteByte:alpine-components:v1.0.9")
+    implementation("com.github.DolomiteByte:alpine-components:v1.0.10")
 }
 ```
 

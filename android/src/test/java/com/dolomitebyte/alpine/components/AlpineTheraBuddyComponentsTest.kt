@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -32,26 +33,29 @@ class AlpineTheraBuddyComponentsTest {
     val composeRule = createAndroidComposeRule<ComponentActivity>()
 
     @Test
-    fun bannerSlotKeepsHairlineAndFortyEightDpAction() {
-        var opened = 0
+    fun bannerSlotKeepsHairlineWithoutTheLabelRow() {
         composeRule.setContent {
             AlpineTheme(darkTheme = true) {
                 AlpineAdBannerSlot(
                     label = "Werbung",
                     actionLabel = "Werbefrei mit DolomiteByte Pro",
-                    onAction = { opened += 1 },
+                    onAction = {},
                     darkTheme = true,
                 ) {
-                    Column(Modifier.fillMaxWidth().height(50.dp)) {}
+                    Column(Modifier.fillMaxWidth().height(56.dp).testTag("banner_body")) {}
                 }
             }
         }
-        composeRule.onNodeWithText("Werbung").assertIsDisplayed()
-        composeRule.onNodeWithText("Werbefrei mit DolomiteByte Pro").assertIsDisplayed().performClick()
-        val action = composeRule.onNodeWithTag("alpine_ad_banner_action").getUnclippedBoundsInRoot()
-        assertTrue(action.height >= 48.dp)
+        composeRule.onNodeWithText("Werbung").assertDoesNotExist()
+        composeRule.onNodeWithText("Werbefrei mit DolomiteByte Pro").assertDoesNotExist()
+        composeRule.onNodeWithTag("alpine_ad_banner_action").assertDoesNotExist()
         composeRule.onNodeWithTag("alpine_ad_banner_hairline", useUnmergedTree = true).assertExists()
-        composeRule.runOnIdle { assertEquals(1, opened) }
+        val slot = composeRule.onNodeWithTag("alpine_ad_banner_slot").getUnclippedBoundsInRoot()
+        val body = composeRule.onNodeWithTag("banner_body").getUnclippedBoundsInRoot()
+        assertEquals(56.dp, body.height)
+        assertEquals(73.dp, slot.height)
+        assertTrue(body.top - slot.top >= 8.dp)
+        assertTrue(slot.bottom - body.bottom >= 8.dp)
     }
 
     @Test
