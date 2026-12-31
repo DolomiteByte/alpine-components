@@ -117,9 +117,11 @@ internal fun Modifier.alpineL3Surface(
 internal fun AlpineChevron(
     tint: Color,
     modifier: Modifier = Modifier,
+    iconSize: androidx.compose.ui.unit.Dp = 20.dp,
+    strokeWidth: androidx.compose.ui.unit.Dp = 1.75.dp,
 ) {
-    Canvas(Modifier.size(20.dp).then(modifier).clearAndSetSemantics {}) {
-        val stroke = Stroke(width = 1.75.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
+    Canvas(Modifier.size(iconSize).then(modifier).clearAndSetSemantics {}) {
+        val stroke = Stroke(width = strokeWidth.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
         val path = Path().apply {
             moveTo(size.width * 0.38f, size.height * 0.22f)
             lineTo(size.width * 0.66f, size.height * 0.50f)
@@ -184,8 +186,8 @@ internal fun AlpineMinusIcon(tint: Color, modifier: Modifier = Modifier) {
 
 @Composable
 internal fun AlpineAppsGridIcon(tint: Color, modifier: Modifier = Modifier) {
-    Canvas(Modifier.size(20.dp).then(modifier).clearAndSetSemantics {}) {
-        val stroke = Stroke(width = 1.75.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
+    Canvas(Modifier.size(16.dp).then(modifier).clearAndSetSemantics {}) {
+        val stroke = Stroke(width = 1.5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
         val cell = size.minDimension * 0.30f
         val gap = size.minDimension * 0.14f
         val originX = (size.width - (cell * 2f + gap)) / 2f
