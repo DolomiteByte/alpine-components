@@ -226,6 +226,7 @@ fun AlpineTileGrid(
                             modifier = Modifier.padding(top = 6.dp),
                             size = AlpineCountUpSize.Kpi,
                             darkTheme = darkTheme,
+                            countUp = false,
                             style = AlpineTypography.Default.tileNumber,
                         )
                         AlpineText(
@@ -295,6 +296,7 @@ fun AlpineStatStrip(
                     modifier = Modifier.padding(top = 2.dp),
                     size = AlpineCountUpSize.Row,
                     darkTheme = darkTheme,
+                    countUp = false,
                     style = AlpineTypography.Default.stripValue,
                 )
             }

@@ -165,14 +165,22 @@ internal fun alpineCountUpDisplay(end: String, progress: Float): String {
     }
     val scaled = number * progress.coerceIn(0f, 1f)
     val formatted = if (fraction == 0) {
-        val grouped = abs(scaled).roundToInt().toString()
-        if (groupSep.isEmpty()) grouped else grouped.reversed().chunked(3).joinToString(groupSep).reversed()
+        groupInteger(abs(scaled).roundToInt().toString(), groupSep)
     } else {
         val pattern = "%.${fraction}f".format(java.util.Locale.US, abs(scaled))
-        if (decimalComma) pattern.replace('.', ',') else pattern
+        val whole = pattern.substringBefore('.')
+        val frac = pattern.substringAfter('.')
+        val grouped = groupInteger(whole, groupSep)
+        val decimalSep = if (decimalComma) "," else "."
+        "$grouped$decimalSep$frac"
     }
     val signed = if (scaled < 0) "-$formatted" else formatted
     return end.replaceRange(match.range, signed)
+}
+
+private fun groupInteger(digits: String, separator: String): String {
+    if (separator.isEmpty()) return digits
+    return digits.reversed().chunked(3).joinToString(separator).reversed()
 }
 
 private val NUMBER = Regex("""-?\d{1,3}(?:[.,]\d{3})*(?:[.,]\d+)?|-?\d+(?:[.,]\d+)?""")

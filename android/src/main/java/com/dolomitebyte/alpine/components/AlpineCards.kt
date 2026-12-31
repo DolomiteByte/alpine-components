@@ -253,6 +253,7 @@ fun AlpineKpiCard(
             value = value,
             size = AlpineCountUpSize.Kpi,
             darkTheme = darkTheme,
+            countUp = false,
         )
         if (!supportingText.isNullOrBlank()) {
             AlpineText(
