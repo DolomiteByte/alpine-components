@@ -99,6 +99,70 @@ class AlpineDrawerAndTilesTest {
     }
 
     @Test
+    fun signedOutAccountHeaderDrawsFullWidthTopHairlineUnderTheAppRow() {
+        composeRule.setContent {
+            AlpineTheme(darkTheme = true) {
+                Column(
+                    Modifier
+                        .width(AlpineDrawerDefaults.Width)
+                        .background(AlpineDrawerDefaults.containerColor(darkTheme = true))
+                        .testTag("signed_out_drawer"),
+                ) {
+                    AlpineDrawerHeader(
+                        brandMark = { AlpineDolomiteByteMark(size = 32.dp) },
+                        title = "Pubdash",
+                        onClose = {},
+                        darkTheme = true,
+                    )
+                    AlpineDrawerAccountHeader(darkTheme = true) {
+                        AlpineText(
+                            "DolomiteByte Konto",
+                            AlpineTypography.Default.titleMedium,
+                            color = AlpineColorScheme.dark().textPrimary,
+                        )
+                    }
+                }
+            }
+        }
+        val header = composeRule.onNodeWithTag("alpine_drawer_account_header").getUnclippedBoundsInRoot()
+        val hairline = composeRule.onNodeWithTag("alpine_drawer_account_top_hairline", useUnmergedTree = true)
+            .getUnclippedBoundsInRoot()
+        val appRow = composeRule.onNodeWithText("Pubdash").getUnclippedBoundsInRoot()
+        assertEquals(304.dp, header.width)
+        assertEquals(304.dp, hairline.width)
+        assertEquals(1.dp, hairline.height)
+        assertTrue(hairline.top >= appRow.bottom)
+        assertTopHairline("alpine_drawer_account_header", Color(0xFF24272C))
+        composeRule.onNodeWithTag("alpine_drawer_account_bottom_hairline", useUnmergedTree = true).assertExists()
+    }
+
+    @Test
+    fun signedOutAccountHeaderUsesLightHairline() {
+        composeRule.setContent {
+            AlpineTheme(darkTheme = false) {
+                Column(
+                    Modifier
+                        .width(AlpineDrawerDefaults.Width)
+                        .background(AlpineDrawerDefaults.containerColor(darkTheme = false)),
+                ) {
+                    AlpineDrawerAccountHeader(darkTheme = false) {
+                        AlpineText(
+                            "DolomiteByte Konto",
+                            AlpineTypography.Default.titleMedium,
+                            color = AlpineColorScheme.light().textPrimary,
+                        )
+                    }
+                }
+            }
+        }
+        val hairline = composeRule.onNodeWithTag("alpine_drawer_account_top_hairline", useUnmergedTree = true)
+            .getUnclippedBoundsInRoot()
+        assertEquals(304.dp, hairline.width)
+        assertEquals(1.dp, hairline.height)
+        assertTopHairline("alpine_drawer_account_header", Color(0xFFE6E8EB))
+    }
+
+    @Test
     fun drawerItemsRenderPubdashIconTitleSubtitleAndBadge() {
         composeRule.setContent {
             AlpineTheme(darkTheme = true) {
