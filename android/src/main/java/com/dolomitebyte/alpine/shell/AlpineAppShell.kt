@@ -338,7 +338,13 @@ private fun AlpineAppShellContent(
                             ShellPage.Account -> config.accountScreen { page = ShellPage.Tabs }
                             ShellPage.Pro -> config.proScreen { page = ShellPage.Tabs }
                             ShellPage.Backup -> config.backupScreen { page = ShellPage.Tabs }
-                            ShellPage.Tabs -> content(tabId)
+                            ShellPage.Tabs -> Column(Modifier.fillMaxSize()) {
+                                com.dolomitebyte.alpine.components.AlpineLargeTitleBlock(
+                                    title = config.tabs.firstOrNull { it.id == tabId }?.label ?: config.appName,
+                                    darkTheme = darkTheme,
+                                )
+                                Box(Modifier.weight(1f).fillMaxWidth()) { content(tabId) }
+                            }
                         }
                     }
                 }
