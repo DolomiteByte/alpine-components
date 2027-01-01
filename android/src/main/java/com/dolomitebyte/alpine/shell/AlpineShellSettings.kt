@@ -202,6 +202,7 @@ private fun SettingsItemLine(item: AppShellSettingsItem, darkTheme: Boolean) {
         darkTheme = darkTheme,
         icon = item.icon ?: Icons.Rounded.Tune,
         iconTint = if (item.destructive) colors.error.fg else null,
+        titleColor = if (item.destructive) colors.error.fg else null,
         onClick = item.onClick,
         summaryMaxLines = 1,
     )

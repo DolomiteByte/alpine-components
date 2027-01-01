@@ -65,6 +65,7 @@ fun AlpineShellSettingsRow(
     onClick: (() -> Unit)? = null,
     trailing: @Composable (() -> Unit)? = null,
     iconTint: Color? = null,
+    titleColor: Color? = null,
     leading: (@Composable () -> Unit)? = null,
     summaryMaxLines: Int = Int.MAX_VALUE,
 ) {
@@ -92,7 +93,7 @@ fun AlpineShellSettingsRow(
             }
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(title, style = AlpineTypography.Default.titleMedium, color = colors.textPrimary)
+            Text(title, style = AlpineTypography.Default.titleMedium, color = titleColor ?: colors.textPrimary)
             if (summary.isNotBlank()) {
                 Text(
                     summary,
