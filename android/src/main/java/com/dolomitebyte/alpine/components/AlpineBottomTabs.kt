@@ -80,7 +80,7 @@ fun AlpineBottomTabs(
     containerColor: Color? = null,
 ) {
     require(items.isNotEmpty()) { "AlpineBottomTabs needs at least one item" }
-    require(selectedIndex in items.indices) { "selectedIndex must refer to an item" }
+    require(selectedIndex == -1 || selectedIndex in items.indices) { "selectedIndex must refer to an item" }
 
     val colors = alpineColors(darkTheme)
     val surface = containerColor ?: colors.canvas
@@ -100,7 +100,7 @@ fun AlpineBottomTabs(
     ) {
         val itemW = maxWidth / items.size
         val indicatorX by animateDpAsState(
-            targetValue = itemW * selectedIndex + (itemW - 24.dp) / 2,
+            targetValue = itemW * selectedIndex.coerceAtLeast(0) + (itemW - 24.dp) / 2,
             animationSpec = tween(
                 if (reduced) AlpineMotion.ReducedMotionMs else 250,
                 easing = AlpineMotion.StandardEasing,
@@ -194,13 +194,15 @@ fun AlpineBottomTabs(
                     }
                 }
             }
-            Box(
-                Modifier
-                    .offset(x = indicatorX)
-                    .size(24.dp, 2.dp)
-                    .clip(RoundedCornerShape(bottomStart = 2.dp, bottomEnd = 2.dp))
-                    .background(colors.accent.primary),
-            )
+            if (selectedIndex >= 0) {
+                Box(
+                    Modifier
+                        .offset(x = indicatorX)
+                        .size(24.dp, 2.dp)
+                        .clip(RoundedCornerShape(bottomStart = 2.dp, bottomEnd = 2.dp))
+                        .background(colors.accent.primary),
+                )
+            }
         }
     }
 }
