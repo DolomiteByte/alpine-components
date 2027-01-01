@@ -7,7 +7,7 @@ plugins {
 }
 
 group = "com.github.DolomiteByte"
-version = "2.0.0-alpha"
+version = "2.1.0-alpha"
 
 android {
     namespace = "com.dolomitebyte.alpine.components"
@@ -45,6 +45,9 @@ dependencies {
     api("androidx.compose.foundation:foundation")
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-core")
+    implementation("androidx.compose.material:material-icons-extended")
+    implementation("com.google.android.gms:play-services-ads:25.4.0")
+    implementation("androidx.activity:activity-compose:1.12.4")
     compileOnly("androidx.compose.ui:ui-tooling-preview")
     debugImplementation("androidx.compose.ui:ui-tooling")
 
