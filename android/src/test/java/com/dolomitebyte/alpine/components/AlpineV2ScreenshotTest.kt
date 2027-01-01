@@ -50,6 +50,71 @@ class AlpineV2ScreenshotTest {
     }
 
     @Test
+    fun collapsingTitlePartialDark() {
+        renderCollapse("header-partial-dark.png", darkTheme = true, progress = 0.25f)
+        assertTitleContrast("header-partial-dark.png", darkTheme = true)
+    }
+
+    @Test
+    fun collapsingTitleCollapsedDark() {
+        renderCollapse("header-collapsed-dark.png", darkTheme = true, progress = 1f)
+        assertTitleContrast("header-collapsed-dark.png", darkTheme = true)
+    }
+
+    @Test
+    fun collapsingTitlePartialLight() {
+        renderCollapse("header-partial-light.png", darkTheme = false, progress = 0.25f)
+        assertTitleContrast("header-partial-light.png", darkTheme = false)
+    }
+
+    @Test
+    fun collapsingTitleCollapsedLight() {
+        renderCollapse("header-collapsed-light.png", darkTheme = false, progress = 1f)
+        assertTitleContrast("header-collapsed-light.png", darkTheme = false)
+    }
+
+    private fun renderCollapse(name: String, darkTheme: Boolean, progress: Float) {
+        render(name) {
+            AlpineTheme(darkTheme = darkTheme) {
+                Column(Modifier.background(alpineColors(darkTheme).canvas)) {
+                    AlpineCollapsingAppBar(
+                        title = "Datenquellen",
+                        collapseProgress = progress,
+                        darkTheme = darkTheme,
+                    )
+                }
+            }
+        }
+    }
+
+    private fun assertTitleContrast(name: String, darkTheme: Boolean) {
+        val outputDir = File(System.getProperty("alpine.screenshotDir") ?: "build/outputs/alpine-screenshots")
+        val bitmap = android.graphics.BitmapFactory.decodeFile(File(outputDir, name).absolutePath)
+        val background = if (darkTheme) 0xFF0B0C0E.toInt() else 0xFFFFFFFF.toInt()
+        val expected = if (darkTheme) 0xFFF3F4F6.toInt() else 0xFF0B0C0E.toInt()
+        var readable = 0
+        val midY = (bitmap.height / 3).coerceAtLeast(8)
+        for (y in 0 until bitmap.height) {
+            for (x in bitmap.width / 4 until bitmap.width * 3 / 4) {
+                val pixel = bitmap.getPixel(x, y)
+                if (pixel == background) continue
+                val distance = channelDistance(pixel, expected)
+                if (distance <= 24) readable++
+            }
+        }
+        check(readable > 40) {
+            "$name title contrast too low: $readable pixels near the title color (sample y=$midY)"
+        }
+    }
+
+    private fun channelDistance(pixel: Int, expected: Int): Int {
+        val dr = kotlin.math.abs(((pixel shr 16) and 0xFF) - ((expected shr 16) and 0xFF))
+        val dg = kotlin.math.abs(((pixel shr 8) and 0xFF) - ((expected shr 8) and 0xFF))
+        val db = kotlin.math.abs((pixel and 0xFF) - (expected and 0xFF))
+        return maxOf(dr, dg, db)
+    }
+
+    @Test
     fun renderCardsTilesSheet() {
         render("qa-v2-alpha-cards-tiles.png") {
             AlpineTheme {
