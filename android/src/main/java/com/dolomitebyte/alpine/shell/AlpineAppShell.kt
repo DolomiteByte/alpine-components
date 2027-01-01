@@ -368,7 +368,11 @@ private fun AlpineAppShellContent(
                 }
                 AlpineCollapsingAppBar(
                     title = headerTitle,
-                    collapseProgress = if (showBack) 1f else config.collapseProgress ?: collapseProgress,
+                    collapseProgress = when {
+                        showBack -> 1f
+                        page == ShellPage.Settings || selectedTab.id == config.settingsTabId -> collapseProgress
+                        else -> config.collapseProgress ?: collapseProgress
+                    },
                     darkTheme = darkTheme,
                     modifier = Modifier.align(Alignment.TopCenter),
                     navigationIcon = {

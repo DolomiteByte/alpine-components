@@ -57,13 +57,40 @@ data class AppShellMenuItem(
     val onClick: () -> Unit,
 )
 
+/** Standard settings sections. App rows are sorted into these by id, never appended as a second copy. */
+enum class AppShellSettingsSection {
+    General,
+    Data,
+    Help,
+    Legal,
+    Danger,
+}
+
 data class AppShellSettingsItem(
     val id: String,
     val section: String,
     val title: String,
     val summary: String = "",
+    val icon: androidx.compose.ui.graphics.vector.ImageVector? = null,
+    val destructive: Boolean = false,
     val onClick: () -> Unit,
 )
+
+internal fun AppShellSettingsItem.sectionId(): AppShellSettingsSection = when (section.trim().lowercase()) {
+    "general", "allgemein" -> AppShellSettingsSection.General
+    "data", "daten" -> AppShellSettingsSection.Data
+    "help", "hilfe" -> AppShellSettingsSection.Help
+    "legal", "rechtliches" -> AppShellSettingsSection.Legal
+    "danger", "gefahr" -> AppShellSettingsSection.Danger
+    else -> AppShellSettingsSection.Data
+}
+
+/** Drops reserved shell ids and later duplicates. First id wins. */
+fun dedupeShellSettings(items: List<AppShellSettingsItem>): List<AppShellSettingsItem> {
+    val reserved = setOf("account", "backup", "theme", "language", "privacy", "support", "imprint")
+    val seen = mutableSetOf<String>()
+    return items.filter { item -> item.id !in reserved && seen.add(item.id) }
+}
 
 data class AppShellAccount(
     val signedIn: Boolean,
@@ -108,6 +135,18 @@ data class AppShellConfig(
     val settingsTabId: String? = null,
     val settingsContent: (@Composable () -> Unit)? = null,
     val settingsExtra: (@Composable () -> Unit)? = null,
+    /** Rows that belong in Allgemein, after Design and before Sprache. */
+    val settingsGeneralLead: (@Composable () -> Unit)? = null,
+    /** Rows that belong in Allgemein, after Sprache. */
+    val settingsGeneralExtra: (@Composable () -> Unit)? = null,
+    /** App sections such as Daten, Einheiten or Scan. Rendered before Hilfe and Rechtliches. */
+    val settingsAppSections: (@Composable () -> Unit)? = null,
+    /** Extra legal rows such as AGB. Privacy, Support and Impressum stay shell rows. */
+    val settingsLegalExtra: (@Composable () -> Unit)? = null,
+    /** Weitere Apps, Lizenzen and similar rows after Support. */
+    val settingsLegalTail: (@Composable () -> Unit)? = null,
+    /** Destructive rows at the very bottom. */
+    val settingsDanger: (@Composable () -> Unit)? = null,
     val accountHeader: (@Composable () -> Unit)? = null,
     val headerActions: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {},
     val collapseProgress: Float? = null,

@@ -17,6 +17,7 @@ import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.PrivacyTip
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -106,21 +107,45 @@ fun AlpineShellSettings(
                 },
             )
         }
+        val extras = dedupeShellSettings(config.extraSettings)
         AlpineShellSettingsSection(stringResource(R.string.alpine_shell_general), darkTheme) {
             AlpineShellSettingsValueRow(Icons.Rounded.Palette, stringResource(R.string.alpine_shell_theme), config.themeLabel, darkTheme, config.onThemeClick)
+            config.settingsGeneralLead?.let { lead ->
+                AlpineShellSettingsDivider(darkTheme)
+                lead()
+            }
             AlpineShellSettingsDivider(darkTheme)
             AlpineShellSettingsValueRow(Icons.Rounded.Language, stringResource(R.string.alpine_shell_language), config.languageLabel, darkTheme, config.onLanguageClick)
-            config.extraSettings.filter { it.section == "general" }.forEach { item ->
+            config.settingsGeneralExtra?.let { general ->
                 AlpineShellSettingsDivider(darkTheme)
-                SettingsLine(Icons.Rounded.Info, item.title, item.summary, darkTheme, item.onClick)
+                general()
+            }
+            extras.filter { it.sectionId() == AppShellSettingsSection.General }.forEach { item ->
+                AlpineShellSettingsDivider(darkTheme)
+                SettingsItemLine(item, darkTheme)
             }
         }
-        val extraSections = config.extraSettings.filter { it.section != "general" }.groupBy { it.section }
-        extraSections.forEach { (section, items) ->
-            AlpineShellSettingsSection(section, darkTheme) {
-                items.forEachIndexed { index, item ->
+        config.settingsAppSections?.invoke()
+        // Legacy settingsExtra used to append whole sections after Rechtliches. Keep it before legal
+        // only when the app has not moved those rows into the section slots.
+        if (config.settingsAppSections == null && config.settingsGeneralExtra == null && config.settingsGeneralLead == null) {
+            extra?.invoke()
+        }
+        val dataItems = extras.filter { it.sectionId() == AppShellSettingsSection.Data }
+        if (dataItems.isNotEmpty()) {
+            AlpineShellSettingsSection(stringResource(R.string.alpine_shell_data), darkTheme) {
+                dataItems.forEachIndexed { index, item ->
                     if (index > 0) AlpineShellSettingsDivider(darkTheme)
-                    SettingsLine(Icons.Rounded.Info, item.title, item.summary, darkTheme, item.onClick)
+                    SettingsItemLine(item, darkTheme)
+                }
+            }
+        }
+        val helpItems = extras.filter { it.sectionId() == AppShellSettingsSection.Help }
+        if (helpItems.isNotEmpty()) {
+            AlpineShellSettingsSection(stringResource(R.string.alpine_shell_help), darkTheme) {
+                helpItems.forEachIndexed { index, item ->
+                    if (index > 0) AlpineShellSettingsDivider(darkTheme)
+                    SettingsItemLine(item, darkTheme)
                 }
             }
         }
@@ -133,18 +158,53 @@ fun AlpineShellSettings(
             ) {
                 runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(config.privacyUrl))) }
             }
-            AlpineShellSettingsDivider(darkTheme)
-            AlpineShellSettingsValueRow(Icons.Rounded.Email, stringResource(R.string.alpine_shell_feedback), "", darkTheme) {
-                val intent = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:${config.feedbackEmail}"))
-                runCatching { context.startActivity(intent) }
+            config.settingsLegalExtra?.let { legal ->
+                AlpineShellSettingsDivider(darkTheme)
+                legal()
+            }
+            extras.filter { it.sectionId() == AppShellSettingsSection.Legal }.forEach { item ->
+                AlpineShellSettingsDivider(darkTheme)
+                SettingsItemLine(item, darkTheme)
             }
             AlpineShellSettingsDivider(darkTheme)
             AlpineShellSettingsValueRow(Icons.Rounded.Info, stringResource(R.string.alpine_shell_imprint), "", darkTheme) {
                 runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(config.imprintUrl))) }
             }
+            AlpineShellSettingsDivider(darkTheme)
+            AlpineShellSettingsValueRow(Icons.Rounded.Email, stringResource(R.string.alpine_shell_feedback), "", darkTheme) {
+                val intent = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:${config.feedbackEmail}"))
+                runCatching { context.startActivity(intent) }
+            }
+            config.settingsLegalTail?.let { tail ->
+                AlpineShellSettingsDivider(darkTheme)
+                tail()
+            }
         }
-        extra?.invoke()
+        config.settingsDanger?.invoke()
+        val dangerItems = extras.filter { it.sectionId() == AppShellSettingsSection.Danger }
+        if (dangerItems.isNotEmpty()) {
+            AlpineShellSettingsSection(stringResource(R.string.alpine_shell_danger), darkTheme) {
+                dangerItems.forEachIndexed { index, item ->
+                    if (index > 0) AlpineShellSettingsDivider(darkTheme)
+                    SettingsItemLine(item, darkTheme)
+                }
+            }
+        }
     }
+}
+
+@Composable
+private fun SettingsItemLine(item: AppShellSettingsItem, darkTheme: Boolean) {
+    val colors = alpineColors(darkTheme)
+    AlpineShellSettingsRow(
+        title = item.title,
+        summary = item.summary,
+        darkTheme = darkTheme,
+        icon = item.icon ?: Icons.Rounded.Tune,
+        iconTint = if (item.destructive) colors.error.fg else null,
+        onClick = item.onClick,
+        summaryMaxLines = 1,
+    )
 }
 
 @Composable
