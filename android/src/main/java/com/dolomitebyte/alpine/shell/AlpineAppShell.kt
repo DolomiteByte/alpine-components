@@ -85,8 +85,17 @@ fun AlpineAppShell(
     modifier: Modifier = Modifier,
     detailTitle: String? = null,
     onDetailBack: (() -> Unit)? = null,
+    onForeground: (() -> Unit)? = null,
     content: @Composable (tabId: String) -> Unit,
 ) {
+    val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    androidx.compose.runtime.DisposableEffect(lifecycleOwner, onForeground) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_START) onForeground?.invoke()
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
     AlpineTheme(darkTheme = darkTheme) {
         AlpineAppShellContent(
             config = config,
