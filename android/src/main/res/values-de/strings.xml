@@ -45,6 +45,9 @@
     <string name="alpine_shell_backup_section">Sicherung</string>
     <string name="alpine_shell_backup">Sichern &amp; Wiederherstellen</string>
     <string name="alpine_shell_backup_summary">Manuell</string>
+    <string name="alpine_shell_data">Daten</string>
+    <string name="alpine_shell_help">Hilfe</string>
+    <string name="alpine_shell_danger">Löschen</string>
     <string name="alpine_shell_legal">Rechtliches</string>
     <string name="alpine_shell_feedback">Support</string>
     <string name="alpine_shell_privacy">Datenschutzerklärung</string>
