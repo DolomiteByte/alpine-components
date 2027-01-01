@@ -7,6 +7,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -23,7 +24,7 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.unit.dp
-import com.dolomitebyte.alpine.components.AlpinePermissionBanner
+import com.dolomitebyte.alpine.components.AlpineReminderPermissionCard
 import com.dolomitebyte.alpine.components.LocalAlpineStatusBarInsetPx
 import com.dolomitebyte.alpine.components.theme.AlpineTheme
 import com.dolomitebyte.alpine.components.theme.alpineColors
@@ -70,23 +71,27 @@ class AlpineAppShellInsetGoldenTest {
     }
 
     @Test
-    fun permissionBannerUsesSharedAlpineComponent() {
+    fun reminderPermissionCardMatchesSharedGolden() {
         compose.setContent {
             AlpineTheme(darkTheme = true) {
-                Box(Modifier.fillMaxSize().background(Color.Black).testTag("banner_host")) {
-                    AlpinePermissionBanner(
-                        title = "Benachrichtigungen sind aus",
-                        message = "Ohne Benachrichtigungen kann die App keine Erinnerung zeigen.",
-                        actionLabel = "Einstellungen öffnen",
-                        onAction = {},
+                Box(Modifier.fillMaxSize().background(Color.Black).padding(16.dp).testTag("banner_host")) {
+                    AlpineReminderPermissionCard(
+                        message = "Damit Erinnerungen auch bei geschlossener App erscheinen, braucht die App die passenden Systemfreigaben.",
+                        notificationsGranted = false,
+                        exactRemindersGranted = false,
+                        onRequestNotifications = {},
+                        onRequestExactReminders = {},
+                        onDismiss = {},
                         darkTheme = true,
                     )
                 }
             }
         }
         compose.waitForIdle()
-        compose.onNodeWithText("Benachrichtigungen sind aus").assertIsDisplayed()
-        compose.onNodeWithText("Einstellungen öffnen").assertIsDisplayed()
+        compose.onNodeWithText("Erinnerungen aktivieren").assertIsDisplayed()
+        compose.onNodeWithText("Benachrichtigungen erlauben").assertIsDisplayed()
+        compose.onNodeWithText("Pünktliche Erinnerungen erlauben").assertIsDisplayed()
+        compose.onNodeWithTag("dismiss_reminder_permission_card").assertIsDisplayed()
         save("notification_banner_dark.png")
     }
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.1.5-alpha
+
+### Added
+- `AlpineReminderPermissionCard` is the shared reminder permission tile.
+- `alpine-lint` rejects app-owned reminder permission banners.
+
 ## 2.1.4-alpha
 
 ### Added
