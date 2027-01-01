@@ -128,6 +128,10 @@ data class AppShellConfig(
     val onCloudBackup: () -> Unit = {},
     val onManualBackup: () -> Unit = {},
     val moreApps: @Composable (onBack: () -> Unit) -> Unit = {},
+    /** Opens the same catalog as the drawer entry Weitere Apps. */
+    val onOpenMoreApps: (() -> Unit)? = null,
+    /** Opens the app's open-source license notices. */
+    val onOpenLicenses: () -> Unit = {},
     val accountScreen: @Composable (onClose: () -> Unit) -> Unit = {},
     val proScreen: @Composable (onClose: () -> Unit) -> Unit = {},
     val backupScreen: @Composable (onClose: () -> Unit) -> Unit = {},

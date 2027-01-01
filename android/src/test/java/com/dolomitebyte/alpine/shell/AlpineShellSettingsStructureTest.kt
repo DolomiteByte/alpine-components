@@ -61,5 +61,31 @@ class AlpineShellSettingsStructureTest {
         compose.onAllNodesWithText("Impressum").assertCountEquals(1)
         compose.onNodeWithText("FAQ").assertExists()
         compose.onNodeWithText("Daten löschen").assertExists()
+        compose.onNodeWithText("Weitere Apps").assertExists()
+        compose.onNodeWithText("Open Source Lizenzen").assertExists()
+    }
+
+    @Test
+    fun settingsAlwaysIncludeMoreAppsAndLicenses() {
+        compose.setContent {
+            AlpineShellSettings(
+                config = AppShellConfig(
+                    appName = "Test",
+                    versionLabel = "v1",
+                    brandMark = {},
+                    tabs = emptyList(),
+                    account = AppShellAccount(signedIn = false),
+                    themeLabel = "Systemstandard",
+                    languageLabel = "Deutsch",
+                    privacyUrl = "https://dolomitebyte.com/de/legal/privacy",
+                    imprintUrl = "https://dolomitebyte.com/de/legal/imprint",
+                    feedbackEmail = "support@dolomitebyte.com",
+                ),
+                darkTheme = false,
+                scrollState = rememberScrollState(),
+            )
+        }
+        compose.onAllNodesWithText("Weitere Apps").assertCountEquals(1)
+        compose.onAllNodesWithText("Open Source Lizenzen").assertCountEquals(1)
     }
 }
