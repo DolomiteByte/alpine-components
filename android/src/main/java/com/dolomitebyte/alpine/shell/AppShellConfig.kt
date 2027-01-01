@@ -115,4 +115,5 @@ data class AppShellConfig(
     val headerTitle: String? = null,
     val contentClearsHeader: Boolean = true,
     val selectedDrawerId: String? = null,
+    val settingsRequest: Int = 0,
 )

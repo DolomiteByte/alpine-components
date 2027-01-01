@@ -127,6 +127,12 @@ private fun AlpineAppShellContent(
         closeDrawer()
     }
 
+    androidx.compose.runtime.LaunchedEffect(config.settingsRequest) {
+        if (config.settingsRequest > 0) {
+            page = ShellPage.Settings
+        }
+    }
+
     if (detailTitle != null && onDetailBack != null) {
         Column(modifier.fillMaxSize().background(colors.bg)) {
             AlpineCollapsingAppBar(
