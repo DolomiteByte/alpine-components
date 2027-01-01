@@ -49,23 +49,23 @@ internal object AlpineAccentPalette {
         }
         AlpineAccentSlot.TheraBuddy -> if (dark) {
             AlpineAccentTokens(
-                primary = Color(0xFF2F6FD0),
+                primary = Color(0xFF0054FF),
                 onPrimary = Color(0xFFFFFFFF),
-                primaryContainer = Color(0xFF16233A),
+                primaryContainer = Color(0xFF102344),
                 onPrimaryContainer = Color(0xFF8BB8FF),
                 accentText = Color(0xFF8BB8FF),
                 focus = Color(0xFF8BB8FF),
-                primaryHover = Color(0xFF3D7FDC),
+                primaryHover = Color(0xFF1C7BF5),
             )
         } else {
             AlpineAccentTokens(
-                primary = Color(0xFF2F6FAE),
+                primary = Color(0xFF0054FF),
                 onPrimary = Color(0xFFFFFFFF),
-                primaryContainer = Color(0xFFE8F0F9),
+                primaryContainer = Color(0xFFE6EFFE),
                 onPrimaryContainer = Color(0xFF215789),
                 accentText = Color(0xFF215789),
-                focus = Color(0xFF2F6FAE),
-                primaryHover = Color(0xFF3A7FBE),
+                focus = Color(0xFF0054FF),
+                primaryHover = Color(0xFF1C7BF5),
             )
         }
         AlpineAccentSlot.Fileco -> if (dark) {
