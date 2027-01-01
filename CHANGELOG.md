@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.1.3-alpha
+
+### Changed
+- The tab bar draws each tab icon from `AppShellTab.filledIcon` at 24 dp
+- Apps supply a filled Material icon; the shell sets size, tint, and weight
+
 ## 1.0.10
 
 ### Changed

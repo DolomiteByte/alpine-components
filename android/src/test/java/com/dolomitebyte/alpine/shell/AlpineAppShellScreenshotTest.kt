@@ -16,6 +16,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Menu
 import androidx.compose.ui.unit.dp
 import com.dolomitebyte.alpine.components.theme.alpineColors
 import org.junit.Rule
@@ -74,8 +77,8 @@ private fun ShellSample(dark: Boolean, empty: Boolean) {
                 Box(Modifier.fillMaxSize().background(Color.White))
             },
             tabs = listOf(
-                AppShellTab("home", "Übersicht", "Kennzahlen") { },
-                AppShellTab("modules", "Quellen", "Verbundene Dienste") { },
+                AppShellTab("home", "Übersicht", "Kennzahlen", Icons.Filled.Home),
+                AppShellTab("modules", "Quellen", "Verbundene Dienste", Icons.Filled.Menu),
             ),
             account = AppShellAccount(signedIn = false),
             themeLabel = "System",

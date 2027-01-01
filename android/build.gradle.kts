@@ -7,7 +7,7 @@ plugins {
 }
 
 group = "com.github.DolomiteByte"
-version = "2.1.2-alpha"
+version = "2.1.3-alpha"
 
 android {
     namespace = "com.dolomitebyte.alpine.components"
@@ -65,6 +65,8 @@ dependencies {
     testImplementation("org.robolectric:robolectric:4.16")
     testImplementation("androidx.test.ext:junit:1.3.0")
     testImplementation("androidx.activity:activity-compose:1.12.4")
+    testImplementation("androidx.compose.material:material-icons-core")
+    testImplementation("androidx.compose.material:material-icons-extended")
 }
 
 afterEvaluate {

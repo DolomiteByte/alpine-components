@@ -289,7 +289,10 @@ private fun AlpineAppShellContent(
                     }
                     AlpineBottomTabs(
                         items = config.tabs.map { tab ->
-                            AlpineBottomTabItem(label = tab.label, icon = tab.icon)
+                            AlpineBottomTabItem(
+                                label = tab.label,
+                                icon = { tint -> AlpineShellFilledTabIcon(tab.filledIcon, tint) },
+                            )
                         },
                         selectedIndex = if (page == ShellPage.Tabs) {
                             config.tabs.indexOfFirst { it.id == selectedTab.id }.coerceAtLeast(0)
