@@ -25,6 +25,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.rounded.Cloud
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -172,7 +174,7 @@ private fun AlpineAppShellContent(
                                 id = "backup",
                                 label = stringResource(R.string.alpine_shell_backup),
                                 subtitle = stringResource(R.string.alpine_shell_backup_summary),
-                                icon = { tint -> Icon(Icons.Filled.Menu, null, tint = tint, modifier = Modifier.size(18.dp)) },
+                                icon = { tint -> Icon(Icons.Rounded.Cloud, null, tint = tint, modifier = Modifier.size(18.dp)) },
                             ),
                         )
                     }
@@ -181,7 +183,7 @@ private fun AlpineAppShellContent(
                             id = "settings",
                             label = stringResource(R.string.alpine_shell_settings),
                             subtitle = stringResource(R.string.alpine_shell_settings_sub),
-                            icon = { tint -> Icon(Icons.Filled.Menu, null, tint = tint, modifier = Modifier.size(18.dp)) },
+                            icon = { tint -> Icon(Icons.Rounded.Settings, null, tint = tint, modifier = Modifier.size(18.dp)) },
                         ),
                     )
                 }
@@ -251,6 +253,23 @@ private fun AlpineAppShellContent(
                                     color = colors.textSecondary,
                                 )
                             }
+                            if (!config.account.signedIn) {
+                                Box(
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .background(colors.accent.primary)
+                                        .clickable { open(ShellPage.Account) }
+                                        .padding(vertical = 12.dp),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    AlpineText(
+                                        text = stringResource(R.string.alpine_shell_sign_in),
+                                        style = AlpineTypography.Default.labelLarge,
+                                        color = colors.textInverse,
+                                    )
+                                }
+                            }
                             AlpineText(
                                 text = stringResource(
                                     if (config.account.proActive) R.string.alpine_shell_manage_plan
@@ -282,7 +301,15 @@ private fun AlpineAppShellContent(
             bottomBar = {
                 Column {
                     if (config.showBanner && !config.bannerAdUnitId.isNullOrBlank() && !config.account.proActive) {
-                        AlpineBannerSlot(config.bannerAdUnitId)
+                        com.dolomitebyte.alpine.components.AlpineAdBannerSlot(
+                            label = "",
+                            actionLabel = "",
+                            onAction = {},
+                            darkTheme = darkTheme,
+                            horizontalInset = 20.dp,
+                        ) {
+                            AlpineBannerSlot(config.bannerAdUnitId)
+                        }
                     }
                     AlpineBottomTabs(
                         items = config.tabs.map { tab ->
@@ -307,7 +334,7 @@ private fun AlpineAppShellContent(
                     ShellPage.Backup -> stringResource(R.string.alpine_shell_backup)
                     ShellPage.Tabs -> selectedTab.label
                 }
-                val showBack = page != ShellPage.Tabs
+                val showBack = page != ShellPage.Tabs && page != ShellPage.Settings
                 CompositionLocalProvider(LocalAppShellScrollState provides scrollState) {
                     AnimatedContent(
                         targetState = page to selectedTab.id,
@@ -338,13 +365,7 @@ private fun AlpineAppShellContent(
                             ShellPage.Account -> config.accountScreen { page = ShellPage.Tabs }
                             ShellPage.Pro -> config.proScreen { page = ShellPage.Tabs }
                             ShellPage.Backup -> config.backupScreen { page = ShellPage.Tabs }
-                            ShellPage.Tabs -> Column(Modifier.fillMaxSize()) {
-                                com.dolomitebyte.alpine.components.AlpineLargeTitleBlock(
-                                    title = config.tabs.firstOrNull { it.id == tabId }?.label ?: config.appName,
-                                    darkTheme = darkTheme,
-                                )
-                                Box(Modifier.weight(1f).fillMaxWidth()) { content(tabId) }
-                            }
+                            ShellPage.Tabs -> content(tabId)
                         }
                     }
                 }

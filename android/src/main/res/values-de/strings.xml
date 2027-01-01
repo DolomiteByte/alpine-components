@@ -51,5 +51,5 @@
     <string name="alpine_shell_imprint">Impressum</string>
     <string name="alpine_shell_version">Version</string>
     <string name="alpine_shell_open_drawer">Menü öffnen</string>
-    <string name="alpine_shell_sign_in">Anmelden</string>
+    <string name="alpine_shell_sign_in">Anmelden oder registrieren</string>
 </resources>

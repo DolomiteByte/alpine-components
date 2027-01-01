@@ -3,6 +3,7 @@ package com.dolomitebyte.alpine.shell
 import android.app.Activity
 import android.view.ViewGroup
 import android.widget.FrameLayout
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -47,7 +48,8 @@ internal fun AlpineBannerSlot(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 20.dp)
+            .height(56.dp)
+            .background(androidx.compose.ui.graphics.Color(0x00000000))
             .testTag("alpine_banner_slot"),
     ) {
         AndroidView(
@@ -63,7 +65,7 @@ internal fun AlpineBannerSlot(
                     )
                 }
             },
-            modifier = Modifier.fillMaxWidth().height(56.dp),
+            modifier = Modifier.fillMaxWidth().height(56.dp).testTag("alpine_banner_ad"),
         )
     }
 }

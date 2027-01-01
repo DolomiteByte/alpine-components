@@ -1,12 +1,29 @@
 package com.dolomitebyte.alpine.shell
 
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
-import androidx.compose.foundation.ScrollState
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 
 /** Content screens read this scroll state so the shell header can collapse. */
 val LocalAppShellScrollState = staticCompositionLocalOf<ScrollState?> { null }
+
+/** Large title that scrolls away under the shell app bar, matching Pubdash. */
+@Composable
+fun AlpineShellScrollHeader(title: String, subtitle: String? = null, darkTheme: Boolean) {
+    androidx.compose.foundation.layout.Column(Modifier.fillMaxWidth()) {
+        com.dolomitebyte.alpine.components.AlpineLargeTitleBlock(
+            title = title,
+            subtitle = subtitle,
+            darkTheme = darkTheme,
+        )
+    }
+}
 
 data class AppShellTab(
     val id: String,
