@@ -134,7 +134,7 @@ private fun AlpineAppShellContent(
                 darkTheme = darkTheme,
                 navigationIcon = {
                     IconButton(onClick = onDetailBack, modifier = Modifier.testTag("shell_back")) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.alpine_nav_back))
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.alpine_nav_back), tint = colors.textPrimary)
                     }
                 },
             )
@@ -356,14 +356,14 @@ private fun AlpineAppShellContent(
                     navigationIcon = {
                         if (showBack) {
                             IconButton(onClick = { page = ShellPage.Tabs }, modifier = Modifier.testTag("shell_back")) {
-                                Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.alpine_nav_back))
+                                Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.alpine_nav_back), tint = colors.textPrimary)
                             }
                         } else {
                             IconButton(
                                 onClick = { scope.launch { drawerState.open() } },
                                 modifier = Modifier.testTag("open_drawer"),
                             ) {
-                                Icon(Icons.Filled.Menu, stringResource(R.string.alpine_shell_open_drawer))
+                                Icon(Icons.Filled.Menu, stringResource(R.string.alpine_shell_open_drawer), tint = colors.textPrimary)
                             }
                         }
                     },
