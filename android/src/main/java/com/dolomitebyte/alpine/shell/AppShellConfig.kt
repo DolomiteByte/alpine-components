@@ -1,0 +1,73 @@
+package com.dolomitebyte.alpine.shell
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.foundation.ScrollState
+import androidx.compose.ui.graphics.Color
+
+/** Content screens read this scroll state so the shell header can collapse. */
+val LocalAppShellScrollState = staticCompositionLocalOf<ScrollState?> { null }
+
+data class AppShellTab(
+    val id: String,
+    val label: String,
+    val drawerSubtitle: String = "",
+    val icon: @Composable (Color) -> Unit,
+)
+
+data class AppShellMenuItem(
+    val id: String,
+    val label: String,
+    val subtitle: String = "",
+    val icon: @Composable (Color) -> Unit,
+    val onClick: () -> Unit,
+)
+
+data class AppShellSettingsItem(
+    val id: String,
+    val section: String,
+    val title: String,
+    val summary: String = "",
+    val onClick: () -> Unit,
+)
+
+data class AppShellAccount(
+    val signedIn: Boolean,
+    val displayName: String? = null,
+    val email: String? = null,
+    val initials: String? = null,
+    val proActive: Boolean = false,
+    val cloudBackupActive: Boolean = false,
+    val planSummary: String = "",
+)
+
+/**
+ * Everything an app supplies to [AlpineAppShell]. Chrome, settings, backup entry,
+ * more apps, account, and the banner stay inside the shell.
+ */
+data class AppShellConfig(
+    val appName: String,
+    val versionLabel: String,
+    val brandMark: @Composable () -> Unit,
+    val tabs: List<AppShellTab>,
+    val account: AppShellAccount,
+    val themeLabel: String,
+    val languageLabel: String,
+    val extraMenuItems: List<AppShellMenuItem> = emptyList(),
+    val extraSettings: List<AppShellSettingsItem> = emptyList(),
+    val showBanner: Boolean = false,
+    val bannerAdUnitId: String? = null,
+    val privacyUrl: String,
+    val imprintUrl: String,
+    val feedbackEmail: String,
+    val onThemeClick: () -> Unit = {},
+    val onLanguageClick: () -> Unit = {},
+    val onAccount: () -> Unit = {},
+    val onDiscoverPro: () -> Unit = {},
+    val onCloudBackup: () -> Unit = {},
+    val onManualBackup: () -> Unit = {},
+    val moreApps: @Composable (onBack: () -> Unit) -> Unit = {},
+    val accountScreen: @Composable (onClose: () -> Unit) -> Unit = {},
+    val proScreen: @Composable (onClose: () -> Unit) -> Unit = {},
+    val backupScreen: @Composable (onClose: () -> Unit) -> Unit = {},
+)

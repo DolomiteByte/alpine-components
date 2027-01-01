@@ -1,0 +1,382 @@
+package com.dolomitebyte.alpine.shell
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material3.DrawerValue
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.ModalDrawerSheet
+import androidx.compose.material3.ModalNavigationDrawer
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.rememberDrawerState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import com.dolomitebyte.alpine.components.AlpineBottomTabItem
+import com.dolomitebyte.alpine.components.AlpineBottomTabs
+import com.dolomitebyte.alpine.components.AlpineCollapsingAppBar
+import com.dolomitebyte.alpine.components.AlpineDrawerAccountHeader
+import com.dolomitebyte.alpine.components.AlpineDrawerDefaults
+import com.dolomitebyte.alpine.components.AlpineDrawerFooter
+import com.dolomitebyte.alpine.components.AlpineDrawerHeader
+import com.dolomitebyte.alpine.components.AlpineDrawerItem
+import com.dolomitebyte.alpine.components.AlpineNavigationDrawer
+import com.dolomitebyte.alpine.components.AlpineText
+import com.dolomitebyte.alpine.components.R
+import com.dolomitebyte.alpine.components.rememberAlpineCollapseProgress
+import com.dolomitebyte.alpine.components.theme.AlpineTheme
+import com.dolomitebyte.alpine.components.theme.AlpineTypography
+import com.dolomitebyte.alpine.components.theme.alpineColors
+import kotlinx.coroutines.launch
+
+private enum class ShellPage { Tabs, Settings, MoreApps, Account, Pro, Backup }
+
+/**
+ * Finished app chrome. Apps pass [AppShellConfig] and content screens only.
+ * Drawer, tabs, header, settings, backup entry, account, more apps, and banner
+ * are owned here.
+ */
+@Composable
+fun AlpineAppShell(
+    config: AppShellConfig,
+    selectedTabId: String,
+    onTabSelected: (String) -> Unit,
+    darkTheme: Boolean,
+    modifier: Modifier = Modifier,
+    detailTitle: String? = null,
+    onDetailBack: (() -> Unit)? = null,
+    content: @Composable (tabId: String) -> Unit,
+) {
+    AlpineTheme(darkTheme = darkTheme) {
+        AlpineAppShellContent(
+            config = config,
+            selectedTabId = selectedTabId,
+            onTabSelected = onTabSelected,
+            darkTheme = darkTheme,
+            modifier = modifier,
+            detailTitle = detailTitle,
+            onDetailBack = onDetailBack,
+            content = content,
+        )
+    }
+}
+
+@Composable
+private fun AlpineAppShellContent(
+    config: AppShellConfig,
+    selectedTabId: String,
+    onTabSelected: (String) -> Unit,
+    darkTheme: Boolean,
+    modifier: Modifier,
+    detailTitle: String?,
+    onDetailBack: (() -> Unit)?,
+    content: @Composable (tabId: String) -> Unit,
+) {
+    val colors = alpineColors(darkTheme)
+    val drawerState = rememberDrawerState(DrawerValue.Closed)
+    val scope = rememberCoroutineScope()
+    val reducedMotion = rememberAlpineShellReducedMotion()
+    val density = LocalDensity.current
+    val tabSlidePx = with(density) { AlpineShellMotion.TabSlideDp.dp.roundToPx() }
+    var page by rememberSaveable { mutableStateOf(ShellPage.Tabs) }
+    val scrollState = rememberScrollState()
+    val collapseProgress = rememberAlpineCollapseProgress(scrollState)
+    val selectedTab = config.tabs.firstOrNull { it.id == selectedTabId } ?: config.tabs.first()
+    val closeDrawer: () -> Unit = { scope.launch { drawerState.close() } }
+
+    fun open(next: ShellPage) {
+        page = next
+        closeDrawer()
+    }
+
+    if (detailTitle != null && onDetailBack != null) {
+        Column(modifier.fillMaxSize().background(colors.bg)) {
+            AlpineCollapsingAppBar(
+                title = detailTitle,
+                collapseProgress = 1f,
+                darkTheme = darkTheme,
+                navigationIcon = {
+                    IconButton(onClick = onDetailBack, modifier = Modifier.testTag("shell_back")) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.alpine_nav_back), tint = colors.textPrimary)
+                    }
+                },
+            )
+            Box(Modifier.weight(1f).fillMaxWidth()) { content(selectedTab.id) }
+        }
+        return
+    }
+
+    ModalNavigationDrawer(
+        drawerState = drawerState,
+        modifier = modifier,
+        drawerContent = {
+            ModalDrawerSheet(
+                drawerContainerColor = AlpineDrawerDefaults.containerColor(darkTheme),
+                drawerShape = RectangleShape,
+                modifier = Modifier.width(AlpineDrawerDefaults.Width).fillMaxHeight(),
+            ) {
+                val items = buildList {
+                    config.tabs.forEach { tab ->
+                        add(
+                            AlpineDrawerItem(
+                                id = tab.id,
+                                label = tab.label,
+                                subtitle = tab.drawerSubtitle,
+                                icon = tab.icon,
+                            ),
+                        )
+                    }
+                    config.extraMenuItems.forEach { item ->
+                        add(AlpineDrawerItem(item.id, item.label, item.icon, subtitle = item.subtitle))
+                    }
+                    if (!config.account.cloudBackupActive) {
+                        add(
+                            AlpineDrawerItem(
+                                id = "backup",
+                                label = stringResource(R.string.alpine_shell_backup),
+                                subtitle = stringResource(R.string.alpine_shell_backup_summary),
+                                icon = { tint -> Icon(Icons.Filled.Menu, null, tint = tint, modifier = Modifier.size(18.dp)) },
+                            ),
+                        )
+                    }
+                    add(
+                        AlpineDrawerItem(
+                            id = "settings",
+                            label = stringResource(R.string.alpine_shell_settings),
+                            subtitle = stringResource(R.string.alpine_shell_settings_sub),
+                            icon = { tint -> Icon(Icons.Filled.Menu, null, tint = tint, modifier = Modifier.size(18.dp)) },
+                        ),
+                    )
+                }
+                AlpineNavigationDrawer(
+                    items = items,
+                    selectedId = when (page) {
+                        ShellPage.Settings -> "settings"
+                        ShellPage.Backup -> "backup"
+                        else -> selectedTab.id
+                    },
+                    onItemSelected = { id ->
+                        when (id) {
+                            "settings" -> open(ShellPage.Settings)
+                            "backup" -> open(ShellPage.Backup)
+                            else -> {
+                                config.extraMenuItems.firstOrNull { it.id == id }?.onClick?.invoke()
+                                if (config.tabs.any { it.id == id }) {
+                                    page = ShellPage.Tabs
+                                    onTabSelected(id)
+                                }
+                                closeDrawer()
+                            }
+                        }
+                    },
+                    modifier = Modifier.fillMaxSize().testTag("alpine_shell_drawer"),
+                    darkTheme = darkTheme,
+                    header = {
+                        AlpineDrawerHeader(
+                            brandMark = {
+                                Box(
+                                    Modifier
+                                        .size(36.dp)
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .background(Color.White),
+                                    contentAlignment = Alignment.Center,
+                                ) { config.brandMark() }
+                            },
+                            title = config.appName,
+                            onClose = closeDrawer,
+                            closeContentDescription = stringResource(R.string.alpine_nav_close),
+                            darkTheme = darkTheme,
+                        )
+                        AlpineDrawerAccountHeader(darkTheme = darkTheme) {
+                            val initials = config.account.initials
+                                ?: config.account.displayName?.trim()?.split(" ")?.mapNotNull { it.firstOrNull()?.uppercase() }?.take(2)?.joinToString("")
+                                ?: "?"
+                            Column(
+                                Modifier
+                                    .fillMaxWidth()
+                                    .clickable {
+                                        open(if (config.account.signedIn) ShellPage.Account else ShellPage.Account)
+                                    }
+                                    .testTag("alpine_shell_account"),
+                            ) {
+                                AlpineText(
+                                    text = if (config.account.signedIn) {
+                                        config.account.displayName ?: config.account.email.orEmpty()
+                                    } else {
+                                        stringResource(R.string.alpine_shell_account)
+                                    },
+                                    style = AlpineTypography.Default.titleMedium,
+                                    color = colors.textPrimary,
+                                )
+                                AlpineText(
+                                    text = if (config.account.signedIn) initials else stringResource(R.string.alpine_shell_sign_in),
+                                    style = AlpineTypography.Default.bodyMedium,
+                                    color = colors.textSecondary,
+                                )
+                            }
+                            AlpineText(
+                                text = stringResource(
+                                    if (config.account.proActive) R.string.alpine_shell_manage_plan
+                                    else R.string.alpine_shell_discover_pro,
+                                ),
+                                style = AlpineTypography.Default.labelLarge,
+                                color = colors.textPrimary,
+                                modifier = Modifier
+                                    .clickable { open(ShellPage.Pro) }
+                                    .testTag("alpine_shell_discover_pro"),
+                            )
+                        }
+                    },
+                    footer = {
+                        AlpineDrawerFooter(
+                            versionLabel = config.versionLabel,
+                            brand = "DolomiteByte",
+                            darkTheme = darkTheme,
+                            moreAppsLabel = stringResource(R.string.alpine_drawer_more_apps),
+                            onMoreAppsClick = { open(ShellPage.MoreApps) },
+                        )
+                    },
+                )
+            }
+        },
+    ) {
+        Scaffold(
+            containerColor = colors.bg,
+            bottomBar = {
+                Column {
+                    if (config.showBanner && !config.bannerAdUnitId.isNullOrBlank() && !config.account.proActive) {
+                        AlpineBannerSlot(config.bannerAdUnitId)
+                    }
+                    AlpineBottomTabs(
+                        items = config.tabs.map { tab ->
+                            AlpineBottomTabItem(label = tab.label, icon = tab.icon)
+                        },
+                        selectedIndex = config.tabs.indexOfFirst { it.id == selectedTab.id }.coerceAtLeast(0),
+                        onTabSelected = { index ->
+                            page = ShellPage.Tabs
+                            onTabSelected(config.tabs[index].id)
+                        },
+                        darkTheme = darkTheme,
+                    )
+                }
+            },
+        ) { padding ->
+            Box(Modifier.fillMaxSize().padding(padding).background(colors.bg)) {
+                val headerTitle = when (page) {
+                    ShellPage.Settings -> stringResource(R.string.alpine_shell_settings)
+                    ShellPage.MoreApps -> stringResource(R.string.alpine_drawer_more_apps)
+                    ShellPage.Account -> stringResource(R.string.alpine_shell_account)
+                    ShellPage.Pro -> stringResource(R.string.alpine_shell_discover_pro)
+                    ShellPage.Backup -> stringResource(R.string.alpine_shell_backup)
+                    ShellPage.Tabs -> selectedTab.label
+                }
+                val showBack = page != ShellPage.Tabs
+                CompositionLocalProvider(LocalAppShellScrollState provides scrollState) {
+                    AnimatedContent(
+                        targetState = page to selectedTab.id,
+                        modifier = Modifier.fillMaxSize().padding(top = 56.dp).testTag("alpine_shell_pager"),
+                        transitionSpec = {
+                            if (reducedMotion) {
+                                EnterTransition.None togetherWith ExitTransition.None
+                            } else {
+                                val from = config.tabs.indexOfFirst { it.id == initialState.second }.coerceAtLeast(0)
+                                val to = config.tabs.indexOfFirst { it.id == targetState.second }.coerceAtLeast(0)
+                                val dir = if (to >= from) 1 else -1
+                                (
+                                    fadeIn(tween(AlpineShellMotion.TabEnterMs, AlpineShellMotion.TabEnterDelayMs)) +
+                                        slideInHorizontally(
+                                            tween(AlpineShellMotion.TabEnterMs, AlpineShellMotion.TabEnterDelayMs, AlpineShellMotion.Decelerate),
+                                        ) { dir * tabSlidePx }
+                                    ) togetherWith (
+                                    fadeOut(tween(AlpineShellMotion.TabExitMs)) +
+                                        slideOutHorizontally(tween(AlpineShellMotion.TabExitMs, easing = AlpineShellMotion.Accelerate)) { -dir * tabSlidePx }
+                                    )
+                            }
+                        },
+                        label = "alpineShellTab",
+                    ) { (currentPage, tabId) ->
+                        when (currentPage) {
+                            ShellPage.Settings -> AlpineShellSettings(config, darkTheme, scrollState)
+                            ShellPage.MoreApps -> config.moreApps { page = ShellPage.Tabs }
+                            ShellPage.Account -> config.accountScreen { page = ShellPage.Tabs }
+                            ShellPage.Pro -> config.proScreen { page = ShellPage.Tabs }
+                            ShellPage.Backup -> config.backupScreen { page = ShellPage.Tabs }
+                            ShellPage.Tabs -> Column(Modifier.fillMaxSize()) {
+                                com.dolomitebyte.alpine.components.AlpineLargeTitleBlock(
+                                    title = config.tabs.firstOrNull { it.id == tabId }?.label ?: config.appName,
+                                    darkTheme = darkTheme,
+                                )
+                                Box(Modifier.weight(1f).fillMaxWidth()) { content(tabId) }
+                            }
+                        }
+                    }
+                }
+                AlpineCollapsingAppBar(
+                    title = headerTitle,
+                    collapseProgress = if (showBack) 1f else collapseProgress,
+                    darkTheme = darkTheme,
+                    modifier = Modifier.align(Alignment.TopCenter),
+                    navigationIcon = {
+                        if (showBack) {
+                            IconButton(onClick = { page = ShellPage.Tabs }, modifier = Modifier.testTag("shell_back")) {
+                                Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.alpine_nav_back), tint = colors.textPrimary)
+                            }
+                        } else {
+                            IconButton(
+                                onClick = { scope.launch { drawerState.open() } },
+                                modifier = Modifier.testTag("open_drawer"),
+                            ) {
+                                Icon(Icons.Filled.Menu, stringResource(R.string.alpine_shell_open_drawer), tint = colors.textPrimary)
+                            }
+                        }
+                    },
+                )
+            }
+        }
+    }
+
+    BackHandler(enabled = drawerState.isOpen || page != ShellPage.Tabs || selectedTabId != config.tabs.first().id) {
+        when {
+            drawerState.isOpen -> closeDrawer()
+            page != ShellPage.Tabs -> page = ShellPage.Tabs
+            else -> onTabSelected(config.tabs.first().id)
+        }
+    }
+}
