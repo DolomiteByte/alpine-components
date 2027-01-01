@@ -7,7 +7,7 @@ plugins {
 }
 
 group = "com.github.DolomiteByte"
-version = "2.1.3-alpha"
+version = "2.1.4-alpha"
 
 android {
     namespace = "com.dolomitebyte.alpine.components"

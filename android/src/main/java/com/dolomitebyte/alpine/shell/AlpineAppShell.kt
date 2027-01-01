@@ -127,6 +127,12 @@ private fun AlpineAppShellContent(
         closeDrawer()
     }
 
+    androidx.compose.runtime.LaunchedEffect(config.settingsRequest) {
+        if (config.settingsRequest > 0) {
+            page = ShellPage.Settings
+        }
+    }
+
     if (detailTitle != null && onDetailBack != null) {
         Column(modifier.fillMaxSize().background(colors.bg)) {
             AlpineCollapsingAppBar(
@@ -343,13 +349,17 @@ private fun AlpineAppShellContent(
                         label = "alpineShellTab",
                     ) { (currentPage, tabId) ->
                         when (currentPage) {
-                            ShellPage.Settings -> AlpineShellSettings(config, darkTheme, scrollState)
+                            ShellPage.Settings -> AlpineShellSettings(config, darkTheme, scrollState, clearHeader = !config.contentClearsHeader)
                             ShellPage.MoreApps -> config.moreApps { page = ShellPage.Tabs }
                             ShellPage.Account -> config.accountScreen { page = ShellPage.Tabs }
                             ShellPage.Pro -> config.proScreen { page = ShellPage.Tabs }
                             ShellPage.Backup -> config.backupScreen { page = ShellPage.Tabs }
                             ShellPage.Tabs -> if (tabId == config.settingsTabId) {
-                                config.settingsContent?.invoke() ?: AlpineShellSettings(config, darkTheme, scrollState)
+                                if (config.settingsContent != null) {
+                                    config.settingsContent.invoke()
+                                } else {
+                                    AlpineShellSettings(config, darkTheme, scrollState, clearHeader = !config.contentClearsHeader)
+                                }
                             } else {
                                 content(tabId)
                             }

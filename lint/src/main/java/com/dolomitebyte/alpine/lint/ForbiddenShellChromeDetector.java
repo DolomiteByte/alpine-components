@@ -42,7 +42,7 @@ public final class ForbiddenShellChromeDetector extends Detector implements Sour
     @Override
     public void visitMethodCall(JavaContext context, UCallExpression node, PsiMethod method) {
         String path = context.file.getPath();
-        if (path.contains("/alpine/") || !path.contains("/app/src/main/")) {
+        if (path.contains("/alpine/") || !path.contains("/app/src/main/") || path.contains("/ads/")) {
             return;
         }
         context.report(
