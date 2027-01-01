@@ -17,3 +17,4 @@ dependencyResolutionManagement {
 rootProject.name = "alpine-components"
 include(":android")
 include(":lint")
+include(":shell-goldens")

@@ -107,6 +107,7 @@ data class AppShellConfig(
     val drawerItems: List<AppShellMenuItem>? = null,
     val settingsTabId: String? = null,
     val settingsContent: (@Composable () -> Unit)? = null,
+    val settingsExtra: (@Composable () -> Unit)? = null,
     val accountHeader: (@Composable () -> Unit)? = null,
     val headerActions: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {},
     val collapseProgress: Float? = null,

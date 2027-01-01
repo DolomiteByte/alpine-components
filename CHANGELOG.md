@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.1.4-alpha
+
+### Added
+- `alpine-shell-goldens` ships the Pubdash chrome PNGs. App tests depend on that jar instead of copying the files.
+- `AppShellConfig.settingsExtra` appends app-specific settings under the standard sections.
+- `alpine-lint` publishes `ForbiddenShellChromeDetector`.
+
 ## 2.1.3-alpha
 
 ### Changed

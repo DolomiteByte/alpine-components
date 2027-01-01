@@ -32,6 +32,7 @@ fun AlpineShellSettings(
     config: AppShellConfig,
     darkTheme: Boolean,
     scrollState: androidx.compose.foundation.ScrollState,
+    extra: (@Composable () -> Unit)? = config.settingsExtra,
 ) {
     val colors = alpineColors(darkTheme)
     val context = LocalContext.current
@@ -131,6 +132,7 @@ fun AlpineShellSettings(
                 runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(config.imprintUrl))) }
             }
         }
+        extra?.invoke()
     }
 }
 

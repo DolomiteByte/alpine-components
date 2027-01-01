@@ -1,6 +1,12 @@
+import org.gradle.api.publish.maven.MavenPublication
+
 plugins {
     `java-library`
+    `maven-publish`
 }
+
+group = "com.github.DolomiteByte"
+version = "2.1.4-alpha"
 
 java {
     sourceCompatibility = JavaVersion.VERSION_17
@@ -15,5 +21,16 @@ dependencies {
 tasks.jar {
     manifest {
         attributes("Lint-Registry-v2" to "com.dolomitebyte.alpine.lint.AlpineShellIssueRegistry")
+    }
+}
+
+publishing {
+    publications {
+        create<MavenPublication>("maven") {
+            from(components["java"])
+            groupId = project.group.toString()
+            artifactId = "alpine-lint"
+            version = project.version.toString()
+        }
     }
 }

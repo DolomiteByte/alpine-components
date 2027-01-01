@@ -349,7 +349,11 @@ private fun AlpineAppShellContent(
                             ShellPage.Pro -> config.proScreen { page = ShellPage.Tabs }
                             ShellPage.Backup -> config.backupScreen { page = ShellPage.Tabs }
                             ShellPage.Tabs -> if (tabId == config.settingsTabId) {
-                                config.settingsContent?.invoke() ?: AlpineShellSettings(config, darkTheme, scrollState)
+                                if (config.settingsContent != null) {
+                                    config.settingsContent.invoke()
+                                } else {
+                                    AlpineShellSettings(config, darkTheme, scrollState)
+                                }
                             } else {
                                 content(tabId)
                             }
