@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
+import com.dolomitebyte.alpine.components.alpineStatusBarsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
@@ -13,6 +14,17 @@ import androidx.compose.ui.unit.dp
 
 /** Content screens read this scroll state so the shell header can collapse. */
 val LocalAppShellScrollState = staticCompositionLocalOf<ScrollState?> { null }
+
+/** Clears the overlay app bar once: status bar plus the 56 dp bar. */
+@Composable
+fun AlpineShellHeaderClearance(modifier: Modifier = Modifier) {
+    Spacer(
+        modifier
+            .fillMaxWidth()
+            .alpineStatusBarsPadding()
+            .height(56.dp),
+    )
+}
 
 /** Large title that scrolls away under the shell app bar, matching Pubdash. */
 @Composable
