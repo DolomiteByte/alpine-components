@@ -93,18 +93,23 @@ fun AlpineCollapsingAppBar(
             if (navigationIcon != null) {
                 Box(Modifier.align(Alignment.CenterStart)) { navigationIcon() }
             }
-            AlpineText(
-                text = title,
-                style = AlpineTypography.Default.appBarTitle.copy(textAlign = TextAlign.Center),
-                modifier = Modifier
-                    .align(Alignment.Center)
-                    .padding(horizontal = 64.dp)
-                    .alpha(progress)
-                    .semantics { heading() },
-                color = colors.textPrimary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            // The large title scrolls under this bar before the 40–70 dp ramp
+            // finishes. Fading the bar title with that ramp left it as faint
+            // text on the canvas, especially in dark mode. Keep the title at
+            // full textPrimary contrast as soon as it is shown.
+            if (progress > 0f) {
+                AlpineText(
+                    text = title,
+                    style = AlpineTypography.Default.appBarTitle.copy(textAlign = TextAlign.Center),
+                    modifier = Modifier
+                        .align(Alignment.Center)
+                        .padding(horizontal = 64.dp)
+                        .semantics { heading() },
+                    color = colors.textPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
             Row(
                 modifier = Modifier.align(Alignment.CenterEnd),
                 verticalAlignment = Alignment.CenterVertically,
