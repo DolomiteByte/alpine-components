@@ -4,8 +4,11 @@ import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Cloud
@@ -33,6 +36,7 @@ fun AlpineShellSettings(
     darkTheme: Boolean,
     scrollState: androidx.compose.foundation.ScrollState,
     extra: (@Composable () -> Unit)? = config.settingsExtra,
+    clearHeader: Boolean = false,
 ) {
     val colors = alpineColors(darkTheme)
     val context = LocalContext.current
@@ -43,6 +47,13 @@ fun AlpineShellSettings(
             .verticalScroll(scrollState)
             .testTag("alpine_shell_settings"),
     ) {
+        if (clearHeader) {
+            androidx.compose.foundation.layout.Spacer(
+                Modifier
+                    .statusBarsPadding()
+                    .height(56.dp),
+            )
+        }
         AlpineShellScrollHeader(stringResource(R.string.alpine_shell_settings), darkTheme = darkTheme)
         AlpineShellSettingsSection(stringResource(R.string.alpine_shell_account_section), darkTheme, border = false) {
             SettingsLine(
