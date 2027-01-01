@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -37,6 +38,19 @@ import com.dolomitebyte.alpine.components.theme.alpineColors
 import com.dolomitebyte.alpine.components.theme.alpineDarkTheme
 import com.dolomitebyte.alpine.components.theme.withTabularNumbers
 import kotlin.math.roundToInt
+
+/** Test-only status bar height. Production leaves this null and reads the window inset. */
+internal val LocalAlpineStatusBarInsetPx = compositionLocalOf<Int?> { null }
+
+@Composable
+fun Modifier.alpineStatusBarsPadding(): Modifier {
+    val forced = LocalAlpineStatusBarInsetPx.current
+    return if (forced != null) {
+        padding(top = with(LocalDensity.current) { forced.toDp() })
+    } else {
+        windowInsetsPadding(WindowInsets.statusBars)
+    }
+}
 
 /** Maps a scroll offset onto the 40 dp to 70 dp collapse range. */
 fun alpineCollapseProgress(scrollOffsetPx: Float, density: Float): Float {
@@ -82,7 +96,7 @@ fun AlpineCollapsingAppBar(
         modifier = modifier
             .fillMaxWidth()
             .background(colors.canvas)
-            .windowInsetsPadding(WindowInsets.statusBars),
+            .alpineStatusBarsPadding(),
     ) {
         Box(
             Modifier

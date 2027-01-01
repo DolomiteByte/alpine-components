@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Cloud
@@ -51,11 +50,7 @@ fun AlpineShellSettings(
             .testTag("alpine_shell_settings"),
     ) {
         if (clearHeader) {
-            androidx.compose.foundation.layout.Spacer(
-                Modifier
-                    .statusBarsPadding()
-                    .height(56.dp),
-            )
+            AlpineShellHeaderClearance()
         }
         AlpineShellScrollHeader(stringResource(R.string.alpine_shell_settings), darkTheme = darkTheme)
         AlpineShellSettingsSection(stringResource(R.string.alpine_shell_account_section), darkTheme, border = false) {

@@ -14,6 +14,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -53,6 +54,7 @@ import androidx.compose.ui.unit.dp
 import com.dolomitebyte.alpine.components.AlpineBottomTabItem
 import com.dolomitebyte.alpine.components.AlpineBottomTabs
 import com.dolomitebyte.alpine.components.AlpineCollapsingAppBar
+import com.dolomitebyte.alpine.components.alpineStatusBarsPadding
 import com.dolomitebyte.alpine.components.AlpineDrawerAccountHeader
 import com.dolomitebyte.alpine.components.AlpineDrawerDefaults
 import com.dolomitebyte.alpine.components.AlpineDrawerFooter
@@ -278,6 +280,10 @@ private fun AlpineAppShellContent(
     ) {
         Scaffold(
             containerColor = colors.bg,
+            // The app bar applies the status-bar inset once. Scaffold must not
+            // add the same inset again, or the header gains an empty band and
+            // the large title slides under the bar.
+            contentWindowInsets = WindowInsets(0, 0, 0, 0),
             bottomBar = {
                 Column {
                     if (config.banner != null) {
@@ -327,7 +333,16 @@ private fun AlpineAppShellContent(
                 CompositionLocalProvider(LocalAppShellScrollState provides scrollState) {
                     AnimatedContent(
                         targetState = page to selectedTab.id,
-                        modifier = Modifier.fillMaxSize().then(if (config.contentClearsHeader) Modifier.padding(top = 56.dp) else Modifier).testTag("alpine_shell_pager"),
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .then(
+                                if (config.contentClearsHeader) {
+                                    Modifier.alpineStatusBarsPadding().padding(top = 56.dp)
+                                } else {
+                                    Modifier
+                                },
+                            )
+                            .testTag("alpine_shell_pager"),
                         transitionSpec = {
                             if (reducedMotion) {
                                 EnterTransition.None togetherWith ExitTransition.None
@@ -384,7 +399,7 @@ private fun AlpineAppShellContent(
                         else -> config.collapseProgress ?: collapseProgress
                     },
                     darkTheme = darkTheme,
-                    modifier = Modifier.align(Alignment.TopCenter),
+                    modifier = Modifier.align(Alignment.TopCenter).testTag("alpine_shell_header"),
                     navigationIcon = {
                         if (showBack) {
                             IconButton(onClick = { page = ShellPage.Tabs }, modifier = Modifier.testTag("shell_back")) {
