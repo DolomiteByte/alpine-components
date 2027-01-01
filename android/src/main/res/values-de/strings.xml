@@ -52,6 +52,8 @@
     <string name="alpine_shell_feedback">Support</string>
     <string name="alpine_shell_privacy">Datenschutzerklärung</string>
     <string name="alpine_shell_imprint">Impressum</string>
+    <string name="alpine_shell_more_apps">Weitere Apps</string>
+    <string name="alpine_shell_licenses">Open Source Lizenzen</string>
     <string name="alpine_shell_account_subtitle">1 Konto für alle DolomiteByte Apps</string>
     <string name="alpine_shell_discover_pro_drawer">DolomiteByte Pro entdecken</string>
     <string name="alpine_shell_version">Version</string>

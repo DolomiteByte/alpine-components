@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Cloud
+import androidx.compose.material.icons.rounded.Apps
+import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.Email
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Language
@@ -179,6 +181,21 @@ fun AlpineShellSettings(
                 AlpineShellSettingsDivider(darkTheme)
                 tail()
             }
+            AlpineShellSettingsDivider(darkTheme)
+            AlpineShellSettingsValueRow(
+                Icons.Rounded.Apps,
+                stringResource(R.string.alpine_shell_more_apps),
+                "",
+                darkTheme,
+            ) { config.onOpenMoreApps?.invoke() }
+            AlpineShellSettingsDivider(darkTheme)
+            AlpineShellSettingsValueRow(
+                Icons.Rounded.Code,
+                stringResource(R.string.alpine_shell_licenses),
+                "",
+                darkTheme,
+                config.onOpenLicenses,
+            )
         }
         config.settingsDanger?.invoke()
         val dangerItems = extras.filter { it.sectionId() == AppShellSettingsSection.Danger }

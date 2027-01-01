@@ -349,7 +349,12 @@ private fun AlpineAppShellContent(
                         label = "alpineShellTab",
                     ) { (currentPage, tabId) ->
                         when (currentPage) {
-                            ShellPage.Settings -> AlpineShellSettings(config, darkTheme, scrollState, clearHeader = !config.contentClearsHeader)
+                            ShellPage.Settings -> AlpineShellSettings(
+                                config.copy(onOpenMoreApps = config.onOpenMoreApps ?: { page = ShellPage.MoreApps }),
+                                darkTheme,
+                                scrollState,
+                                clearHeader = !config.contentClearsHeader,
+                            )
                             ShellPage.MoreApps -> config.moreApps { page = ShellPage.Tabs }
                             ShellPage.Account -> config.accountScreen { page = ShellPage.Tabs }
                             ShellPage.Pro -> config.proScreen { page = ShellPage.Tabs }
@@ -358,7 +363,12 @@ private fun AlpineAppShellContent(
                                 if (config.settingsContent != null) {
                                     config.settingsContent.invoke()
                                 } else {
-                                    AlpineShellSettings(config, darkTheme, scrollState, clearHeader = !config.contentClearsHeader)
+                                    AlpineShellSettings(
+                                        config.copy(onOpenMoreApps = config.onOpenMoreApps ?: { page = ShellPage.MoreApps }),
+                                        darkTheme,
+                                        scrollState,
+                                        clearHeader = !config.contentClearsHeader,
+                                    )
                                 }
                             } else {
                                 content(tabId)
