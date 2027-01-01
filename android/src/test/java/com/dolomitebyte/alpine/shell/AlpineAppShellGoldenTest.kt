@@ -15,6 +15,9 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Menu
 import java.io.File
 import kotlin.math.abs
 
@@ -64,8 +67,8 @@ class AlpineAppShellGoldenTest {
         versionLabel = "v2.0.15-alpha",
         brandMark = {},
         tabs = listOf(
-            AppShellTab("home", "Übersicht", "Kennzahlen") {},
-            AppShellTab("sources", "Quellen", "Dienste") {},
+            AppShellTab("home", "Übersicht", "Kennzahlen", Icons.Filled.Home),
+            AppShellTab("sources", "Quellen", "Dienste", Icons.Filled.Menu),
         ),
         account = AppShellAccount(signedIn = false),
         themeLabel = "System",

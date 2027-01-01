@@ -4,6 +4,7 @@ import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
@@ -25,12 +26,28 @@ fun AlpineShellScrollHeader(title: String, subtitle: String? = null, darkTheme: 
     }
 }
 
+/**
+ * Tab destination. The shell draws [filledIcon] at 24 dp on the tab bar.
+ * [icon] is the drawer glyph and may stay an outline icon.
+ */
 data class AppShellTab(
     val id: String,
     val label: String,
     val drawerSubtitle: String = "",
-    val icon: @Composable (Color) -> Unit,
+    val filledIcon: androidx.compose.ui.graphics.vector.ImageVector,
+    val icon: @Composable (Color) -> Unit = { tint -> AlpineShellFilledTabIcon(filledIcon, tint) },
 )
+
+/** Filled tab icon at the Pubdash size. The tab bar always uses this renderer. */
+@Composable
+fun AlpineShellFilledTabIcon(icon: androidx.compose.ui.graphics.vector.ImageVector, tint: Color) {
+    androidx.compose.material3.Icon(
+        imageVector = icon,
+        contentDescription = null,
+        tint = tint,
+        modifier = Modifier.size(24.dp),
+    )
+}
 
 data class AppShellMenuItem(
     val id: String,
