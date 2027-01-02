@@ -28,6 +28,7 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -118,6 +119,7 @@ fun AlpineCollapsingAppBar(
                     modifier = Modifier
                         .align(Alignment.Center)
                         .padding(horizontal = 64.dp)
+                        .testTag("alpine_shell_collapsed_title")
                         .semantics { heading() },
                     color = colors.textPrimary,
                     maxLines = 1,

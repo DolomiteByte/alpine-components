@@ -21,7 +21,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -63,7 +63,6 @@ import com.dolomitebyte.alpine.components.AlpineDrawerItem
 import com.dolomitebyte.alpine.components.AlpineNavigationDrawer
 import com.dolomitebyte.alpine.components.AlpineText
 import com.dolomitebyte.alpine.components.R
-import com.dolomitebyte.alpine.components.rememberAlpineCollapseProgress
 import com.dolomitebyte.alpine.components.theme.AlpineTheme
 import com.dolomitebyte.alpine.components.theme.AlpineTypography
 import com.dolomitebyte.alpine.components.theme.alpineColors
@@ -128,9 +127,22 @@ private fun AlpineAppShellContent(
     val density = LocalDensity.current
     val tabSlidePx = with(density) { AlpineShellMotion.TabSlideDp.dp.roundToPx() }
     var page by rememberSaveable { mutableStateOf(ShellPage.Tabs) }
-    val scrollState = rememberScrollState()
-    val collapseProgress = rememberAlpineCollapseProgress(scrollState)
     val selectedTab = config.tabs.firstOrNull { it.id == selectedTabId } ?: config.tabs.first()
+    val scrollOffsets = rememberShellScrollOffsets()
+    val destinationKey = shellDestinationKey(
+        settings = page == ShellPage.Settings || (page == ShellPage.Tabs && selectedTab.id == config.settingsTabId),
+        pageName = page.name,
+        tabId = selectedTab.id,
+    )
+    val settingsScrollState = rememberShellScrollState("settings")
+    val tabScrollStates = config.tabs.associate { tab -> tab.id to rememberShellScrollState("tab:${tab.id}") }
+    val pageScrollStates = ShellPage.entries.associate { entry -> entry.name to rememberShellScrollState("page:${entry.name}") }
+    val scrollState = when {
+        destinationKey == "settings" -> settingsScrollState
+        destinationKey.startsWith("page:") -> pageScrollStates.getValue(page.name)
+        else -> tabScrollStates[selectedTab.id] ?: settingsScrollState
+    }
+    val collapseProgress = shellCollapseProgress(scrollState, scrollOffsets.offset(destinationKey))
     val closeDrawer: () -> Unit = { scope.launch { drawerState.close() } }
 
     fun open(next: ShellPage) {
@@ -340,6 +352,11 @@ private fun AlpineAppShellContent(
                 }
                 val showBack = page != ShellPage.Tabs && page != ShellPage.Settings
                 CompositionLocalProvider(LocalAppShellScrollState provides scrollState) {
+                    Box(
+                        Modifier
+                            .fillMaxSize()
+                            .nestedScroll(scrollOffsets.connection(destinationKey)),
+                    ) {
                     AnimatedContent(
                         targetState = page to selectedTab.id,
                         modifier = Modifier
@@ -372,11 +389,17 @@ private fun AlpineAppShellContent(
                         },
                         label = "alpineShellTab",
                     ) { (currentPage, tabId) ->
+                        val pageScroll = when {
+                            currentPage == ShellPage.Settings || tabId == config.settingsTabId -> settingsScrollState
+                            currentPage != ShellPage.Tabs -> pageScrollStates.getValue(currentPage.name)
+                            else -> tabScrollStates[tabId] ?: settingsScrollState
+                        }
+                        CompositionLocalProvider(LocalAppShellScrollState provides pageScroll) {
                         when (currentPage) {
                             ShellPage.Settings -> AlpineShellSettings(
                                 config.copy(onOpenMoreApps = config.onOpenMoreApps ?: { page = ShellPage.MoreApps }),
                                 darkTheme,
-                                scrollState,
+                                settingsScrollState,
                                 clearHeader = !config.contentClearsHeader,
                             )
                             ShellPage.MoreApps -> config.moreApps { page = ShellPage.Tabs }
@@ -390,7 +413,7 @@ private fun AlpineAppShellContent(
                                     AlpineShellSettings(
                                         config.copy(onOpenMoreApps = config.onOpenMoreApps ?: { page = ShellPage.MoreApps }),
                                         darkTheme,
-                                        scrollState,
+                                        settingsScrollState,
                                         clearHeader = !config.contentClearsHeader,
                                     )
                                 }
@@ -398,14 +421,15 @@ private fun AlpineAppShellContent(
                                 content(tabId)
                             }
                         }
+                        }
+                    }
                     }
                 }
                 AlpineCollapsingAppBar(
                     title = headerTitle,
                     collapseProgress = when {
                         showBack -> 1f
-                        page == ShellPage.Settings || selectedTab.id == config.settingsTabId -> collapseProgress
-                        else -> config.collapseProgress ?: collapseProgress
+                        else -> collapseProgress
                     },
                     darkTheme = darkTheme,
                     modifier = Modifier.align(Alignment.TopCenter).testTag("alpine_shell_header"),
